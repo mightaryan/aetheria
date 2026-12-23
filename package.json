@@ -1,0 +1,32 @@
+{
+  "name": "aether-ai-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live AI Tools, Market Intelligence, News, Offers, and YouTube Hub with a bright 3D glassmorphism UI",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:server": "node server/index.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "start:cluster": "node server/cluster.js",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.1.0",
+    "fast-xml-parser": "^5.2.3",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3"
+  }
+}

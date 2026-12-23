@@ -1,0 +1,1085 @@
+import {
+  CURATED_AI_OFFERS,
+  CURATED_AI_TRICKS,
+  CURATED_ECOSYSTEM_TOOLS,
+  OFFER_KEYWORDS,
+  RSS_NEWS_SOURCES,
+  SKEPTIC_KEYWORDS,
+  X_LIVE_SEARCH_TOPICS,
+  YOUTUBE_CHANNELS,
+} from '../config/sources.js';
+import {
+  asArray,
+  classifyAiDomains,
+  cleanText,
+  extractLink,
+  extractOpenGraphImage,
+  fetchJson,
+  fetchXml,
+  hashCode,
+  parseRssOrAtomItems,
+  safeIsoDate,
+} from './fetcher.js';
+import {
+  FALLBACK_MODELS,
+  FALLBACK_NEWS,
+  FALLBACK_TOOLS,
+  FALLBACK_VIDEOS,
+} from './snapshot.js';
+
+const CACHE_SOFT_TTL_MS = 4 * 60 * 1000;
+const CACHE_HARD_TTL_MS = 20 * 60 * 1000;
+const FORCE_REFRESH_COOLDOWN_MS = 45 * 1000;
+const SEARCH_CACHE_TTL_MS = 2 * 60 * 1000;
+const MAX_SEARCH_CACHE_ENTRIES = 500;
+
+let cachedPayload = null;
+let cacheTimestamp = 0;
+let lastForceRefreshAt = 0;
+let inFlightRefresh = null;
+
+const searchCache = new Map();
+const inFlightSearches = new Map();
+const ogImageCache = new Map();
+const MAX_OG_CACHE_ENTRIES = 500;
+
+const runtimeMetrics = {
+  startedAt: Date.now(),
+  requestsTotal: 0,
+  cacheHits: 0,
+  cacheMisses: 0,
+  backgroundRefreshes: 0,
+  searchCacheHits: 0,
+};
+
+export function recordHttpRequest() {
+  runtimeMetrics.requestsTotal += 1;
+}
+
+export function getRuntimeMetrics() {
+  return {
+    uptimeSeconds: Math.floor((Date.now() - runtimeMetrics.startedAt) / 1000),
+    requestsTotal: runtimeMetrics.requestsTotal,
+    cacheHits: runtimeMetrics.cacheHits,
+    cacheMisses: runtimeMetrics.cacheMisses,
+    backgroundRefreshes: runtimeMetrics.backgroundRefreshes,
+    searchCacheHits: runtimeMetrics.searchCacheHits,
+    searchCacheSize: searchCache.size,
+    memoryRssMb: Math.round(process.memoryUsage().rss / (1024 * 1024)),
+    lastSyncedAt: cachedPayload?.fetchedAt || null,
+  };
+}
+
+function makeHealth(id, name, category, status, latencyMs, itemCount, error = null) {
+  return {
+    id,
+    name,
+    category,
+    status,
+    latencyMs,
+    itemCount,
+    error,
+    checkedAt: new Date().toISOString(),
+  };
+}
+
+async function fetchHackerNewsStories() {
+  const url =
+    'https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=35&numericFilters=points>=3';
+  const { data, latencyMs } = await fetchJson(url);
+  const hits = Array.isArray(data?.hits) ? data.hits : [];
+  const items = hits
+    .filter((h) => h.title && (h.url || h.objectID))
+    .map((h) => {
+      const targetUrl = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
+      return {
+        id: `hn-news-${h.objectID}`,
+        title: cleanText(h.title, 180),
+        url: targetUrl,
+        discussionUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
+        summary: `${h.points ?? 0} points · ${h.num_comments ?? 0} comments on Hacker News`,
+        source: 'Hacker News',
+        sourceId: 'hn-news',
+        category: 'Community Wire',
+        author: h.author || 'HN',
+        publishedAt: safeIsoDate(h.created_at),
+        points: h.points ?? 0,
+        comments: h.num_comments ?? 0,
+        imageUrl: null,
+        tags: classifyAiDomains(h.title),
+      };
+    });
+  return { items, health: makeHealth('hn-news', 'Hacker News AI', 'news', 'live', latencyMs, items.length) };
+}
+
+async function fetchShowHnTools() {
+  const url =
+    'https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=show_hn&hitsPerPage=36';
+  const { data, latencyMs } = await fetchJson(url);
+  const hits = Array.isArray(data?.hits) ? data.hits : [];
+  const items = hits
+    .filter((h) => h.title)
+    .map((h) => {
+      const targetUrl = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
+      return {
+        id: `showhn-${h.objectID}`,
+        title: cleanText(h.title.replace(/^Show HN:\s*/i, ''), 160),
+        url: targetUrl,
+        discussionUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
+        summary:
+          cleanText(h.story_text, 220) ||
+          `Launched on Show HN with ${h.points ?? 0} upvotes and ${h.num_comments ?? 0} comments.`,
+        source: 'Show HN',
+        sourceId: 'show-hn',
+        category: 'New Launch',
+        author: h.author || 'Builder',
+        publishedAt: safeIsoDate(h.created_at),
+        metricLabel: 'Points',
+        metricValue: h.points ?? 0,
+        tags: classifyAiDomains(`${h.title} ${h.story_text || ''}`),
+      };
+    });
+  return { items, health: makeHealth('show-hn', 'Show HN AI Launches', 'tools', 'live', latencyMs, items.length) };
+}
+
+async function fetchGitHubAiBucket(topic, minStars, perPage, labelId, labelName) {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const query = encodeURIComponent(`topic:${topic} pushed:>${thirtyDaysAgo} stars:>${minStars}`);
+  const url = `https://api.github.com/search/repositories?q=${query}&sort=stars&order=desc&per_page=${perPage}`;
+  const { data, latencyMs } = await fetchJson(url, {
+    headers: { Accept: 'application/vnd.github+json' },
+  });
+  const repos = Array.isArray(data?.items) ? data.items : [];
+  const items = repos.map((r) => ({
+    id: `gh-${r.id}`,
+    title: r.full_name,
+    url: r.html_url,
+    summary: cleanText(r.description, 220) || 'Open-source AI repository trending on GitHub.',
+    source: 'GitHub',
+    sourceId: 'github-ai',
+    category: 'Open Source',
+    author: r.owner?.login || 'GitHub',
+    avatarUrl: r.owner?.avatar_url || null,
+    language: r.language || 'Multi',
+    publishedAt: safeIsoDate(r.pushed_at || r.updated_at),
+    metricLabel: 'Stars',
+    metricValue: r.stargazers_count ?? 0,
+    forks: r.forks_count ?? 0,
+    tags: classifyAiDomains(`${r.full_name} ${r.description || ''} ${(r.topics || []).join(' ')}`),
+  }));
+  return { items, health: makeHealth(labelId, labelName, 'tools', 'live', latencyMs, items.length) };
+}
+
+async function fetchHuggingFaceSpaces(sortMode, limit, healthId, healthName) {
+  const url = `https://huggingface.co/api/spaces?sort=${sortMode}&limit=${limit}`;
+  const { data, latencyMs } = await fetchJson(url);
+  const list = Array.isArray(data) ? data : [];
+  const items = list.map((s) => {
+    const [org, ...rest] = (s.id || '').split('/');
+    const shortName = rest.join('/') || s.id;
+    return {
+      id: `hf-space-${hashCode(s.id)}`,
+      title: shortName,
+      fullName: s.id,
+      url: `https://huggingface.co/spaces/${s.id}`,
+      summary: `Interactive ${s.sdk || 'AI'} Space by ${org || 'community'}${(s.tags || []).length ? ` · ${s.tags.slice(0, 4).join(', ')}` : ''}`,
+      source: 'HF Spaces',
+      sourceId: 'hf-spaces',
+      category: 'Live App',
+      author: org || 'Hugging Face',
+      publishedAt: safeIsoDate(s.lastModified || s.createdAt),
+      metricLabel: 'Likes',
+      metricValue: s.likes ?? 0,
+      sdk: s.sdk || 'app',
+      tags: classifyAiDomains(`${s.id} ${(s.tags || []).join(' ')}`),
+    };
+  });
+  return { items, health: makeHealth(healthId, healthName, 'tools', 'live', latencyMs, items.length) };
+}
+
+async function fetchHuggingFaceModels(sortMode, limit, healthId, healthName) {
+  const url = `https://huggingface.co/api/models?sort=${sortMode}&limit=${limit}`;
+  const { data, latencyMs } = await fetchJson(url);
+  const list = Array.isArray(data) ? data : [];
+  const items = list.map((m) => {
+    const [org, ...rest] = (m.id || '').split('/');
+    return {
+      id: `hf-model-${hashCode(m.id)}`,
+      name: rest.join('/') || m.id,
+      fullName: m.id,
+      org: org || 'community',
+      pipelineTag: m.pipeline_tag || 'multimodal',
+      likes: m.likes ?? 0,
+      downloads: m.downloads ?? 0,
+      url: `https://huggingface.co/${m.id}`,
+      lastModified: safeIsoDate(m.lastModified || m.createdAt),
+      tags: classifyAiDomains(`${m.id} ${m.pipeline_tag || ''} ${(m.tags || []).join(' ')}`),
+    };
+  });
+  return { items, health: makeHealth(healthId, healthName, 'market', 'live', latencyMs, items.length) };
+}
+
+async function fetchHuggingFaceDatasets() {
+  const url = 'https://huggingface.co/api/datasets?sort=trendingScore&limit=24';
+  const { data, latencyMs } = await fetchJson(url);
+  const list = Array.isArray(data) ? data : [];
+  const items = list.map((d) => {
+    const [org, ...rest] = (d.id || '').split('/');
+    return {
+      id: `hf-dataset-${hashCode(d.id)}`,
+      name: rest.join('/') || d.id,
+      fullName: d.id,
+      org: org || 'community',
+      likes: d.likes ?? 0,
+      downloads: d.downloads ?? 0,
+      url: `https://huggingface.co/datasets/${d.id}`,
+      lastModified: safeIsoDate(d.lastModified || d.createdAt),
+      tags: classifyAiDomains(`${d.id} ${(d.tags || []).join(' ')}`),
+    };
+  });
+  return {
+    items,
+    health: makeHealth('hf-datasets', 'HF Trending Datasets', 'datasets', 'live', latencyMs, items.length),
+  };
+}
+
+async function fetchHuggingFaceDailyPapers() {
+  const url = 'https://huggingface.co/api/daily_papers';
+  const { data, latencyMs } = await fetchJson(url);
+  const list = Array.isArray(data) ? data.slice(0, 16) : [];
+  const items = list.map((entry) => {
+    const p = entry.paper || entry;
+    const paperId = p.id || '';
+    return {
+      id: `hf-paper-${paperId || hashCode(p.title || '')}`,
+      title: cleanText(p.title, 180),
+      url: paperId ? `https://huggingface.co/papers/${paperId}` : 'https://huggingface.co/papers',
+      summary: cleanText(p.summary, 250),
+      source: 'HF Daily Papers',
+      sourceId: 'hf-papers',
+      category: 'Research Papers',
+      author: (p.authors || []).slice(0, 2).map((a) => a.name).join(', ') || 'AI Researchers',
+      publishedAt: safeIsoDate(entry.publishedAt || p.publishedAt),
+      upvotes: p.upvotes ?? 0,
+      imageUrl: entry.thumbnail || null,
+      tags: classifyAiDomains(`${p.title || ''} ${p.summary || ''}`),
+    };
+  });
+  return { items, health: makeHealth('hf-papers', 'HF Daily Papers', 'news', 'live', latencyMs, items.length) };
+}
+
+async function fetchDevToTag(tag, perPage, healthId, healthName) {
+  const url = `https://dev.to/api/articles?tag=${tag}&per_page=${perPage}`;
+  const { data, latencyMs } = await fetchJson(url);
+  const list = Array.isArray(data) ? data : [];
+  const items = list.map((a) => ({
+    id: `devto-${a.id}`,
+    title: cleanText(a.title, 170),
+    url: a.url,
+    summary: cleanText(a.description, 220),
+    source: 'Dev.to AI',
+    sourceId: 'devto-ai',
+    category: 'Builder Guide',
+    author: a.user?.name || a.user?.username || 'Dev.to',
+    publishedAt: safeIsoDate(a.published_at),
+    metricLabel: 'Reactions',
+    metricValue: a.positive_reactions_count ?? 0,
+    avatarUrl: a.user?.profile_image_90 || a.user?.profile_image || null,
+    imageUrl: a.cover_image || a.social_image || null,
+    tags: classifyAiDomains(`${a.title} ${a.description || ''} ${(a.tag_list || []).join(' ')}`),
+  }));
+  return { items, health: makeHealth(healthId, healthName, 'tools', 'live', latencyMs, items.length) };
+}
+
+async function fetchArxivPapers() {
+  const url =
+    'https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.CL+OR+cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=16';
+  const { parsed, latencyMs } = await fetchXml(url);
+  const entries = asArray(parsed?.feed?.entry);
+  const items = entries
+    .map((e) => {
+      const title = cleanText(e.title, 180);
+      const link = extractLink(e.link) || cleanText(e.id, 300);
+      const authors = asArray(e.author)
+        .slice(0, 2)
+        .map((a) => a?.name)
+        .filter(Boolean)
+        .join(', ');
+      const summary = cleanText(e.summary, 250);
+      return {
+        id: `arxiv-${hashCode(link)}`,
+        title,
+        url: link,
+        summary,
+        source: 'arXiv AI',
+        sourceId: 'arxiv-ai',
+        category: 'Research Papers',
+        author: authors || 'arXiv Authors',
+        publishedAt: safeIsoDate(e.published || e.updated),
+        imageUrl: null,
+        tags: classifyAiDomains(`${title} ${summary}`),
+      };
+    })
+    .filter((item) => item.title && item.url);
+
+  return { items, health: makeHealth('arxiv-ai', 'arXiv AI / ML', 'news', 'live', latencyMs, items.length) };
+}
+
+async function fetchRssSource(sourceMeta) {
+  const { parsed, latencyMs } = await fetchXml(sourceMeta.url);
+  const items = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 14);
+  return {
+    items,
+    health: makeHealth(sourceMeta.id, sourceMeta.name, 'news', 'live', latencyMs, items.length),
+  };
+}
+
+async function fetchLobstersAi() {
+  const url = 'https://lobste.rs/t/ai.rss';
+  const { parsed, latencyMs } = await fetchXml(url);
+  const items = parseRssOrAtomItems(parsed, {
+    id: 'lobsters-ai',
+    name: 'Lobste.rs AI',
+    category: 'Engineering Pulse',
+  }).slice(0, 16);
+  return {
+    items,
+    health: makeHealth('lobsters-ai', 'Lobste.rs AI', 'community', 'live', latencyMs, items.length),
+  };
+}
+
+async function fetchYouTubeChannel(channel) {
+  const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.id}`;
+  const { parsed, latencyMs } = await fetchXml(url);
+  const entries = asArray(parsed?.feed?.entry).slice(0, 6);
+  const videos = entries
+    .map((entry) => {
+      const videoId = cleanText(entry['yt:videoId'], 60);
+      const title = cleanText(entry.title, 160);
+      const watchUrl = extractLink(entry.link) || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
+      const mediaGroup = entry['media:group'] || {};
+      const thumbnail =
+        mediaGroup['media:thumbnail']?.['@_url'] ||
+        (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : '');
+      const description = cleanText(mediaGroup['media:description'], 240);
+      const viewsRaw = mediaGroup['media:community']?.['media:statistics']?.['@_views'];
+      const views = Number(viewsRaw) || 0;
+      const likesRaw = mediaGroup['media:community']?.['media:starRating']?.['@_count'];
+      const likes = Number(likesRaw) || 0;
+
+      return {
+        id: `yt-${videoId || hashCode(title)}`,
+        videoId,
+        title,
+        channelName: channel.name,
+        channelId: channel.id,
+        channelHandle: channel.handle,
+        channelFocus: channel.focus,
+        accent: channel.accent,
+        url: watchUrl,
+        thumbnail,
+        publishedAt: safeIsoDate(entry.published || entry.updated),
+        views,
+        likes,
+        summary: description || `${channel.name} — ${channel.focus}`,
+        tags: classifyAiDomains(`${title} ${description}`),
+      };
+    })
+    .filter((v) => v.title && v.videoId);
+
+  return {
+    items: videos,
+    health: makeHealth(`yt-${channel.id}`, `YouTube: ${channel.name}`, 'videos', 'live', latencyMs, videos.length),
+  };
+}
+
+function deduplicateByKey(items, keyFn) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items) {
+    const key = keyFn(item);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+function buildSectorPulse(allItems) {
+  const counts = {
+    Agents: 0,
+    LLMs: 0,
+    Coding: 0,
+    Multimodal: 0,
+    'Voice & Audio': 0,
+    'Open Source': 0,
+    'Market & VC': 0,
+    Research: 0,
+  };
+
+  for (const item of allItems) {
+    for (const tag of item.tags || []) {
+      if (tag in counts) counts[tag] += 1;
+    }
+  }
+
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0) || 1;
+  return Object.entries(counts)
+    .map(([sector, count]) => ({
+      sector,
+      count,
+      sharePct: Math.max(4, Math.round((count / total) * 100)),
+    }))
+    .sort((a, b) => b.count - a.count);
+}
+
+function extractLiveOffers(candidates) {
+  const matched = [];
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+
+  for (const item of candidates) {
+    const text = `${item.title} ${item.summary}`.toLowerCase();
+    const matchedKeywords = OFFER_KEYWORDS.filter((kw) => text.includes(kw));
+    if (matchedKeywords.length === 0) continue;
+    const urlKey = item.url || item.title;
+    const titleKey = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (seenUrls.has(urlKey) || (titleKey && seenTitles.has(titleKey))) continue;
+    seenUrls.add(urlKey);
+    if (titleKey) seenTitles.add(titleKey);
+
+    matched.push({
+      id: `live-offer-${hashCode(urlKey)}`,
+      title: item.title,
+      provider: item.source,
+      offerType: 'Live Community Find',
+      perk: item.summary || `Matched live AI signal: ${matchedKeywords.slice(0, 3).join(', ')}`,
+      badge: matchedKeywords[0].toUpperCase(),
+      url: item.url,
+      discussionUrl: item.discussionUrl || null,
+      publishedAt: item.publishedAt,
+      tags: item.tags || ['AI Deal'],
+      kind: 'live-scanned',
+      matchedKeywords: matchedKeywords.slice(0, 3),
+    });
+  }
+
+  return matched.slice(0, 20);
+}
+
+function classifySkepticLens(text) {
+  if (/(evad|oversight|safety|align|exploit|risk|warn)/i.test(text)) return 'Safety & Alignment';
+  if (/(bubble|hype|overhyped|valuation|burn|cost|slop)/i.test(text)) return 'Hype & Cost Reality';
+  if (/(benchmark|hallucinat|flaw|fail|limitation|audit|critique)/i.test(text)) return 'Benchmark Scrutiny';
+  return 'Policy & Governance';
+}
+
+function extractSkepticSignals(candidates) {
+  const matched = [];
+  const seenTitles = new Set();
+
+  for (const item of candidates) {
+    const text = `${item.title} ${item.summary}`.toLowerCase();
+    const hits = SKEPTIC_KEYWORDS.filter((kw) => text.includes(kw));
+    if (hits.length === 0) continue;
+    const normTitle = (item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!normTitle || seenTitles.has(normTitle)) continue;
+    seenTitles.add(normTitle);
+
+    matched.push({
+      id: `skeptic-${hashCode(item.url || item.title)}`,
+      title: item.title,
+      url: item.url,
+      discussionUrl: item.discussionUrl || null,
+      summary: item.summary,
+      source: item.source,
+      publishedAt: item.publishedAt,
+      lens: classifySkepticLens(text),
+      matchedSignals: hits.slice(0, 3),
+      tags: item.tags || ['Research'],
+      imageUrl: item.imageUrl || null,
+    });
+  }
+
+  return matched.slice(0, 18);
+}
+
+async function fetchGoogleNewsXSignal() {
+  const url =
+    'https://news.google.com/rss/search?q=site:x.com+AI+tools+OR+Claude+OR+Antigravity+OR+OpenAI&hl=en-US&gl=US&ceid=US:en';
+  const { parsed, latencyMs } = await fetchXml(url);
+  const items = parseRssOrAtomItems(parsed, {
+    id: 'x-social-index',
+    name: 'X / Twitter AI Pulse',
+    category: 'Social & X Wire',
+  })
+    .slice(0, 18)
+    .map((item) => ({
+      ...item,
+      toolTag: /(antigravity)/i.test(item.title)
+        ? 'Google Antigravity'
+        : /(claude)/i.test(item.title)
+          ? 'Claude Code'
+          : 'X / AI Tools',
+    }));
+  return {
+    items,
+    health: makeHealth('x-social-index', 'X / Twitter AI Index', 'social', 'live', latencyMs, items.length),
+  };
+}
+
+async function fetchGoogleNewsTricks() {
+  const url =
+    'https://news.google.com/rss/search?q=(%22Claude+Code%22+OR+%22Google+Antigravity%22+OR+%22Cursor+AI%22)+tips+OR+tricks+OR+skills+OR+workflow&hl=en-US&gl=US&ceid=US:en';
+  const { parsed, latencyMs } = await fetchXml(url);
+  const items = parseRssOrAtomItems(parsed, {
+    id: 'ai-tricks-wire',
+    name: 'AI Tricks & Workflows',
+    category: 'Tips & Playbooks',
+  })
+    .slice(0, 16)
+    .map((item) => ({
+      ...item,
+      toolTag: /(antigravity)/i.test(item.title)
+        ? 'Google Antigravity'
+        : /(claude)/i.test(item.title)
+          ? 'Claude Code'
+          : /(cursor)/i.test(item.title)
+            ? 'Cursor & IDEs'
+            : 'Gemini & Other AI',
+    }));
+  return {
+    items,
+    health: makeHealth('ai-tricks-wire', 'Antigravity & Claude Tricks', 'social', 'live', latencyMs, items.length),
+  };
+}
+
+async function fetchHackerNewsTricks() {
+  const url =
+    'https://hn.algolia.com/api/v1/search_by_date?query=Claude+OR+Antigravity+OR+Cursor+OR+MCP&tags=story&hitsPerPage=18';
+  const { data, latencyMs } = await fetchJson(url, {}, 14000);
+  const hits = Array.isArray(data?.hits) ? data.hits : [];
+  const items = hits
+    .filter((h) => h.title)
+    .map((h) => ({
+      id: `hn-trick-${h.objectID}`,
+      title: cleanText(h.title, 180),
+      url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+      discussionUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
+      summary: `${h.points ?? 0} pts · ${h.num_comments ?? 0} comments on Hacker News`,
+      source: 'Hacker News',
+      sourceId: 'hn-tricks',
+      category: 'Dev Workflows',
+      author: h.author || 'HN',
+      publishedAt: safeIsoDate(h.created_at),
+      toolTag: /(antigravity)/i.test(h.title)
+        ? 'Google Antigravity'
+        : /(claude)/i.test(h.title)
+          ? 'Claude Code'
+          : /(cursor)/i.test(h.title)
+            ? 'Cursor & IDEs'
+            : 'MCP & Agents',
+      tags: classifyAiDomains(h.title),
+    }));
+  return {
+    items,
+    health: makeHealth('hn-tricks', 'HN Claude / Antigravity / MCP', 'social', 'live', latencyMs, items.length),
+  };
+}
+
+async function fetchOptionalOfficialXApi() {
+  const token = process.env.X_BEARER_TOKEN;
+  if (!token) return null;
+  const query = encodeURIComponent('("Claude Code" OR "Google Antigravity" OR "AI tool" OR "Hugging Face") -is:retweet lang:en');
+  const url = `https://api.x.com/2/tweets/search/recent?query=${query}&max_results=15&tweet.fields=created_at,public_metrics,author_id`;
+  const { data, latencyMs } = await fetchJson(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const list = Array.isArray(data?.data) ? data.data : [];
+  const items = list.map((t) => ({
+    id: `x-api-${t.id}`,
+    title: cleanText(t.text, 160),
+    url: `https://x.com/i/web/status/${t.id}`,
+    summary: `${t.public_metrics?.like_count ?? 0} likes · ${t.public_metrics?.retweet_count ?? 0} reposts on X`,
+    source: 'X Live API',
+    sourceId: 'x-live-api',
+    category: 'Live X Post',
+    author: t.author_id || 'X User',
+    publishedAt: safeIsoDate(t.created_at),
+    toolTag: /(antigravity)/i.test(t.text)
+      ? 'Google Antigravity'
+      : /(claude)/i.test(t.text)
+        ? 'Claude Code'
+        : 'X / AI Tools',
+    tags: classifyAiDomains(t.text),
+  }));
+  return {
+    items,
+    health: makeHealth('x-live-api', 'X API v2 Live', 'social', 'live', latencyMs, items.length),
+  };
+}
+
+async function enrichMissingNewsImages(newsList) {
+  const targets = newsList.filter((n) => !n.imageUrl).slice(0, 26);
+  await Promise.allSettled(
+    targets.map(async (item) => {
+      if (ogImageCache.has(item.url)) {
+        const cachedImg = ogImageCache.get(item.url);
+        if (cachedImg) item.imageUrl = cachedImg;
+        return;
+      }
+      const ogImg = await extractOpenGraphImage(item.url);
+      if (ogImageCache.size >= MAX_OG_CACHE_ENTRIES) {
+        const firstKey = ogImageCache.keys().next().value;
+        if (firstKey) ogImageCache.delete(firstKey);
+      }
+      ogImageCache.set(item.url, ogImg || null);
+      if (ogImg) item.imageUrl = ogImg;
+    })
+  );
+}
+
+async function runLiveAggregation() {
+  const rssPromises = RSS_NEWS_SOURCES.map((src) => fetchRssSource(src));
+  const ytPromises = YOUTUBE_CHANNELS.map((ch) => fetchYouTubeChannel(ch));
+
+  const tasks = [
+    fetchHackerNewsStories(),
+    fetchShowHnTools(),
+    fetchGitHubAiBucket('ai', 200, 30, 'github-ai', 'GitHub AI Repos'),
+    fetchGitHubAiBucket('llm', 150, 30, 'github-llm', 'GitHub LLM Repos'),
+    fetchGitHubAiBucket('machine-learning', 250, 30, 'github-ml', 'GitHub ML Tools'),
+    fetchHuggingFaceSpaces('trendingScore', 90, 'hf-spaces-trending', 'HF Trending Spaces'),
+    fetchHuggingFaceSpaces('likes', 80, 'hf-spaces-top', 'HF Top Spaces'),
+    fetchHuggingFaceModels('trendingScore', 55, 'hf-models-trending', 'HF Trending Models'),
+    fetchHuggingFaceModels('downloads', 45, 'hf-models-popular', 'HF Most Downloaded'),
+    fetchHuggingFaceDatasets(),
+    fetchHuggingFaceDailyPapers(),
+    fetchDevToTag('ai', 30, 'devto-ai', 'Dev.to AI Builders'),
+    fetchDevToTag('machinelearning', 20, 'devto-ml', 'Dev.to ML Tools'),
+    fetchDevToTag('claude', 15, 'devto-claude', 'Dev.to Claude & Tricks'),
+    fetchArxivPapers(),
+    fetchLobstersAi(),
+    fetchGoogleNewsXSignal(),
+    fetchGoogleNewsTricks(),
+    fetchHackerNewsTricks(),
+    ...rssPromises,
+    ...ytPromises,
+  ];
+
+  const labels = [
+    { id: 'hn-news', name: 'Hacker News AI', category: 'news' },
+    { id: 'show-hn', name: 'Show HN AI Launches', category: 'tools' },
+    { id: 'github-ai', name: 'GitHub AI Repos', category: 'tools' },
+    { id: 'github-llm', name: 'GitHub LLM Repos', category: 'tools' },
+    { id: 'github-ml', name: 'GitHub ML Tools', category: 'tools' },
+    { id: 'hf-spaces-trending', name: 'HF Trending Spaces', category: 'tools' },
+    { id: 'hf-spaces-top', name: 'HF Top Spaces', category: 'tools' },
+    { id: 'hf-models-trending', name: 'HF Trending Models', category: 'market' },
+    { id: 'hf-models-popular', name: 'HF Most Downloaded', category: 'market' },
+    { id: 'hf-datasets', name: 'HF Trending Datasets', category: 'datasets' },
+    { id: 'hf-papers', name: 'HF Daily Papers', category: 'news' },
+    { id: 'devto-ai', name: 'Dev.to AI Builders', category: 'tools' },
+    { id: 'devto-ml', name: 'Dev.to ML Tools', category: 'tools' },
+    { id: 'devto-claude', name: 'Dev.to Claude & Tricks', category: 'social' },
+    { id: 'arxiv-ai', name: 'arXiv AI / ML', category: 'news' },
+    { id: 'lobsters-ai', name: 'Lobste.rs AI', category: 'community' },
+    { id: 'x-social-index', name: 'X / Twitter AI Index', category: 'social' },
+    { id: 'ai-tricks-wire', name: 'Antigravity & Claude Tricks', category: 'social' },
+    { id: 'hn-tricks', name: 'HN Claude / Antigravity / MCP', category: 'social' },
+    ...RSS_NEWS_SOURCES.map((s) => ({ id: s.id, name: s.name, category: 'news' })),
+    ...YOUTUBE_CHANNELS.map((c) => ({ id: `yt-${c.id}`, name: `YouTube: ${c.name}`, category: 'videos' })),
+  ];
+
+  if (process.env.X_BEARER_TOKEN) {
+    tasks.push(fetchOptionalOfficialXApi());
+    labels.push({ id: 'x-live-api', name: 'X API v2 Live', category: 'social' });
+  }
+
+  const settled = await Promise.allSettled(tasks);
+
+  const sourceHealth = [];
+  const newsItems = [];
+  const toolItems = [];
+  const marketModels = [];
+  const hfDatasets = [];
+  const communityItems = [];
+  const socialItems = [];
+  const videoItems = [];
+
+  settled.forEach((result, idx) => {
+    const meta = labels[idx];
+    if (result.status === 'fulfilled' && result.value) {
+      const { items, health } = result.value;
+      sourceHealth.push(health);
+      if (meta.category === 'news') newsItems.push(...items);
+      else if (meta.category === 'tools') toolItems.push(...items);
+      else if (meta.category === 'market') marketModels.push(...items);
+      else if (meta.category === 'datasets') hfDatasets.push(...items);
+      else if (meta.category === 'community') communityItems.push(...items);
+      else if (meta.category === 'social') socialItems.push(...items);
+      else if (meta.category === 'videos') videoItems.push(...items);
+    } else if (result.status === 'rejected') {
+      sourceHealth.push(
+        makeHealth(
+          meta.id,
+          meta.name,
+          meta.category,
+          'error',
+          0,
+          0,
+          result.reason?.message || 'Fetch failed'
+        )
+      );
+    }
+  });
+
+  const sortedNews = deduplicateByKey(
+    [...newsItems, ...communityItems].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+    (item) => item.url
+  ).slice(0, 75);
+
+  // Pull real og:image cover artwork for top news items lacking RSS images
+  await enrichMissingNewsImages(sortedNews);
+
+  const sortedSocial = deduplicateByKey(
+    socialItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+    (item) => item.url
+  ).slice(0, 42);
+
+  const curatedToolsFormatted = CURATED_ECOSYSTEM_TOOLS.map((t) => ({
+    id: `curated-${hashCode(t.url)}`,
+    title: t.title,
+    url: t.url,
+    summary: t.summary,
+    source: 'Verified Stack',
+    sourceId: 'verified-stack',
+    category: t.category,
+    author: t.author,
+    publishedAt: new Date().toISOString(),
+    metricLabel: 'Flagship',
+    metricValue: 0,
+    tags: t.tags,
+  }));
+
+  const dedupedLiveTools = deduplicateByKey(toolItems, (t) => (t.fullName || t.url || t.title).toLowerCase());
+  const sortedLiveTools = dedupedLiveTools.sort((a, b) => {
+    const scoreA = (a.metricValue || 0) * 0.01 + Date.parse(a.publishedAt) / 1e10;
+    const scoreB = (b.metricValue || 0) * 0.01 + Date.parse(b.publishedAt) / 1e10;
+    return scoreB - scoreA;
+  });
+
+  const combinedTools = deduplicateByKey(
+    [...sortedLiveTools, ...curatedToolsFormatted],
+    (t) => t.title.toLowerCase()
+  ).slice(0, 320);
+
+  const dedupedModels = deduplicateByKey(marketModels, (m) => (m.fullName || m.name).toLowerCase()).slice(0, 85);
+
+  const sortedVideos = deduplicateByKey(
+    videoItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+    (v) => v.videoId
+  ).slice(0, 42);
+
+  const finalNews = sortedNews.length > 0 ? sortedNews : FALLBACK_NEWS;
+  const finalTools = combinedTools.length > 0 ? combinedTools : FALLBACK_TOOLS;
+  const finalModels = dedupedModels.length > 0 ? dedupedModels : FALLBACK_MODELS;
+  const finalVideos = sortedVideos.length > 0 ? sortedVideos : FALLBACK_VIDEOS;
+  const finalSpaces = finalTools.filter((t) => t.sourceId === 'hf-spaces');
+
+  const liveOffers = extractLiveOffers([...communityItems, ...dedupedLiveTools, ...newsItems]);
+  const curatedOffers = CURATED_AI_OFFERS.map((o) => ({
+    ...o,
+    kind: 'verified-tier',
+    publishedAt: new Date().toISOString(),
+  }));
+
+  const skepticSignals = extractSkepticSignals([...newsItems, ...communityItems, ...dedupedLiveTools]);
+
+  const marketBuzz = finalNews
+    .filter(
+      (n) =>
+        (n.tags || []).includes('Market & VC') ||
+        /(funding|billion|million|nvidia|valuation|stock|ipo|acquisition|chip|revenue|pricing|enterprise|openai|anthropic|google|microsoft|meta)/i.test(
+          `${n.title} ${n.summary}`
+        )
+    )
+    .slice(0, 16);
+
+  const allTaggedItems = [...finalNews, ...finalTools, ...finalModels];
+  const sectorPulse = buildSectorPulse(allTaggedItems);
+
+  const ticker = [
+    ...finalModels.slice(0, 5).map((m) => ({
+      id: `tick-${m.id}`,
+      label: 'HF MODEL',
+      text: `${m.fullName || m.name} (${m.pipelineTag}) · ${(m.likes || 0).toLocaleString()} likes`,
+      url: m.url,
+    })),
+    ...finalNews.slice(0, 5).map((n) => ({
+      id: `tick-${n.id}`,
+      label: n.source.toUpperCase(),
+      text: n.title,
+      url: n.url,
+    })),
+    ...finalSpaces.slice(0, 4).map((s) => ({
+      id: `tick-${s.id}`,
+      label: 'HF SPACE',
+      text: `${s.fullName || s.title} · ${(s.metricValue || 0).toLocaleString()} likes`,
+      url: s.url,
+    })),
+    ...finalTools.filter((t) => t.sourceId === 'github-ai').slice(0, 4).map((t) => ({
+      id: `tick-${t.id}`,
+      label: 'GITHUB',
+      text: `${t.title} · ${t.metricValue.toLocaleString()} stars`,
+      url: t.url,
+    })),
+  ];
+
+  const liveCount = sourceHealth.filter((s) => s.status === 'live').length;
+
+  return {
+    fetchedAt: new Date().toISOString(),
+    stats: {
+      liveSources: liveCount,
+      totalSources: sourceHealth.length,
+      toolsCount: finalTools.length,
+      hfSpacesCount: finalSpaces.length,
+      hfDatasetsCount: hfDatasets.length,
+      newsCount: finalNews.length,
+      modelsCount: finalModels.length,
+      offersCount: liveOffers.length + curatedOffers.length,
+      videosCount: finalVideos.length,
+      skepticCount: skepticSignals.length,
+      tricksCount: CURATED_AI_TRICKS.length + sortedSocial.length,
+    },
+    sourceHealth,
+    ticker,
+    news: finalNews,
+    tools: finalTools,
+    huggingface: {
+      spaces: finalSpaces,
+      models: finalModels,
+      datasets: hfDatasets,
+    },
+    tricksAndSocial: {
+      liveSocialPosts: sortedSocial,
+      curatedTricks: CURATED_AI_TRICKS,
+      xSearchTopics: X_LIVE_SEARCH_TOPICS,
+    },
+    skepticSignals,
+    market: {
+      topModels: finalModels,
+      topRepos: finalTools.filter((t) => t.sourceId === 'github-ai').slice(0, 14),
+      marketNews: marketBuzz.length > 0 ? marketBuzz : finalNews.slice(0, 10),
+      sectorPulse,
+    },
+    offers: {
+      liveScanned: liveOffers,
+      curatedTiers: curatedOffers,
+      all: [...liveOffers, ...curatedOffers],
+    },
+    videos: {
+      channels: YOUTUBE_CHANNELS,
+      items: finalVideos,
+    },
+  };
+}
+
+function triggerBackgroundRefresh() {
+  if (inFlightRefresh) return inFlightRefresh;
+  runtimeMetrics.backgroundRefreshes += 1;
+  inFlightRefresh = (async () => {
+    try {
+      const data = await runLiveAggregation();
+      cachedPayload = data;
+      cacheTimestamp = Date.now();
+      return data;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+  return inFlightRefresh;
+}
+
+export async function warmCache() {
+  if (!cachedPayload) {
+    try {
+      await getAggregatedPulse({ forceRefresh: false });
+    } catch (err) {
+      console.error('Cache warm failed:', err?.message || err);
+    }
+  }
+}
+
+export async function getAggregatedPulse({ forceRefresh = false } = {}) {
+  const age = Date.now() - cacheTimestamp;
+
+  // Enforce global cooldown on ?refresh=1 so 100k users cannot stampede upstream APIs
+  if (forceRefresh) {
+    if (cachedPayload && Date.now() - lastForceRefreshAt < FORCE_REFRESH_COOLDOWN_MS) {
+      runtimeMetrics.cacheHits += 1;
+      return { ...cachedPayload, cached: true, cooldownActive: true };
+    }
+    lastForceRefreshAt = Date.now();
+    runtimeMetrics.cacheMisses += 1;
+    const data = await triggerBackgroundRefresh();
+    return { ...data, cached: false };
+  }
+
+  // Fast-path: fresh cache
+  if (cachedPayload && age < CACHE_SOFT_TTL_MS) {
+    runtimeMetrics.cacheHits += 1;
+    return { ...cachedPayload, cached: true };
+  }
+
+  // Stale-While-Revalidate: serve stale payload in <1ms while refreshing asynchronously
+  if (cachedPayload && age < CACHE_HARD_TTL_MS) {
+    runtimeMetrics.cacheHits += 1;
+    void triggerBackgroundRefresh().catch(() => {});
+    return { ...cachedPayload, cached: true, staleRefreshing: true };
+  }
+
+  // Cold start or hard expiration
+  runtimeMetrics.cacheMisses += 1;
+  const data = await triggerBackgroundRefresh();
+  return { ...data, cached: false };
+}
+
+export async function searchAllSources(query) {
+  const q = cleanText(query, 120).trim();
+  const pulse = await getAggregatedPulse();
+
+  if (!q) {
+    return {
+      query: '',
+      localMatches: {
+        tools: pulse.tools.slice(0, 12),
+        news: pulse.news.slice(0, 8),
+        videos: pulse.videos.items.slice(0, 6),
+        offers: pulse.offers.all.slice(0, 6),
+        models: pulse.market.topModels.slice(0, 8),
+      },
+      liveApiMatches: [],
+    };
+  }
+
+  const lower = q.toLowerCase();
+
+  // Check LRU search cache first (prevents hammering upstream APIs on popular queries)
+  const cachedSearch = searchCache.get(lower);
+  if (cachedSearch && Date.now() - cachedSearch.ts < SEARCH_CACHE_TTL_MS) {
+    runtimeMetrics.searchCacheHits += 1;
+    return cachedSearch.value;
+  }
+
+  // Single-flight concurrent identical search queries
+  if (inFlightSearches.has(lower)) {
+    return inFlightSearches.get(lower);
+  }
+
+  const searchPromise = (async () => {
+    const matchFn = (item) =>
+      `${item.title || item.name || item.fullName || ''} ${item.summary || item.perk || ''} ${item.source || item.provider || item.channelName || ''} ${(item.tags || []).join(' ')}`
+        .toLowerCase()
+        .includes(lower);
+
+    const localMatches = {
+      tools: pulse.tools.filter(matchFn).slice(0, 24),
+      news: pulse.news.filter(matchFn).slice(0, 12),
+      videos: pulse.videos.items.filter(matchFn).slice(0, 12),
+      offers: pulse.offers.all.filter(matchFn).slice(0, 10),
+      models: pulse.market.topModels.filter(matchFn).slice(0, 12),
+    };
+
+    const encoded = encodeURIComponent(q);
+    const [hnRes, hfModelRes, hfSpaceRes, ghRes] = await Promise.allSettled([
+      fetchJson(`https://hn.algolia.com/api/v1/search?query=${encoded}&tags=story&hitsPerPage=8`, {}, 6000),
+      fetchJson(`https://huggingface.co/api/models?search=${encoded}&sort=downloads&limit=8`, {}, 6000),
+      fetchJson(`https://huggingface.co/api/spaces?search=${encoded}&sort=likes&limit=8`, {}, 6000),
+      fetchJson(
+        `https://api.github.com/search/repositories?q=${encoded}+AI&sort=stars&order=desc&per_page=8`,
+        { headers: { Accept: 'application/vnd.github+json' } },
+        6000
+      ),
+    ]);
+
+    const liveApiMatches = [];
+
+    if (hnRes.status === 'fulfilled') {
+      for (const h of hnRes.value.data?.hits || []) {
+        liveApiMatches.push({
+          id: `search-hn-${h.objectID}`,
+          kind: 'News / Discussion',
+          title: cleanText(h.title, 160),
+          url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+          source: 'Hacker News Live Search',
+          metric: `${h.points ?? 0} pts`,
+          publishedAt: safeIsoDate(h.created_at),
+        });
+      }
+    }
+
+    if (hfSpaceRes.status === 'fulfilled' && Array.isArray(hfSpaceRes.value.data)) {
+      for (const s of hfSpaceRes.value.data) {
+        liveApiMatches.push({
+          id: `search-hfs-${hashCode(s.id)}`,
+          kind: 'HF Space App',
+          title: s.id,
+          url: `https://huggingface.co/spaces/${s.id}`,
+          source: 'Hugging Face Spaces',
+          metric: `${(s.likes ?? 0).toLocaleString()} likes`,
+          publishedAt: safeIsoDate(s.lastModified),
+        });
+      }
+    }
+
+    if (hfModelRes.status === 'fulfilled' && Array.isArray(hfModelRes.value.data)) {
+      for (const m of hfModelRes.value.data) {
+        liveApiMatches.push({
+          id: `search-hf-${hashCode(m.id)}`,
+          kind: 'HF Model',
+          title: m.id,
+          url: `https://huggingface.co/${m.id}`,
+          source: 'Hugging Face Models',
+          metric: `${(m.downloads ?? 0).toLocaleString()} downloads`,
+          publishedAt: safeIsoDate(m.lastModified),
+        });
+      }
+    }
+
+    if (ghRes.status === 'fulfilled') {
+      for (const r of ghRes.value.data?.items || []) {
+        liveApiMatches.push({
+          id: `search-gh-${r.id}`,
+          kind: 'GitHub Tool',
+          title: r.full_name,
+          url: r.html_url,
+          source: 'GitHub Live Search',
+          metric: `${(r.stargazers_count ?? 0).toLocaleString()} stars`,
+          publishedAt: safeIsoDate(r.pushed_at),
+        });
+      }
+    }
+
+    const result = {
+      query: q,
+      localMatches,
+      liveApiMatches,
+    };
+
+    if (searchCache.size >= MAX_SEARCH_CACHE_ENTRIES) {
+      const oldest = searchCache.keys().next().value;
+      if (oldest) searchCache.delete(oldest);
+    }
+    searchCache.set(lower, { ts: Date.now(), value: result });
+    return result;
+  })();
+
+  inFlightSearches.set(lower, searchPromise);
+  try {
+    return await searchPromise;
+  } finally {
+    inFlightSearches.delete(lower);
+  }
+}

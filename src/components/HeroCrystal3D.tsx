@@ -1,0 +1,123 @@
+import { Cpu, Flame, Globe2, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import type { AiModelItem, AiToolItem } from '../types/pulse';
+import { formatCompactNumber } from '../utils/format';
+
+interface HeroCrystal3DProps {
+  liveSources: number;
+  totalSources: number;
+  toolsCount: number;
+  hfSpacesCount: number;
+  topModel?: AiModelItem;
+  topSpace?: AiToolItem;
+}
+
+export function HeroCrystal3D({
+  liveSources,
+  totalSources,
+  toolsCount,
+  hfSpacesCount,
+  topModel,
+  topSpace,
+}: HeroCrystal3DProps) {
+  return (
+    <div className="relative flex min-h-[320px] w-full flex-col justify-between gap-4 py-1 sm:min-h-[350px]">
+      {/* Volumetric violet plasma glow behind 3D prism */}
+      <div
+        className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(168,85,247,0.42) 0%, rgba(124,58,237,0.22) 52%, rgba(7,5,17,0) 78%)',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Top 2 Telemetry Pills — guaranteed non-overlapping */}
+      <div className="relative z-20 flex items-start justify-between gap-2">
+        <div className="glass-pill flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 text-xs shadow-2xl">
+          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-purple-500/25 text-purple-300 ring-1 ring-purple-400/40">
+            <Globe2 className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <div className="text-[10px] font-medium text-slate-400">Live Feeds</div>
+            <div className="font-mono-num text-xs font-bold text-emerald-300">
+              {liveSources}/{totalSources} Online
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-pill min-w-0 max-w-[185px] rounded-2xl px-3 py-2 text-xs shadow-2xl">
+          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-purple-300">
+            <Flame className="h-3 w-3 shrink-0 text-fuchsia-400" />
+            <span className="truncate">#1 HF Model</span>
+          </div>
+          <div className="mt-0.5 truncate font-mono-num text-[11px] font-bold text-white">
+            {topModel?.name || `${toolsCount}+ Tracked`}
+          </div>
+        </div>
+      </div>
+
+      {/* Centered Nested Dual 3D Translucent Obsidian-Purple Cube + Orbital Ring */}
+      <div className="relative z-10 flex items-center justify-center py-2">
+        <div className="orbit-ring pointer-events-none" aria-hidden="true" />
+        <div className="prism-scene">
+          <div className="prism-float">
+            <div className="prism-cube">
+              <div className="prism-inner-cube">
+                <div className="prism-inner-face prism-inner-front" />
+                <div className="prism-inner-face prism-inner-back" />
+                <div className="prism-inner-face prism-inner-right" />
+                <div className="prism-inner-face prism-inner-left" />
+                <div className="prism-inner-face prism-inner-top" />
+                <div className="prism-inner-face prism-inner-bottom" />
+              </div>
+
+              <div className="prism-face prism-face-front overflow-hidden p-1.5">
+                <div className="relative h-full w-full overflow-hidden rounded-[20px]">
+                  <img
+                    src="/images/mascot-fox.jpg"
+                    alt="Aetheria Crystal Fox"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent py-1.5 text-center">
+                    <span className="font-mono-num text-[9px] font-bold tracking-widest uppercase text-purple-100">
+                      AI Pulse 3D
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="prism-face prism-face-back">
+                <Cpu className="h-8 w-8 text-indigo-200" />
+              </div>
+              <div className="prism-face prism-face-right">
+                <TrendingUp className="h-8 w-8 text-purple-200" />
+              </div>
+              <div className="prism-face prism-face-left">
+                <Zap className="h-8 w-8 text-fuchsia-200" />
+              </div>
+              <div className="prism-face prism-face-top" />
+              <div className="prism-face prism-face-bottom" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom 2 Telemetry Pills — guaranteed non-overlapping */}
+      <div className="relative z-20 flex items-end justify-between gap-2">
+        <div className="glass-pill min-w-0 max-w-[195px] rounded-2xl px-3 py-2 text-xs shadow-2xl">
+          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-indigo-300">
+            <Sparkles className="h-3 w-3 shrink-0 text-purple-300" />
+            <span className="truncate">Hot HF Space ({hfSpacesCount})</span>
+          </div>
+          <div className="mt-0.5 truncate font-mono-num text-[11px] font-bold text-white">
+            {topSpace ? `${topSpace.title} · ${formatCompactNumber(topSpace.metricValue)}♥` : 'Live Spaces'}
+          </div>
+        </div>
+
+        <div className="glass-pill flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 text-xs shadow-2xl">
+          <Zap className="h-3.5 w-3.5 text-purple-300" />
+          <span className="font-mono-num font-bold text-purple-100">{toolsCount}+ Tools</span>
+        </div>
+      </div>
+    </div>
+  );
+}

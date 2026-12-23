@@ -1,0 +1,339 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #070511;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --purple-core: #8b5cf6;
+  --purple-glow: #a855f7;
+  --glass-shadow:
+    0 26px 60px -18px rgba(0, 0, 0, 0.78),
+    0 0 36px -14px rgba(139, 92, 246, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(168, 85, 247, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 85% 14%, rgba(168, 85, 247, 0.18) 0%, transparent 38%),
+    radial-gradient(circle at 50% 88%, rgba(79, 70, 229, 0.16) 0%, transparent 48%),
+    linear-gradient(155deg, #06040f 0%, #0d0820 52%, #090616 100%);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  color-scheme: dark;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Dark 3D Obsidian Glassmorphism Surfaces */
+.glass-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 19, 48, 0.72) 0%,
+    rgba(15, 11, 31, 0.66) 55%,
+    rgba(20, 14, 42, 0.76) 100%
+  );
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-surface-strong {
+  background: linear-gradient(
+    150deg,
+    rgba(27, 20, 56, 0.86) 0%,
+    rgba(13, 10, 28, 0.84) 100%
+  );
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  box-shadow:
+    0 32px 72px -18px rgba(0, 0, 0, 0.85),
+    0 0 48px -14px rgba(139, 92, 246, 0.32),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Tactile Skeuomorphic Recessed Well */
+.glass-inset {
+  background: linear-gradient(180deg, rgba(8, 6, 18, 0.78) 0%, rgba(14, 10, 30, 0.68) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-pill {
+  background: linear-gradient(180deg, rgba(35, 27, 68, 0.78) 0%, rgba(21, 16, 44, 0.72) 100%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.purple-accent-btn {
+  background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 52%, #a855f7 100%);
+  color: #ffffff;
+  border: 1px solid rgba(233, 213, 255, 0.38);
+  box-shadow:
+    0 12px 28px -8px rgba(139, 92, 246, 0.62),
+    inset 0 1px 1px rgba(255, 255, 255, 0.36);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.purple-accent-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 16px 36px -8px rgba(168, 85, 247, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  filter: brightness(1.08);
+}
+
+.purple-accent-btn:active {
+  transform: translateY(0);
+}
+
+.purple-text-gradient {
+  background: linear-gradient(125deg, #f3e8ff 0%, #c084fc 45%, #8b5cf6 78%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Floating Ambient Blobs */
+@keyframes floatOrbSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -24px, 0) scale(1.07);
+  }
+}
+
+@keyframes floatOrbReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-32px, 22px, 0) scale(0.95);
+  }
+}
+
+.orb-float-1 {
+  animation: floatOrbSlow 16s ease-in-out infinite;
+}
+
+.orb-float-2 {
+  animation: floatOrbReverse 20s ease-in-out infinite;
+}
+
+/* Nested 3D Holographic Crystal Core */
+@keyframes spinPrism3D {
+  0% {
+    transform: rotateX(-22deg) rotateY(0deg) rotateZ(6deg);
+  }
+  50% {
+    transform: rotateX(18deg) rotateY(180deg) rotateZ(-6deg);
+  }
+  100% {
+    transform: rotateX(-22deg) rotateY(360deg) rotateZ(6deg);
+  }
+}
+
+@keyframes spinPrismInner {
+  0% {
+    transform: rotateX(24deg) rotateY(360deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(24deg) rotateY(0deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbitRingSpin {
+  0% {
+    transform: rotateX(68deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes floatVertical {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.prism-scene {
+  perspective: 1000px;
+}
+
+.prism-float {
+  animation: floatVertical 5.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.prism-cube {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  transform-style: preserve-3d;
+  animation: spinPrism3D 16s linear infinite;
+}
+
+.prism-inner-cube {
+  position: absolute;
+  top: 41px;
+  left: 41px;
+  width: 66px;
+  height: 66px;
+  transform-style: preserve-3d;
+  animation: spinPrismInner 9s linear infinite;
+}
+
+.prism-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.24) 0%,
+    rgba(24, 18, 48, 0.56) 55%,
+    rgba(168, 85, 247, 0.28) 100%
+  );
+  border: 1.5px solid rgba(216, 180, 254, 0.45);
+  box-shadow:
+    inset 0 0 32px rgba(168, 85, 247, 0.34),
+    0 0 28px rgba(124, 58, 237, 0.26);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prism-inner-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.55), rgba(99, 102, 241, 0.45));
+  border: 1px solid rgba(243, 232, 255, 0.72);
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.65);
+}
+
+.prism-face-front {
+  transform: translateZ(74px);
+}
+.prism-face-back {
+  transform: rotateY(180deg) translateZ(74px);
+}
+.prism-face-right {
+  transform: rotateY(90deg) translateZ(74px);
+}
+.prism-face-left {
+  transform: rotateY(-90deg) translateZ(74px);
+}
+.prism-face-top {
+  transform: rotateX(90deg) translateZ(74px);
+}
+.prism-face-bottom {
+  transform: rotateX(-90deg) translateZ(74px);
+}
+
+.prism-inner-front { transform: translateZ(33px); }
+.prism-inner-back { transform: rotateY(180deg) translateZ(33px); }
+.prism-inner-right { transform: rotateY(90deg) translateZ(33px); }
+.prism-inner-left { transform: rotateY(-90deg) translateZ(33px); }
+.prism-inner-top { transform: rotateX(90deg) translateZ(33px); }
+.prism-inner-bottom { transform: rotateX(-90deg) translateZ(33px); }
+
+.orbit-ring {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(192, 132, 252, 0.42);
+  box-shadow: 0 0 32px rgba(139, 92, 246, 0.25);
+  animation: orbitRingSpin 14s linear infinite;
+}
+
+/* Marquee Ticker */
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 52s linear infinite;
+}
+
+.ticker-wrapper:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* Custom sleek dark-purple scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(12, 9, 25, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.42);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-float-1,
+  .orb-float-2,
+  .prism-cube,
+  .prism-inner-cube,
+  .prism-float,
+  .orbit-ring,
+  .ticker-track {
+    animation: none !important;
+  }
+}

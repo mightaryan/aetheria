@@ -1,0 +1,604 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ArrowUpRight,
+  Box,
+  Cpu,
+  Gift,
+  Newspaper,
+  ShieldAlert,
+  Shuffle,
+  Sparkles,
+  TrendingUp,
+  Video,
+  Zap,
+} from 'lucide-react';
+import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
+import { GlassCard3D } from './components/GlassCard3D';
+import { HeaderDock } from './components/HeaderDock';
+import { HeroCrystal3D } from './components/HeroCrystal3D';
+import { HuggingFaceHubSection } from './components/HuggingFaceHubSection';
+import { LogoEcosystemStrip } from './components/LogoEcosystemStrip';
+import { MarketSection } from './components/MarketSection';
+import { MarketTicker } from './components/MarketTicker';
+import { MascotShowcaseStrip } from './components/MascotShowcaseStrip';
+import {
+  type InspectPayload,
+  QuickInspectModal,
+  SourceHealthModal,
+  VideoTheatreModal,
+} from './components/Modals';
+import { NewsSection } from './components/NewsSection';
+import { OffersSection } from './components/OffersSection';
+import { SavedSection } from './components/SavedSection';
+import { SearchResultsView } from './components/SearchResultsView';
+import { SkepticSection } from './components/SkepticSection';
+import { ToolsSection } from './components/ToolsSection';
+import { TricksSocialSection } from './components/TricksSocialSection';
+import { VideosSection } from './components/VideosSection';
+import type {
+  AiVideoItem,
+  NavTab,
+  PulseOverview,
+  SavedBookmark,
+  SearchResponse,
+} from './types/pulse';
+import { formatRelativeTime } from './utils/format';
+
+const BOOKMARKS_KEY = 'aetheria-ai-pulse-bookmarks-v1';
+
+export default function App() {
+  const [pulse, setPulse] = useState<PulseOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [activeTab, setActiveTab] = useState<NavTab>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeSearchQuery, setActiveSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<SearchResponse | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+
+  const [playingVideo, setPlayingVideo] = useState<AiVideoItem | null>(null);
+  const [inspectItem, setInspectItem] = useState<InspectPayload | null>(null);
+  const [healthOpen, setHealthOpen] = useState(false);
+
+  const [bookmarks, setBookmarks] = useState<SavedBookmark[]>(() => {
+    try {
+      const raw = localStorage.getItem(BOOKMARKS_KEY);
+      return raw ? (JSON.parse(raw) as SavedBookmark[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [bookmarks]);
+
+  const loadPulse = useCallback(
+    async (force = false) => {
+      if (force) setIsRefreshing(true);
+      else setLoading((prev) => prev && !pulse);
+
+      try {
+        setError(null);
+        const res = await fetch(`/api/overview${force ? '?refresh=1' : ''}`);
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        const json = (await res.json()) as PulseOverview;
+        setPulse(json);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to reach AI pulse aggregator');
+      } finally {
+        setLoading(false);
+        setIsRefreshing(false);
+      }
+    },
+    [pulse]
+  );
+
+  useEffect(() => {
+    loadPulse(false);
+    const interval = setInterval(() => {
+      loadPulse(false);
+    }, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSubmitSearch = async (overrideQuery?: string) => {
+    const q = (overrideQuery ?? searchQuery).trim();
+    if (overrideQuery !== undefined) setSearchQuery(overrideQuery);
+    if (!q) {
+      setActiveSearchQuery('');
+      setSearchResults(null);
+      return;
+    }
+    setActiveSearchQuery(q);
+    setIsSearching(true);
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      if (!res.ok) throw new Error('Search request failed');
+      const data = (await res.json()) as SearchResponse;
+      setSearchResults(data);
+    } catch {
+      setSearchResults({
+        query: q,
+        localMatches: { tools: [], news: [], videos: [], offers: [], models: [] },
+        liveApiMatches: [],
+      });
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleSurpriseDiscovery = () => {
+    if (!pulse) return;
+    const pool = [...pulse.tools, ...pulse.news];
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setInspectItem({
+      title: pick.title,
+      summary: pick.summary,
+      url: pick.url,
+      source: pick.source,
+      author: pick.author,
+      publishedAt: pick.publishedAt,
+      tags: pick.tags,
+    });
+  };
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    setActiveSearchQuery('');
+    setSearchResults(null);
+  };
+
+  const isSaved = useCallback(
+    (id: string) => bookmarks.some((b) => b.id === id),
+    [bookmarks]
+  );
+
+  const toggleSave = useCallback((item: Omit<SavedBookmark, 'savedAt'>) => {
+    setBookmarks((prev) => {
+      if (prev.some((b) => b.id === item.id)) {
+        return prev.filter((b) => b.id !== item.id);
+      }
+      return [{ ...item, savedAt: new Date().toISOString() }, ...prev];
+    });
+  }, []);
+
+  const leadHeadline = pulse?.news?.[0];
+  const hfSpaces = pulse?.huggingface?.spaces ?? [];
+  const hfModels = pulse?.huggingface?.models ?? pulse?.market.topModels ?? [];
+  const hfDatasets = pulse?.huggingface?.datasets ?? [];
+  const skepticSignals = pulse?.skepticSignals ?? [];
+  const curatedTricks = pulse?.tricksAndSocial?.curatedTricks ?? [];
+  const liveSocialPosts = pulse?.tricksAndSocial?.liveSocialPosts ?? [];
+  const xSearchTopics = pulse?.tricksAndSocial?.xSearchTopics ?? [];
+
+  return (
+    <div className="relative min-h-screen pb-16">
+      <AmbientPrismCanvas />
+
+      <HeaderDock
+        activeTab={activeTab}
+        onTabChange={(tab) => {
+          clearSearch();
+          setActiveTab(tab);
+        }}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSubmitSearch={handleSubmitSearch}
+        onClearSearch={clearSearch}
+        onRefresh={() => loadPulse(true)}
+        isRefreshing={isRefreshing}
+        liveSources={pulse?.stats.liveSources ?? 0}
+        totalSources={pulse?.stats.totalSources ?? 33}
+        toolsCount={pulse?.stats.toolsCount ?? 0}
+        savedCount={bookmarks.length}
+        onOpenHealth={() => setHealthOpen(true)}
+      />
+
+      {pulse?.ticker && <MarketTicker items={pulse.ticker} />}
+
+      <main className="mx-auto mt-6 max-w-7xl space-y-12 px-4 sm:px-6">
+        {/* Loading Skeleton */}
+        {loading && !pulse && (
+          <GlassCard3D className="p-8" strong>
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-purple-500/30 border-t-purple-400" />
+              <h2 className="font-display text-xl font-extrabold text-white">
+                Syncing Dark-Matrix AI Ecosystem…
+              </h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Aggregating 200+ AI tools, Hugging Face Spaces &amp; Models, GitHub, Hacker News, arXiv &amp; YouTube AI
+              </p>
+            </div>
+          </GlassCard3D>
+        )}
+
+        {/* Error Banner */}
+        {error && !pulse && (
+          <GlassCard3D className="border-rose-500/40 p-8 text-center" strong>
+            <h2 className="font-display text-lg font-bold text-rose-300">Connection Notice</h2>
+            <p className="mt-1 text-xs text-slate-300">{error}</p>
+            <button
+              type="button"
+              onClick={() => loadPulse(true)}
+              className="purple-accent-btn mt-4 rounded-2xl px-5 py-2 text-xs font-semibold"
+            >
+              Retry Sync
+            </button>
+          </GlassCard3D>
+        )}
+
+        {pulse && (
+          <>
+            {activeSearchQuery ? (
+              <SearchResultsView
+                query={activeSearchQuery}
+                results={searchResults}
+                isSearching={isSearching}
+                onClear={clearSearch}
+              />
+            ) : (
+              <>
+                {/* Redesigned Hero Command Center */}
+                {activeTab === 'all' && (
+                  <GlassCard3D className="p-5 sm:p-7 lg:p-9" strong tiltMax={2.2}>
+                    <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+                      <div className="space-y-5 md:col-span-7">
+                        <div className="inline-flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
+                            <Sparkles className="h-3.5 w-3.5 text-purple-300" />
+                            Live AI Command Center
+                          </span>
+                          <span className="glass-inset font-mono-num rounded-full px-3 py-1 text-[11px] font-semibold text-slate-300">
+                            Synced {formatRelativeTime(pulse.fetchedAt)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleSurpriseDiscovery}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 px-3 py-1 text-[11px] font-bold text-fuchsia-200 transition hover:bg-fuchsia-500/35"
+                          >
+                            <Shuffle className="h-3 w-3" />
+                            Surprise Discovery
+                          </button>
+                        </div>
+
+                        <h1 className="font-display text-3xl font-extrabold leading-[1.1] text-white sm:text-4xl lg:text-[2.85rem]">
+                          Everything Moving in{' '}
+                          <span className="purple-text-gradient">AI Right Now</span>
+                        </h1>
+
+                        <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                          Production-grade dark 3D glass radar tracking{' '}
+                          <strong className="text-white">{pulse.stats.toolsCount}+ AI tools</strong>,{' '}
+                          live Hugging Face Spaces &amp; open-weight models, market shifts,
+                          critical reality checks, developer offers, and YouTube AI drops.
+                        </p>
+
+                        {/* Top Breaking Spotlight */}
+                        {leadHeadline && (
+                          <div className="glass-inset rounded-2xl p-4">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wide text-purple-300">
+                                <Zap className="h-3.5 w-3.5 text-fuchsia-400" />
+                                Top Signal · {leadHeadline.source}
+                              </span>
+                              <span className="font-mono-num text-slate-400">
+                                {formatRelativeTime(leadHeadline.publishedAt)}
+                              </span>
+                            </div>
+                            <a
+                              href={leadHeadline.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1.5 flex items-center justify-between gap-3 font-display text-sm font-bold text-white transition hover:text-purple-300 sm:text-base"
+                            >
+                              <span className="line-clamp-2">{leadHeadline.title}</span>
+                              <ArrowUpRight className="h-4 w-4 shrink-0 text-purple-300" />
+                            </a>
+                          </div>
+                        )}
+
+                        {/* Compact 5-Tile Bento KPI Jump Row */}
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('tools')}
+                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                          >
+                            <Cpu className="h-4 w-4 text-purple-300" />
+                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                              {pulse.stats.toolsCount}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-400">AI Tools</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('huggingface')}
+                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                          >
+                            <Box className="h-4 w-4 text-indigo-300" />
+                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                              {pulse.stats.hfSpacesCount ?? hfSpaces.length}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-400">HF Spaces</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('market')}
+                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                          >
+                            <TrendingUp className="h-4 w-4 text-violet-300" />
+                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                              {pulse.stats.modelsCount}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-400">HF Models</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('offers')}
+                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                          >
+                            <Gift className="h-4 w-4 text-fuchsia-300" />
+                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                              {pulse.stats.offersCount}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-400">AI Offers</div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('videos')}
+                            className="glass-inset col-span-2 rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:col-span-1"
+                          >
+                            <Video className="h-4 w-4 text-purple-300" />
+                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                              {pulse.stats.videosCount}
+                            </div>
+                            <div className="text-[11px] font-semibold text-slate-400">AI Videos</div>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* 3D Holographic Crystal Core */}
+                      <div className="md:col-span-5">
+                        <HeroCrystal3D
+                          liveSources={pulse.stats.liveSources}
+                          totalSources={pulse.stats.totalSources}
+                          toolsCount={pulse.stats.toolsCount}
+                          hfSpacesCount={pulse.stats.hfSpacesCount ?? hfSpaces.length}
+                          topModel={hfModels[0]}
+                          topSpace={hfSpaces[0]}
+                        />
+                      </div>
+                    </div>
+                  </GlassCard3D>
+                )}
+
+                {activeTab === 'all' && (
+                  <>
+                    <LogoEcosystemStrip onSelectBrand={(q) => void handleSubmitSearch(q)} />
+
+                    <MascotShowcaseStrip
+                      toolsCount={pulse.stats.toolsCount}
+                      hfAssetsCount={
+                        (pulse.stats.hfSpacesCount ?? hfSpaces.length) +
+                        hfModels.length +
+                        hfDatasets.length
+                      }
+                      offersCount={pulse.stats.offersCount}
+                      skepticCount={pulse.stats.skepticCount ?? skepticSignals.length}
+                      onNavigate={setActiveTab}
+                    />
+
+                    <HuggingFaceHubSection
+                      spaces={hfSpaces}
+                      models={hfModels}
+                      datasets={hfDatasets}
+                      compact
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('huggingface')}
+                    />
+
+                    <ToolsSection
+                      tools={pulse.tools}
+                      compact
+                      onSelectInspect={setInspectItem}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('tools')}
+                    />
+
+                    <TricksSocialSection
+                      curatedTricks={curatedTricks}
+                      liveSocialPosts={liveSocialPosts}
+                      xSearchTopics={xSearchTopics}
+                      compact
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('tricks')}
+                    />
+
+                    <MarketSection
+                      topModels={pulse.market.topModels}
+                      topRepos={pulse.market.topRepos}
+                      marketNews={pulse.market.marketNews}
+                      sectorPulse={pulse.market.sectorPulse}
+                      compact
+                      onSelectInspect={setInspectItem}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('market')}
+                    />
+
+                    <SkepticSection
+                      signals={skepticSignals}
+                      compact
+                      onSeeAll={() => setActiveTab('skeptic')}
+                    />
+
+                    <OffersSection
+                      offers={pulse.offers.all}
+                      compact
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('offers')}
+                    />
+
+                    <VideosSection
+                      videos={pulse.videos.items}
+                      channels={pulse.videos.channels}
+                      compact
+                      onPlayVideo={setPlayingVideo}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('videos')}
+                    />
+
+                    <NewsSection
+                      news={pulse.news}
+                      compact
+                      onSelectInspect={setInspectItem}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('news')}
+                    />
+                  </>
+                )}
+
+                {activeTab === 'tools' && (
+                  <ToolsSection
+                    tools={pulse.tools}
+                    onSelectInspect={setInspectItem}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'huggingface' && (
+                  <HuggingFaceHubSection
+                    spaces={hfSpaces}
+                    models={hfModels}
+                    datasets={hfDatasets}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'tricks' && (
+                  <TricksSocialSection
+                    curatedTricks={curatedTricks}
+                    liveSocialPosts={liveSocialPosts}
+                    xSearchTopics={xSearchTopics}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'market' && (
+                  <MarketSection
+                    topModels={pulse.market.topModels}
+                    topRepos={pulse.market.topRepos}
+                    marketNews={pulse.market.marketNews}
+                    sectorPulse={pulse.market.sectorPulse}
+                    onSelectInspect={setInspectItem}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'skeptic' && <SkepticSection signals={skepticSignals} />}
+
+                {activeTab === 'news' && (
+                  <NewsSection
+                    news={pulse.news}
+                    onSelectInspect={setInspectItem}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'offers' && (
+                  <OffersSection
+                    offers={pulse.offers.all}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'videos' && (
+                  <VideosSection
+                    videos={pulse.videos.items}
+                    channels={pulse.videos.channels}
+                    onPlayVideo={setPlayingVideo}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
+                )}
+
+                {activeTab === 'saved' && (
+                  <SavedSection
+                    bookmarks={bookmarks}
+                    onRemove={(id) => setBookmarks((prev) => prev.filter((b) => b.id !== id))}
+                    onClearAll={() => setBookmarks([])}
+                  />
+                )}
+              </>
+            )}
+          </>
+        )}
+      </main>
+
+      {/* Dark Glass Footer */}
+      <footer className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+        <div className="glass-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl px-6 py-4 text-xs text-slate-300">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-purple-300" />
+            <span>
+              <strong className="text-white">Aetheria AI Pulse</strong> — Aggregating{' '}
+              {pulse?.stats.toolsCount ?? 200}+ AI tools, Hugging Face Spaces/Models/Datasets,
+              GitHub, Hacker News, arXiv, OpenAI, DeepMind, TechCrunch, MIT Tech Review, The Verge,
+              WIRED, Dev.to, Lobste.rs &amp; YouTube AI creators.
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setActiveTab('skeptic')}
+              className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:underline"
+            >
+              <Newspaper className="h-3.5 w-3.5" /> Reality Watch
+            </button>
+            <button
+              type="button"
+              onClick={() => setHealthOpen(true)}
+              className="font-semibold text-purple-300 hover:underline"
+            >
+              Feed Health ({pulse?.stats.liveSources ?? 0}/{pulse?.stats.totalSources ?? 33} Live)
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <VideoTheatreModal video={playingVideo} onClose={() => setPlayingVideo(null)} />
+      <QuickInspectModal item={inspectItem} onClose={() => setInspectItem(null)} />
+      <SourceHealthModal
+        open={healthOpen}
+        sources={pulse?.sourceHealth ?? []}
+        fetchedAt={pulse?.fetchedAt}
+        onClose={() => setHealthOpen(false)}
+      />
+    </div>
+  );
+}
