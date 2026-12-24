@@ -13,11 +13,11 @@ export function createRateLimiter({ windowMs = 60_000, max = 180 } = {}) {
   timer.unref?.();
 
   return (req, res, next) => {
-    const forwarded = req.headers['x-forwarded-for'];
+    const forwarded = req.headers?.['x-forwarded-for'];
     const ip =
       (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : null) ||
-      req.ip ||
       req.socket?.remoteAddress ||
+      (req.socket ? req.ip : null) ||
       'unknown';
 
     const now = Date.now();

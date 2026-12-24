@@ -943,10 +943,16 @@ async function runLiveAggregation() {
     (v) => v.videoId
   ).slice(0, 72);
 
-  const finalNews = sortedNews.length > 0 ? sortedNews : FALLBACK_NEWS;
+  const finalNews =
+    sortedNews.length >= 16
+      ? sortedNews
+      : deduplicateByKey([...sortedNews, ...FALLBACK_NEWS], (item) => item.url);
   const finalTools = combinedTools.length > 0 ? combinedTools : FALLBACK_TOOLS;
   const finalModels = dedupedModels.length > 0 ? dedupedModels : FALLBACK_MODELS;
-  const finalVideos = sortedVideos.length > 0 ? sortedVideos : FALLBACK_VIDEOS;
+  const finalVideos =
+    sortedVideos.length >= 24
+      ? sortedVideos
+      : deduplicateByKey([...sortedVideos, ...FALLBACK_VIDEOS], (v) => v.videoId).slice(0, 72);
   const finalSpaces = finalTools.filter((t) => t.sourceId === 'hf-spaces');
 
   const liveOffers = extractLiveOffers([...communityItems, ...dedupedLiveTools, ...newsItems]);
