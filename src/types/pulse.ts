@@ -268,6 +268,57 @@ export interface SearchResponse {
   liveApiMatches: LiveSearchMatch[];
 }
 
+export interface PromptVaultItem {
+  id: string;
+  title: string;
+  category: string;
+  badge: string;
+  recommendedModel: string;
+  summary: string;
+  exampleOutput: string;
+  imageUrl?: string | null;
+  source: string;
+  author: string;
+  url: string;
+  tags: string[];
+  prompt: string;
+  isCustom?: boolean;
+}
+
+export interface PromptGuideItem {
+  id: string;
+  title: string;
+  url: string;
+  summary: string;
+  source: string;
+  author: string;
+  avatarUrl?: string | null;
+  imageUrl?: string | null;
+  publishedAt: string;
+  reactions: number;
+  tags: string[];
+}
+
+export interface PromptDatasetItem {
+  id: string;
+  name: string;
+  downloads: number;
+  likes: number;
+  url: string;
+}
+
+export interface PromptsCatalogResponse {
+  total: number;
+  totalCatalog: number;
+  chunksLoaded: number;
+  canFetchMoreChunks: boolean;
+  page: number;
+  limit: number;
+  items: PromptVaultItem[];
+  guides: PromptGuideItem[];
+  datasets: PromptDatasetItem[];
+}
+
 export interface SavedBookmark {
   id: string;
   kind: 'tool' | 'news' | 'offer' | 'video' | 'model' | 'dataset';

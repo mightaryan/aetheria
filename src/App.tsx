@@ -551,6 +551,9 @@ export default function App() {
                       compact
                       onSeeAll={() => setActiveTab('toolkit')}
                       onSearchTopic={(q) => void handleSubmitSearch(q)}
+                      onSelectInspect={setInspectItem}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
                     />
 
                     <NewsSection
@@ -593,7 +596,12 @@ export default function App() {
                 )}
 
                 {activeTab === 'toolkit' && (
-                  <OneStopAiToolkit onSearchTopic={(q) => void handleSubmitSearch(q)} />
+                  <OneStopAiToolkit
+                    onSearchTopic={(q) => void handleSubmitSearch(q)}
+                    onSelectInspect={setInspectItem}
+                    isSaved={isSaved}
+                    onToggleSave={toggleSave}
+                  />
                 )}
 
                 {activeTab === 'tools' && (

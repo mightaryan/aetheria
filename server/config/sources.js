@@ -545,3 +545,143 @@ export const CURATED_AI_TRICKS = [
     tags: ['Hugging Face', 'Multimodal'],
   },
 ];
+
+export const CURATED_PRO_PROMPTS = [
+  {
+    id: 'pro-agents-md',
+    title: 'AGENTS.md / CLAUDE.md Architecture & Rules Starter',
+    category: 'Coding & Dev',
+    badge: 'Pro System Prompt',
+    recommendedModel: 'Antigravity / Claude Code',
+    summary: 'Drop-in repository rulebook that enforces clean architecture, zero duplicate logic, and mandatory verification.',
+    exampleOutput: 'Keeps AI coding agents aligned on style, security checks, and test verification every turn.',
+    imageUrl: '/images/mascot-fox.jpg',
+    source: 'Aetheria Pro Library',
+    author: 'Aetheria Studio',
+    tags: ['Antigravity', 'Claude', 'Coding'],
+    prompt: `You are a Principal Software Engineer working on [PROJECT_NAME].
+
+## Core Standards
+- Read existing helpers and patterns before creating new files; never duplicate logic.
+- Keep functions small, single-purpose, and strictly typed ([LANGUAGE_OR_FRAMEWORK]).
+- Preserve existing unrelated comments and public API contracts unless asked.
+- After every edit, run typecheck, production build, and automated tests before reporting completion.
+- Never claim test passes, file paths, or command results that you did not directly observe.`,
+  },
+  {
+    id: 'pro-3d-glass-art',
+    title: '3D Translucent Glassmorphism Mascot Render',
+    category: 'Image & 3D Visuals',
+    badge: 'Visual Style Prompt',
+    recommendedModel: 'Flux Pro / Midjourney / Nano Banana',
+    summary: 'Creates crisp 3D Pixar/Blender Octane-style frosted crystal characters with luminous purple rim lighting.',
+    exampleOutput: 'Produces glossy dark-obsidian 3D glass mascot portraits like the Aetheria companion set.',
+    imageUrl: '/images/mascot-shiba.jpg',
+    source: 'Aetheria Visual Lab',
+    author: 'Aetheria Studio',
+    tags: ['Image', '3D Glass', 'Design'],
+    prompt: `High-craft 3D Octane glassmorphism illustration of [SUBJECT_OR_MASCOT], sculpted from frosted translucent amethyst glass and sleek obsidian accents, expressive glowing violet eyes, floating holographic sparkles and crystal orbs, centered composition on a deep midnight obsidian background (#090616), soft volumetric neon lavender rim light, ultra-sharp depth of field, zero text or watermarks.`,
+  },
+  {
+    id: 'pro-treasure-icon',
+    title: '3D Luminous Loot / UI Asset Icon Pack',
+    category: 'Image & 3D Visuals',
+    badge: 'Visual Style Prompt',
+    recommendedModel: 'Flux / Ideogram / Recraft',
+    summary: 'Generates consistent glowing 3D UI icons, chests, badges, and dark-glass product showcase thumbnails.',
+    exampleOutput: 'Clean centered 3D dark-glass icons ready for SaaS hero cards and offer banners.',
+    imageUrl: '/images/mascot-gift.jpg',
+    source: 'Aetheria Visual Lab',
+    author: 'Aetheria Studio',
+    tags: ['Image', 'UI Assets', '3D'],
+    prompt: `Studio 3D icon render of [OBJECT_NAME], translucent frosted purple glass material with beveled specular edges, subtle inner violet bioluminescence, floating diamond star accents, set on a clean deep obsidian backdrop (#090616), soft softbox rim lighting, isometric front-three-quarter angle, crisp silhouette, no text.`,
+  },
+  {
+    id: 'pro-cyber-owl-audit',
+    title: 'Deep Root-Cause Bug & Security Hunter',
+    category: 'Coding & Dev',
+    badge: 'Pro System Prompt',
+    recommendedModel: 'Claude Sonnet / DeepSeek R1 / Gemini Pro',
+    summary: 'Forces step-by-step trace verification, SSRF/auth checks, and regression testing instead of band-aid patches.',
+    exampleOutput: 'Produces exact root-cause diagnosis, minimal patch, and targeted edge-case test coverage.',
+    imageUrl: '/images/mascot-owl.jpg',
+    source: 'Aetheria Pro Library',
+    author: 'Aetheria Studio',
+    tags: ['Debugging', 'Security', 'Coding'],
+    prompt: `Investigate this issue in [FILE_OR_SYSTEM]:
+"[BUG_DESCRIPTION]"
+
+Follow this exact sequence:
+1. Trace the execution path from entry point to failure and identify the true root cause (not a surface symptom).
+2. Check boundary cases (empty inputs, timeouts, auth/SSRF checks, race conditions, and cleanup).
+3. Propose the smallest clean fix that fits existing repo patterns.
+4. Write a regression test covering both the failing case and normal happy-path behavior.`,
+  },
+  {
+    id: 'pro-research-synthesizer',
+    title: 'Research Paper & Technical Spec Synthesizer',
+    category: 'Research & Learning',
+    badge: 'Pro System Prompt',
+    recommendedModel: 'Gemini 1M+ / NotebookLM / Claude',
+    summary: 'Distills dense arXiv papers or long docs into key breakthroughs, real limitations, and practical code takeaways.',
+    exampleOutput: 'Delivers an executive brief, benchmark skepticism check, and 3 actionable next steps.',
+    imageUrl: '/images/mascot-owl.jpg',
+    source: 'Aetheria Research Lab',
+    author: 'Aetheria Studio',
+    tags: ['Research', 'arXiv', 'Learning'],
+    prompt: `Analyze [PAPER_OR_TOPIC] and structure your breakdown as:
+1. Plain-English Core Idea (2 sentences a non-specialist understands).
+2. What Actually Changed vs Prior Approaches (architecture, data, or cost).
+3. Benchmark & Skeptic Watch (missing baselines, compute cost, or real-world failure modes).
+4. How a Builder Can Apply This Today (concrete tools, open weights, or workflow steps).`,
+  },
+  {
+    id: 'pro-video-cinema',
+    title: 'Cinematic AI Video Storyboard Shot',
+    category: 'Image & 3D Visuals',
+    badge: 'Video Prompt',
+    recommendedModel: 'Runway Gen-4 / Kling / Veo',
+    summary: 'Structured camera-movement + lighting + subject-consistency template for high-motion AI video models.',
+    exampleOutput: 'Eliminates jittery frames by specifying lens focal length, camera track, and motion pacing.',
+    imageUrl: '/images/mascot-fox.jpg',
+    source: 'Aetheria Motion Studio',
+    author: 'Aetheria Studio',
+    tags: ['Video', 'Multimodal', 'Cinema'],
+    prompt: `Cinematic 24fps shot, 35mm anamorphic lens, slow smooth dolly-in camera movement toward [SUBJECT], subtle volumetric purple-blue atmospheric haze, crisp specular reflections on dark glass surfaces, subject maintains steady natural motion and gaze, high temporal consistency, clean film grain, zero morphing artifacts.`,
+  },
+  {
+    id: 'pro-model-matrix',
+    title: 'AI Stack & Cost-Efficiency Decision Matrix',
+    category: 'Business & Strategy',
+    badge: 'Architect Prompt',
+    recommendedModel: 'GPT / Claude / Gemini',
+    summary: 'Compares frontier cloud APIs vs fast inference vs open-weight local models for your exact product constraints.',
+    exampleOutput: 'Returns a clear primary model, fallback model, token budget estimate, and caching plan.',
+    imageUrl: '/images/mascot-gift.jpg',
+    source: 'Aetheria Pro Library',
+    author: 'Aetheria Studio',
+    tags: ['Architecture', 'Cost', 'Market'],
+    prompt: `Design the optimal AI model routing architecture for [USE_CASE] handling [DAILY_VOLUME] requests/day.
+Compare:
+- Primary frontier model vs fast low-cost tier vs self-hosted/open-weight option (Qwen / DeepSeek / Llama)
+- Expected latency, context window needs, and monthly token cost
+- Caching, stale-while-revalidate, and rate-limit protections for high concurrency.`,
+  },
+  {
+    id: 'pro-ui-polish',
+    title: 'Minimalist UI, Contrast & Responsive QA Prompt',
+    category: 'Coding & Dev',
+    badge: 'Frontend Prompt',
+    recommendedModel: 'Antigravity / Claude / v0',
+    summary: 'Audits layouts across mobile, tablet, and desktop for readability, hover states, accessibility, and zero clipping.',
+    exampleOutput: 'Flags layout collisions, weak contrast, and unnecessary visual noise with clean CSS/TSX fixes.',
+    imageUrl: '/images/mascot-shiba.jpg',
+    source: 'Aetheria Frontend Lab',
+    author: 'Aetheria Studio',
+    tags: ['Frontend', 'UI/UX', 'CSS'],
+    prompt: `Audit [COMPONENT_OR_URL] across 375px mobile, 960px tablet, and 1280px+ desktop viewports:
+- Verify zero horizontal overflow, zero overlapping badges, and readable text contrast.
+- Ensure interactive blocks have crisp hover/focus states and smooth reduced-motion fallbacks.
+- Trim visual clutter while preserving core functionality and clear information hierarchy.`,
+  },
+];

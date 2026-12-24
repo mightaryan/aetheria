@@ -9,6 +9,7 @@ import {
   recordHttpRequest,
   searchAllSources,
 } from './lib/aggregator.js';
+import { getPromptsCatalog } from './lib/prompts.js';
 import { readArticleInApp } from './lib/reader.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
 
@@ -237,6 +238,22 @@ export function createApp({ serveStatic = false } = {}) {
       res.json(results);
     } catch (err) {
       res.status(500).json({ error: err?.message || 'Search failed' });
+    }
+  });
+
+  app.get('/api/prompts', async (req, res) => {
+    try {
+      const category = String(req.query.category || 'all');
+      const q = String(req.query.q || '');
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(60, Math.max(1, Number(req.query.limit) || 18));
+      const fetchMore = req.query.fetchMore === '1' || req.query.fetchMore === 'true';
+
+      const catalog = await getPromptsCatalog({ category, q, page, limit, fetchMore });
+      setPublicCacheHeaders(res, fetchMore ? 0 : 60, 300, 900);
+      res.json(catalog);
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to load prompt vault' });
     }
   });
 
