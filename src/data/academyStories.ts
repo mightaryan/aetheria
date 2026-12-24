@@ -253,12 +253,12 @@ export const STORY_LESSONS: StoryLesson[] = [
           { label: 'TIME TO FIX', value: '2 h 38 min', tone: 'danger' },
         ],
         nodes: [
-          { id: 'shoppers', label: 'Shoppers', sublabel: 'Black Friday', x: 20, y: 20, kind: 'user', status: 'error' },
-          { id: 'checkout', label: 'checkout', sublabel: 'web service', x: 35, y: 42, kind: 'service', status: 'error' },
-          { id: 'payments', label: 'payments-api', sublabel: 'config v2.14', x: 65, y: 34, kind: 'service', status: 'slow' },
-          { id: 'db', label: 'Orders DB', sublabel: 'Primary SQL', x: 64, y: 66, kind: 'database', status: 'slow' },
-          { id: 'monitor', label: 'Metrics Monitor', sublabel: '1,200 alerts', x: 24, y: 78, kind: 'monitor', status: 'error' },
-          { id: 'oncall', label: 'Priya', sublabel: 'on-call engineer', x: 84, y: 78, kind: 'user', status: 'warn' as StoryNodeStatus },
+          { id: 'shoppers', label: 'Shoppers', sublabel: 'Black Friday', x: 14, y: 20, kind: 'user', status: 'error' },
+          { id: 'checkout', label: 'checkout', sublabel: 'web service', x: 35, y: 48, kind: 'service', status: 'error' },
+          { id: 'payments', label: 'payments-api', sublabel: 'config v2.14', x: 65, y: 24, kind: 'service', status: 'slow' },
+          { id: 'db', label: 'Orders DB', sublabel: 'Primary SQL', x: 65, y: 70, kind: 'database', status: 'slow' },
+          { id: 'monitor', label: 'Metrics Monitor', sublabel: '1,200 alerts', x: 18, y: 78, kind: 'monitor', status: 'error' },
+          { id: 'oncall', label: 'Priya', sublabel: 'on-call engineer', x: 88, y: 74, kind: 'user', status: 'warn' as StoryNodeStatus },
         ],
         edges: [
           { from: 'shoppers', to: 'checkout', label: 'pay', status: 'error' },
@@ -333,10 +333,10 @@ export const STORY_LESSONS: StoryLesson[] = [
           { label: 'LATENCY', value: '2.4s p99 spike', tone: 'warn' },
         ],
         nodes: [
-          { id: 'stream', label: 'OpenTelemetry', sublabel: 'metrics/traces', x: 20, y: 48, kind: 'monitor', status: 'pulse' },
-          { id: 'ml', label: 'Anomaly Model', sublabel: 'rolling baseline', x: 52, y: 36, kind: 'gpu', status: 'healthy' },
-          { id: 'deploy', label: 'Deploy Event', sublabel: 'commit #v2.14', x: 52, y: 74, kind: 'service', status: 'slow' },
-          { id: 'incident', label: 'Incident Brief', sublabel: 'auto-linked diff', x: 84, y: 48, kind: 'agent', status: 'healthy' },
+          { id: 'stream', label: 'OpenTelemetry', sublabel: 'metrics/traces', x: 18, y: 50, kind: 'monitor', status: 'pulse' },
+          { id: 'ml', label: 'Anomaly Model', sublabel: 'rolling baseline', x: 52, y: 26, kind: 'gpu', status: 'healthy' },
+          { id: 'deploy', label: 'Deploy Event', sublabel: 'commit #v2.14', x: 52, y: 76, kind: 'service', status: 'slow' },
+          { id: 'incident', label: 'Incident Brief', sublabel: 'auto-linked diff', x: 84, y: 50, kind: 'agent', status: 'healthy' },
         ],
         edges: [
           { from: 'stream', to: 'ml', label: 'real-time', status: 'active' },
@@ -430,10 +430,10 @@ export const STORY_LESSONS: StoryLesson[] = [
           { label: 'LESSON XP', value: '+40 XP Ready', tone: 'purple' },
         ],
         nodes: [
-          { id: 'obs', label: '1. Observe', sublabel: 'logs + traces', x: 18, y: 50, kind: 'monitor', status: 'healthy' },
-          { id: 'corr', label: '2. Correlate', sublabel: 'causal graph', x: 40, y: 30, kind: 'agent', status: 'healthy' },
-          { id: 'act', label: '3. Safe Act', sublabel: 'guardrailed fix', x: 65, y: 30, kind: 'shield', status: 'healthy' },
-          { id: 'ver', label: '4. Verify SLA', sublabel: 'healthy prod', x: 84, y: 50, kind: 'user', status: 'healthy' },
+          { id: 'obs', label: '1. Observe', sublabel: 'logs + traces', x: 14, y: 54, kind: 'monitor', status: 'healthy' },
+          { id: 'corr', label: '2. Correlate', sublabel: 'causal graph', x: 38, y: 26, kind: 'agent', status: 'healthy' },
+          { id: 'act', label: '3. Safe Act', sublabel: 'guardrailed fix', x: 62, y: 70, kind: 'shield', status: 'healthy' },
+          { id: 'ver', label: '4. Verify SLA', sublabel: 'healthy prod', x: 86, y: 34, kind: 'user', status: 'healthy' },
         ],
         edges: [
           { from: 'obs', to: 'corr', status: 'active' },
@@ -603,10 +603,10 @@ export const STORY_LESSONS: StoryLesson[] = [
           { label: 'READY FOR PROD', value: 'Verified', tone: 'success' },
         ],
         nodes: [
-          { id: 'base', label: 'Base Weights', sublabel: 'raw world data', x: 18, y: 50, kind: 'database', status: 'normal' },
-          { id: 'sft', label: 'SFT Tuning', sublabel: 'helpful dialogue', x: 42, y: 32, kind: 'service', status: 'healthy' },
-          { id: 'rl', label: 'RLHF & R1 RL', sublabel: 'verify reasoning', x: 68, y: 32, kind: 'gpu', status: 'pulse' },
-          { id: 'prod', label: 'AI Assistant', sublabel: 'aligned model', x: 85, y: 52, kind: 'agent', status: 'healthy' },
+          { id: 'base', label: 'Base Weights', sublabel: 'raw world data', x: 14, y: 56, kind: 'database', status: 'normal' },
+          { id: 'sft', label: 'SFT Tuning', sublabel: 'helpful dialogue', x: 38, y: 26, kind: 'service', status: 'healthy' },
+          { id: 'rl', label: 'RLHF & R1 RL', sublabel: 'verify reasoning', x: 62, y: 70, kind: 'gpu', status: 'pulse' },
+          { id: 'prod', label: 'AI Assistant', sublabel: 'aligned model', x: 86, y: 34, kind: 'agent', status: 'healthy' },
         ],
         edges: [
           { from: 'base', to: 'sft', status: 'active' },
@@ -881,10 +881,10 @@ export const STORY_LESSONS: StoryLesson[] = [
         keyIdea: 'Never confuse confident prose with passed tests — always verify tool outputs end to end.',
         objectives: ['Pass the Agent & MCP checkpoint check'],
         nodes: [
-          { id: 'p', label: 'Plan', sublabel: 'reason step', x: 18, y: 50, kind: 'agent', status: 'healthy' },
-          { id: 'm', label: 'MCP Tool', sublabel: 'sandboxed I/O', x: 42, y: 50, kind: 'service', status: 'healthy' },
-          { id: 'v', label: 'Verify', sublabel: 'build + test', x: 66, y: 50, kind: 'monitor', status: 'healthy' },
-          { id: 's', label: 'Done', sublabel: 'shipped safe', x: 86, y: 50, kind: 'shield', status: 'healthy' },
+          { id: 'p', label: 'Plan', sublabel: 'reason step', x: 14, y: 34, kind: 'agent', status: 'healthy' },
+          { id: 'm', label: 'MCP Tool', sublabel: 'sandboxed I/O', x: 38, y: 68, kind: 'service', status: 'healthy' },
+          { id: 'v', label: 'Verify', sublabel: 'build + test', x: 62, y: 34, kind: 'monitor', status: 'healthy' },
+          { id: 's', label: 'Done', sublabel: 'shipped safe', x: 86, y: 68, kind: 'shield', status: 'healthy' },
         ],
         edges: [
           { from: 'p', to: 'm', status: 'active' },

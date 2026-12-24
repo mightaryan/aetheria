@@ -62,10 +62,10 @@ function buildFourSceneStory(spec: CompactModuleSpec): StoryLesson {
   const [m0, m1, m2, m3] = spec.metrics;
 
   const baseNodes = (s2Status: StoryDiagramNode['status']): StoryDiagramNode[] => [
-    { id: 'n0', label: n0, sublabel: 'input signal', x: 16, y: 54, kind: kinds[0], status: 'pulse' },
-    { id: 'n1', label: n1, sublabel: 'core transform', x: 42, y: 24, kind: kinds[1], status: 'healthy' },
-    { id: 'n2', label: n2, sublabel: 'optimization', x: 64, y: 78, kind: kinds[2], status: s2Status },
-    { id: 'n3', label: n3, sublabel: 'verified out', x: 86, y: 50, kind: kinds[3], status: 'healthy' },
+    { id: 'n0', label: n0, sublabel: 'input signal', x: 15, y: 54, kind: kinds[0], status: 'pulse' },
+    { id: 'n1', label: n1, sublabel: 'core transform', x: 40, y: 24, kind: kinds[1], status: 'healthy' },
+    { id: 'n2', label: n2, sublabel: 'optimization', x: 63, y: 74, kind: kinds[2], status: s2Status },
+    { id: 'n3', label: n3, sublabel: 'verified out', x: 86, y: 42, kind: kinds[3], status: 'healthy' },
   ];
 
   const baseEdges: StoryDiagramEdge[] = [
@@ -149,10 +149,10 @@ function buildFourSceneStory(spec: CompactModuleSpec): StoryLesson {
       objectives: [`Complete the ${spec.code} checkpoint check (+40 XP)`],
       metrics: metricCards('purple'),
       nodes: [
-        { id: 'r0', label: n0, sublabel: 'verified', x: 18, y: 52, kind: kinds[0], status: 'healthy' },
-        { id: 'r1', label: n1, sublabel: 'clean math', x: 42, y: 52, kind: kinds[1], status: 'healthy' },
-        { id: 'r2', label: n2, sublabel: 'guarded', x: 64, y: 52, kind: kinds[2], status: 'healthy' },
-        { id: 'r3', label: n3, sublabel: '+40 XP Check', x: 86, y: 52, kind: kinds[3], status: 'pulse' },
+        { id: 'r0', label: n0, sublabel: 'verified', x: 14, y: 34, kind: kinds[0], status: 'healthy' },
+        { id: 'r1', label: n1, sublabel: 'clean math', x: 38, y: 68, kind: kinds[1], status: 'healthy' },
+        { id: 'r2', label: n2, sublabel: 'guarded', x: 62, y: 34, kind: kinds[2], status: 'healthy' },
+        { id: 'r3', label: n3, sublabel: '+40 XP Check', x: 86, y: 68, kind: kinds[3], status: 'pulse' },
       ],
       edges: [
         { from: 'r0', to: 'r1', status: 'active' },
