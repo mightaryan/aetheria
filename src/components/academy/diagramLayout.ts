@@ -19,7 +19,7 @@ export function getNodeObstacleBox(node: StoryDiagramNode): RectBox {
   return {
     x1: node.x - halfW,
     x2: node.x + halfW,
-    y1: node.y - 8.5,
+    y1: node.y - 12.5,
     y2: node.y + 16.5,
   };
 }
