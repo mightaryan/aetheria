@@ -13,6 +13,7 @@ interface VideosSectionProps {
   isSaved: (id: string) => boolean;
   onToggleSave: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
   onSeeAll?: () => void;
+  onOpenStory?: (storyId: string) => void;
 }
 
 type FormatFilter = 'all' | 'shorts' | 'explainers';
@@ -25,6 +26,7 @@ export function VideosSection({
   isSaved,
   onToggleSave,
   onSeeAll,
+  onOpenStory,
 }: VideosSectionProps) {
   const [selectedChannel, setSelectedChannel] = useState('all');
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
@@ -71,7 +73,7 @@ export function VideosSection({
       </div>
 
       {/* Interactive Animated 60s AI Concept Shorts */}
-      <AnimatedAiShorts />
+      <AnimatedAiShorts onOpenStory={onOpenStory} />
 
       {/* Format + Creator Filter Chips */}
       <div className="space-y-2.5">

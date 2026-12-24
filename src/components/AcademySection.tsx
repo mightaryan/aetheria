@@ -15,7 +15,10 @@ import {
   Layers,
   Loader2,
   Network,
+  Play,
+  Radio,
   RotateCcw,
+  Search,
   Sparkles,
   Terminal,
   Trophy,
@@ -27,8 +30,11 @@ import {
   type AcademyConcept,
   type AcademyVisualMode,
 } from '../data/academyCurriculum';
-import type { NavTab } from '../types/pulse';
+import { ALL_AI_TRACKS, STORY_LESSONS } from '../data/academyStories';
+import type { AiNewsItem, LiveSocialPostItem, NavTab } from '../types/pulse';
+import { formatRelativeTime } from '../utils/format';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 const NeuralPrism3DCanvas = lazy(() =>
   import('./academy/NeuralPrism3DCanvas').then((m) => ({ default: m.NeuralPrism3DCanvas }))
@@ -36,15 +42,24 @@ const NeuralPrism3DCanvas = lazy(() =>
 const LiveTokenPlayground = lazy(() =>
   import('./academy/LiveTokenPlayground').then((m) => ({ default: m.LiveTokenPlayground }))
 );
+const AiStoryPlayerModal = lazy(() =>
+  import('./academy/AiStoryPlayerModal').then((m) => ({ default: m.AiStoryPlayerModal }))
+);
 
 interface AcademySectionProps {
   compact?: boolean;
   onOpenFullAcademy?: () => void;
   onNavigateTab?: (tab: NavTab) => void;
+  news?: AiNewsItem[];
+  socialPosts?: LiveSocialPostItem[];
+  onSelectInspect?: (item: InspectPayload) => void;
+  initialStoryId?: string | null;
+  onClearInitialStory?: () => void;
 }
 
 interface AcademyProgress {
   completedIds: string[];
+  completedStoryIds: string[];
   solvedQuizIds: string[];
   builtProjects: string[];
   labInteractions: number;
@@ -76,18 +91,33 @@ export function AcademySection({
   compact = false,
   onOpenFullAcademy,
   onNavigateTab,
+  news = [],
+  socialPosts = [],
+  onSelectInspect,
+  initialStoryId = null,
+  onClearInitialStory,
 }: AcademySectionProps) {
   const labContainerRef = useRef<HTMLDivElement | null>(null);
 
   const [progress, setProgress] = useState<AcademyProgress>(() => {
     try {
       const raw = localStorage.getItem(ACADEMY_STORAGE_KEY);
-      if (raw) return JSON.parse(raw) as AcademyProgress;
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<AcademyProgress>;
+        return {
+          completedIds: parsed.completedIds ?? [],
+          completedStoryIds: parsed.completedStoryIds ?? [],
+          solvedQuizIds: parsed.solvedQuizIds ?? [],
+          builtProjects: parsed.builtProjects ?? [],
+          labInteractions: parsed.labInteractions ?? 0,
+        };
+      }
     } catch {
       // ignore localStorage read issues
     }
     return {
       completedIds: [],
+      completedStoryIds: [],
       solvedQuizIds: [],
       builtProjects: [],
       labInteractions: 0,
@@ -96,11 +126,20 @@ export function AcademySection({
 
   const [visualMode, setVisualMode] = useState<AcademyVisualMode>('network');
   const [selectedStageId, setSelectedStageId] = useState<string>('all');
+  const [trackSearch, setTrackSearch] = useState('');
+  const [activeStoryId, setActiveStoryId] = useState<string | null>(initialStoryId);
   const [depthMode, setDepthMode] = useState<'eli5' | 'engineer'>('eli5');
   const [expandedQuizId, setExpandedQuizId] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [challengeConcept, setChallengeConcept] = useState<AcademyConcept | null>(null);
   const [xpToast, setXpToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialStoryId) {
+      setActiveStoryId(initialStoryId);
+      onClearInitialStory?.();
+    }
+  }, [initialStoryId, onClearInitialStory]);
 
   useEffect(() => {
     try {
@@ -112,15 +151,21 @@ export function AcademySection({
 
   const totalXp =
     progress.completedIds.length * 25 +
+    progress.completedStoryIds.length * 35 +
     progress.solvedQuizIds.length * 40 +
     progress.builtProjects.length * 60 +
     Math.min(10, progress.labInteractions) * 5;
 
   const { current: rank, next: nextRank } = useMemo(() => getRank(totalXp), [totalXp]);
-  const masteryPct = Math.round(
-    ((progress.completedIds.length + progress.solvedQuizIds.length) /
-      (ACADEMY_CONCEPTS.length * 2)) *
-      100
+  const masteryPct = Math.min(
+    100,
+    Math.round(
+      ((progress.completedIds.length +
+        progress.completedStoryIds.length +
+        progress.solvedQuizIds.length) /
+        (ACADEMY_CONCEPTS.length * 2 + STORY_LESSONS.length)) *
+        100
+    )
   );
 
   const notifyXp = (msg: string) => {
@@ -197,6 +242,71 @@ export function AcademySection({
     if (selectedStageId === 'all') return ACADEMY_CONCEPTS;
     return ACADEMY_CONCEPTS.filter((c) => c.stageId === selectedStageId);
   }, [selectedStageId]);
+
+  const filteredTracks = useMemo(() => {
+    const q = trackSearch.trim().toLowerCase();
+    if (!q) return ALL_AI_TRACKS;
+    return ALL_AI_TRACKS.filter((t) =>
+      `${t.title} ${t.summary} ${t.topics.join(' ')}`.toLowerCase().includes(q)
+    );
+  }, [trackSearch]);
+
+  const crossPlatformLearningFeed = useMemo(() => {
+    const combined = [
+      ...news.map((n) => ({
+        id: n.id,
+        title: n.title,
+        url: n.url,
+        summary: n.summary,
+        source: n.source,
+        publishedAt: n.publishedAt,
+        imageUrl: n.imageUrl,
+        discussionUrl: n.discussionUrl,
+        tags: n.tags,
+      })),
+      ...socialPosts.map((s) => ({
+        id: s.id,
+        title: s.title,
+        url: s.url,
+        summary: s.summary,
+        source: s.source,
+        publishedAt: s.publishedAt,
+        imageUrl: s.imageUrl,
+        discussionUrl: s.discussionUrl,
+        tags: s.tags,
+      })),
+    ];
+
+    return combined
+      .filter((item) =>
+        /(llm|agent|rag|transformer|attention|diffusion|lora|aiops|mlops|neural|paper|claude|gemini|deepseek|openai|mcp|eval|python)/i.test(
+          `${item.title} ${item.summary} ${(item.tags || []).join(' ')}`
+        )
+      )
+      .slice(0, 6);
+  }, [news, socialPosts]);
+
+  const markStoryCompleted = (storyId: string) => {
+    setProgress((prev) => {
+      if (prev.completedStoryIds.includes(storyId)) return prev;
+      notifyXp('+35 XP · Interactive AI story finished!');
+      return {
+        ...prev,
+        completedStoryIds: [...prev.completedStoryIds, storyId],
+      };
+    });
+  };
+
+  const solveStoryQuiz = (storyId: string) => {
+    setProgress((prev) => {
+      if (prev.solvedQuizIds.includes(storyId)) return prev;
+      notifyXp('+40 XP · Story check passed!');
+      return {
+        ...prev,
+        solvedQuizIds: [...prev.solvedQuizIds, storyId],
+      };
+    });
+  };
 
   if (compact) {
     return (
@@ -337,6 +447,7 @@ export function AcademySection({
                   onClick={() => {
                     setProgress({
                       completedIds: [],
+                      completedStoryIds: [],
                       solvedQuizIds: [],
                       builtProjects: [],
                       labInteractions: 0,
@@ -404,6 +515,200 @@ export function AcademySection({
               <strong>Explanation:</strong> {challengeConcept.quiz.explanation}
             </p>
           )}
+        </GlassCard3D>
+      )}
+
+      {/* AI ATLAS STUDIO: Searchable 8 AI-Only Tracks + Interactive Multi-Scene Stories */}
+      <GlassCard3D className="p-4 sm:p-6" strong tiltMax={1.1}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-fuchsia-200">
+              <Play className="h-3 w-3 fill-current" />
+              AI Atlas Multi-Scene Studio · 100% AI-Focused
+            </span>
+            <h2 className="mt-1 font-display text-xl font-extrabold text-white sm:text-2xl">
+              Explore All 8 AI Engineering Tracks &amp; Visual Stories
+            </h2>
+          </div>
+
+          <div className="relative w-full sm:w-80">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-purple-300" />
+            <input
+              type="text"
+              value={trackSearch}
+              onChange={(e) => setTrackSearch(e.target.value)}
+              placeholder="Search any AI topic: AIOps, RAG, LoRA, MCP..."
+              className="glass-inset w-full rounded-2xl py-2 pr-3 pl-9 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
+            />
+          </div>
+        </div>
+
+        {/* 8 Complete AI-Only Track Cards (inspired by AI Atlas Catalog!) */}
+        <div className="no-scrollbar mt-4 flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
+          {filteredTracks.map((trk) => {
+            const trackStories = STORY_LESSONS.filter((l) => l.trackId === trk.id);
+            const doneInTrack = trackStories.filter((l) =>
+              progress.completedStoryIds.includes(l.id)
+            ).length;
+            const totalInTrack = Math.max(1, trackStories.length);
+            const pct = Math.round((doneInTrack / totalInTrack) * 100);
+            return (
+              <button
+                key={trk.id}
+                type="button"
+                onClick={() => {
+                  setSelectedStageId(trk.stageMapping);
+                  setVisualMode(trk.linkedVisualMode);
+                  setActiveStoryId(trk.featuredStoryId);
+                }}
+                className="glass-inset group flex w-[80vw] max-w-[290px] shrink-0 snap-start flex-col justify-between rounded-2xl p-4 text-left transition hover:-translate-y-0.5 hover:border-purple-400/60 hover:shadow-[0_0_24px_rgba(168,85,247,0.28)] sm:w-auto sm:max-w-none"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`rounded-xl bg-gradient-to-br ${trk.accentGradient} px-2.5 py-1 text-[10px] font-bold text-white ring-1 ring-white/15`}
+                    >
+                      {trk.badgeText}
+                    </span>
+                    <span className="font-mono-num text-[10px] font-bold text-purple-300">
+                      {trk.modulesCount} mod · {trk.lessonsCount} les
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 font-display text-sm font-extrabold text-white group-hover:text-purple-200">
+                    {trk.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-300">
+                    {trk.summary}
+                  </p>
+                </div>
+
+                <div className="mt-3 space-y-2 border-t border-white/10 pt-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-semibold text-purple-200">
+                    <span>Launch Interactive Story →</span>
+                    <span className="font-mono-num text-slate-400">{trk.estimatedTime}</span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400"
+                      style={{ width: `${Math.max(8, pct)}%` }}
+                    />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Interactive Multi-Scene Story Cards Strip */}
+        <div className="mt-5 border-t border-purple-400/15 pt-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-white">
+              Interactive Visual Stories (Multi-Scene Diagrams + Audio Narrator)
+            </span>
+            <span className="font-mono-num text-[11px] text-purple-300">
+              {progress.completedStoryIds.length}/{STORY_LESSONS.length} Stories Completed
+            </span>
+          </div>
+          <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+            {STORY_LESSONS.map((st) => {
+              const done = progress.completedStoryIds.includes(st.id);
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setActiveStoryId(st.id)}
+                  className="flex w-[78vw] max-w-[285px] shrink-0 snap-start items-center justify-between gap-3 rounded-2xl border border-purple-400/25 bg-[#0c071b]/80 p-3 text-left transition hover:border-fuchsia-400/60 hover:bg-purple-500/15 sm:w-auto sm:max-w-none"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                      <span className="font-mono-num text-purple-300">{st.moduleCode}</span>
+                      <span className="text-slate-400">· {st.scenes.length} scenes</span>
+                      {done && <span className="text-emerald-300">✓ Done</span>}
+                    </div>
+                    <div className="mt-0.5 truncate font-display text-xs font-bold text-white">
+                      {st.title}
+                    </div>
+                  </div>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-500/25 text-purple-200 ring-1 ring-purple-400/40">
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </GlassCard3D>
+
+      {/* Live Cross-Platform Updates Directly Linked to AI Learning */}
+      {crossPlatformLearningFeed.length > 0 && (
+        <GlassCard3D className="p-4 sm:p-5" strong tiltMax={1.1}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+                <Radio className="h-3.5 w-3.5 animate-pulse" />
+              </span>
+              <div>
+                <h3 className="font-display text-sm font-extrabold text-white">
+                  Live Cross-Platform AI Research &amp; Engineering Updates
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  Auto-fetched across OpenAI, Anthropic, arXiv, HF Papers, Reddit, Mastodon, Substack, Medium &amp; HN
+                </p>
+              </div>
+            </div>
+            {onNavigateTab && (
+              <button
+                type="button"
+                onClick={() => onNavigateTab('news')}
+                className="text-xs font-semibold text-purple-300 hover:text-white"
+              >
+                Read All News →
+              </button>
+            )}
+          </div>
+
+          <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+            {crossPlatformLearningFeed.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  onSelectInspect
+                    ? onSelectInspect({
+                        id: item.id,
+                        title: item.title,
+                        summary: item.summary,
+                        url: item.url,
+                        discussionUrl: item.discussionUrl,
+                        source: item.source,
+                        publishedAt: item.publishedAt,
+                        tags: item.tags,
+                        imageUrl: item.imageUrl,
+                        kind: 'news',
+                      })
+                    : window.open(item.url, '_blank', 'noopener,noreferrer')
+                }
+                className="glass-inset flex w-[80vw] max-w-[295px] shrink-0 snap-start flex-col justify-between rounded-2xl p-3 text-left transition hover:border-purple-400/50 sm:w-auto sm:max-w-none"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="rounded-md bg-purple-500/20 px-2 py-0.5 font-bold text-purple-200">
+                      {item.source}
+                    </span>
+                    <span className="font-mono-num text-slate-400">
+                      {formatRelativeTime(item.publishedAt)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug text-white">
+                    {item.title}
+                  </div>
+                </div>
+                <div className="mt-2 text-[10px] font-semibold text-purple-300">
+                  Read inside Aetheria →
+                </div>
+              </button>
+            ))}
+          </div>
         </GlassCard3D>
       )}
 
@@ -788,6 +1093,21 @@ export function AcademySection({
           })}
         </div>
       </GlassCard3D>
+
+      {activeStoryId && (
+        <Suspense fallback={null}>
+          <AiStoryPlayerModal
+            lessonId={activeStoryId}
+            completedStoryIds={progress.completedStoryIds}
+            solvedQuizIds={progress.solvedQuizIds}
+            onClose={() => setActiveStoryId(null)}
+            onSelectLesson={(id) => setActiveStoryId(id)}
+            onMarkLessonComplete={markStoryCompleted}
+            onSolveQuiz={solveStoryQuiz}
+            onOpenInteractiveLab={(mode) => launchVisualForConcept(mode)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

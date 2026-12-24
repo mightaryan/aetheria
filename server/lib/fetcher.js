@@ -41,24 +41,25 @@ function delay(ms) {
 }
 
 async function fetchWithRetry(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
-  const retryDelayMs = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME ? 200 : 350;
+  const maxAttempts = IS_SERVERLESS ? 2 : 3;
+  const baseDelayMs = IS_SERVERLESS ? 200 : 320;
   let lastError = null;
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
       const response = await fetchWithTimeout(url, options, timeoutMs);
       if (response.ok) return response;
       lastError = new Error(`HTTP ${response.status} ${response.statusText}`);
-      if (!RETRYABLE_STATUS.has(response.status) || attempt === 1) {
+      if (!RETRYABLE_STATUS.has(response.status) || attempt === maxAttempts - 1) {
         throw lastError;
       }
     } catch (error) {
       lastError = error;
-      if (attempt === 1 || error?.name === 'AbortError') {
+      if (attempt === maxAttempts - 1 || error?.name === 'AbortError') {
         throw error;
       }
     }
-    await delay(retryDelayMs);
+    await delay(baseDelayMs * (attempt + 1));
   }
 
   throw lastError || new Error('Request failed');

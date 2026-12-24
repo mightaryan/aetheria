@@ -80,6 +80,7 @@ export default function App() {
 
   const [playingVideo, setPlayingVideo] = useState<AiVideoItem | null>(null);
   const [inspectItem, setInspectItem] = useState<InspectPayload | null>(null);
+  const [pendingStoryId, setPendingStoryId] = useState<string | null>(null);
   const [healthOpen, setHealthOpen] = useState(false);
   const [kawaiiBoost, setKawaiiBoost] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -605,6 +606,10 @@ export default function App() {
                       isSaved={isSaved}
                       onToggleSave={toggleSave}
                       onSeeAll={() => setActiveTab('videos')}
+                      onOpenStory={(storyId) => {
+                        setPendingStoryId(storyId);
+                        setActiveTab('academy');
+                      }}
                     />
 
                     <HomeHighlightHub
@@ -619,7 +624,14 @@ export default function App() {
                 )}
 
                 {activeTab === 'academy' && (
-                  <AcademySection onNavigateTab={setActiveTab} />
+                  <AcademySection
+                    onNavigateTab={setActiveTab}
+                    news={pulse.news}
+                    socialPosts={liveSocialPosts}
+                    onSelectInspect={setInspectItem}
+                    initialStoryId={pendingStoryId}
+                    onClearInitialStory={() => setPendingStoryId(null)}
+                  />
                 )}
 
                 {activeTab === 'toolkit' && (
@@ -701,6 +713,10 @@ export default function App() {
                     onPlayVideo={setPlayingVideo}
                     isSaved={isSaved}
                     onToggleSave={toggleSave}
+                    onOpenStory={(storyId) => {
+                      setPendingStoryId(storyId);
+                      setActiveTab('academy');
+                    }}
                   />
                 )}
 

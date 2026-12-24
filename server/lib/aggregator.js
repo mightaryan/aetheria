@@ -676,6 +676,47 @@ async function enrichMissingNewsImages(newsList) {
   ]);
 }
 
+async function fetchMastodonTag(tag, id, name) {
+  const url = `https://mastodon.social/api/v1/timelines/tag/${encodeURIComponent(tag)}?limit=15`;
+  const { data, latencyMs } = await fetchJson(url);
+  const statuses = Array.isArray(data) ? data : [];
+  const items = statuses
+    .filter((s) => s?.content && !s?.reblog)
+    .slice(0, 14)
+    .map((s) => {
+      const text = cleanText(s.content, 200);
+      const acct = s.account?.display_name || s.account?.username || 'Fediverse Builder';
+      const firstMedia = Array.isArray(s.media_attachments)
+        ? s.media_attachments.find((m) => m.type === 'image' && (m.preview_url || m.url))
+        : null;
+      return {
+        id: `${id}-${s.id}`,
+        title: cleanText(text, 140),
+        url: s.url || `https://mastodon.social/@${s.account?.acct}/${s.id}`,
+        discussionUrl: s.url || null,
+        summary: `${acct} on Mastodon · ${s.favourites_count ?? 0} favs · ${s.reblogs_count ?? 0} boosts`,
+        source: name,
+        sourceId: id,
+        category: 'Open Social AI',
+        author: acct,
+        publishedAt: safeIsoDate(s.created_at),
+        imageUrl: firstMedia?.preview_url || firstMedia?.url || null,
+        toolTag: /(antigravity)/i.test(text)
+          ? 'Google Antigravity'
+          : /(claude)/i.test(text)
+            ? 'Claude Code'
+            : /(rag|agent|mcp)/i.test(text)
+              ? 'MCP & Agents'
+              : 'X / AI Tools',
+        tags: classifyAiDomains(text),
+      };
+    });
+  return {
+    items,
+    health: makeHealth(id, name, 'social', 'live', latencyMs, items.length),
+  };
+}
+
 async function runBatchedSettled(items, worker, batchSize = 4, pauseMs = 150) {
   const results = [];
   for (let i = 0; i < items.length; i += batchSize) {
@@ -712,6 +753,8 @@ async function runLiveAggregation() {
     fetchGoogleNewsXSignal(),
     fetchGoogleNewsTricks(),
     fetchHackerNewsTricks(),
+    fetchMastodonTag('ai', 'mastodon-ai', 'Mastodon #AI'),
+    fetchMastodonTag('llm', 'mastodon-llm', 'Mastodon #LLM'),
     ...rssPromises,
   ];
 
@@ -735,6 +778,8 @@ async function runLiveAggregation() {
     { id: 'x-social-index', name: 'X / Twitter AI Index', category: 'social' },
     { id: 'ai-tricks-wire', name: 'Antigravity & Claude Tricks', category: 'social' },
     { id: 'hn-tricks', name: 'HN Claude / Antigravity / MCP', category: 'social' },
+    { id: 'mastodon-ai', name: 'Mastodon #AI', category: 'social' },
+    { id: 'mastodon-llm', name: 'Mastodon #LLM', category: 'social' },
     ...RSS_NEWS_SOURCES.map((s) => ({ id: s.id, name: s.name, category: 'news' })),
   ];
 
@@ -754,8 +799,8 @@ async function runLiveAggregation() {
     runBatchedSettled(
       YOUTUBE_CHANNELS,
       fetchYouTubeChannel,
-      4,
-      IS_SERVERLESS ? 80 : 180
+      IS_SERVERLESS ? 3 : 2,
+      IS_SERVERLESS ? 110 : 240
     ),
   ]);
 
@@ -819,7 +864,7 @@ async function runLiveAggregation() {
   const sortedNews = deduplicateByKey(
     [...newsItems, ...communityItems].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (item) => item.url
-  ).slice(0, 75);
+  ).slice(0, 95);
 
   // Pull real og:image cover artwork for top news items lacking RSS images
   await enrichMissingNewsImages(sortedNews);
@@ -827,7 +872,7 @@ async function runLiveAggregation() {
   const sortedSocial = deduplicateByKey(
     socialItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (item) => item.url
-  ).slice(0, 42);
+  ).slice(0, 60);
 
   const curatedToolsFormatted = CURATED_ECOSYSTEM_TOOLS.map((t) => ({
     id: `curated-${hashCode(t.url)}`,

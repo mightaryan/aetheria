@@ -163,6 +163,42 @@ export const RSS_NEWS_SOURCES = [
     url: 'https://www.microsoft.com/en-us/research/feed/',
     category: 'Frontier Research',
   },
+  {
+    id: 'anthropic-labs-wire',
+    name: 'Anthropic / Mistral / DeepSeek Wire',
+    url: 'https://news.google.com/rss/search?q=(Anthropic+Claude+OR+DeepSeek+OR+Mistral+OR+Qwen+OR+xAI)+release+when:7d&hl=en-US&gl=US&ceid=US:en',
+    category: 'Lab Releases',
+  },
+  {
+    id: 'reddit-ai-community',
+    name: 'Reddit ML & LocalLLaMA',
+    url: 'https://news.google.com/rss/search?q=reddit+(LocalLLaMA+OR+MachineLearning+OR+singularity)+AI+when:7d&hl=en-US&gl=US&ceid=US:en',
+    category: 'Community Buzz',
+  },
+  {
+    id: 'substack-ai-eng',
+    name: 'Substack AI Engineering',
+    url: 'https://news.google.com/rss/search?q=site:substack.com+(AI+engineering+OR+LLM+OR+agents+OR+RAG)+when:7d&hl=en-US&gl=US&ceid=US:en',
+    category: 'Deep Dives',
+  },
+  {
+    id: 'medium-ai-tag',
+    name: 'Medium AI & ML',
+    url: 'https://medium.com/feed/tag/artificial-intelligence',
+    category: 'Tutorials & Blogs',
+  },
+  {
+    id: 'kaggle-ai-blog',
+    name: 'Kaggle Data & ML',
+    url: 'https://medium.com/feed/kaggle-blog',
+    category: 'Datasets & Practice',
+  },
+  {
+    id: 'producthunt-ai-launches',
+    name: 'Product Hunt AI',
+    url: 'https://news.google.com/rss/search?q=site:producthunt.com+AI+tool+when:14d&hl=en-US&gl=US&ceid=US:en',
+    category: 'New Launches',
+  },
 ];
 
 export const CURATED_AI_OFFERS = [
