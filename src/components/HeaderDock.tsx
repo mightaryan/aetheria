@@ -242,7 +242,7 @@ export function HeaderDock({
                 key={id}
                 type="button"
                 onClick={() => onTabChange(id)}
-                className={`flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 xl:gap-1.5 xl:px-3 xl:text-xs ${
+                className={`flex shrink-0 items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-semibold transition active:scale-95 xl:px-2.5 2xl:gap-1.5 2xl:px-3 2xl:text-xs ${
                   active
                     ? 'purple-accent-btn'
                     : 'border border-purple-400/20 bg-white/5 text-slate-300 hover:border-purple-300/60 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_18px_rgba(168,85,247,0.35)]'
