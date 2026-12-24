@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUp, Compass, Heart, Newspaper, Shuffle, Sparkles, Wand2, X } from 'lucide-react';
+import { ArrowUp, Compass, GraduationCap, Heart, Newspaper, Shuffle, Sparkles, Wand2, X } from 'lucide-react';
 import type { NavTab } from '../types/pulse';
 
 interface CuteBuddyDockProps {
@@ -78,6 +78,16 @@ export function CuteBuddyDock({
             <button
               type="button"
               onClick={() => {
+                onNavigate('academy');
+                setOpen(false);
+              }}
+              className="glass-pill flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[11px] font-semibold text-purple-200 transition hover:text-white active:scale-95"
+            >
+              <GraduationCap className="h-3.5 w-3.5 text-fuchsia-300" /> 3D Academy
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 onNavigate('toolkit');
                 setOpen(false);
               }}
@@ -111,7 +121,7 @@ export function CuteBuddyDock({
                 onSurprise();
                 setOpen(false);
               }}
-              className="purple-accent-btn flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[11px] font-semibold active:scale-95"
+              className="purple-accent-btn col-span-2 flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[11px] font-semibold active:scale-95"
             >
               <Shuffle className="h-3.5 w-3.5" /> Surprise Me
             </button>

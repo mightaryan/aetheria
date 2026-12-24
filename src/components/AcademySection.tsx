@@ -1,0 +1,793 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Award,
+  BookOpen,
+  Bot,
+  Brain,
+  CheckCircle2,
+  Circle,
+  Code2,
+  Compass,
+  Eye,
+  Flame,
+  GraduationCap,
+  HelpCircle,
+  Layers,
+  Loader2,
+  Network,
+  RotateCcw,
+  Sparkles,
+  Terminal,
+  Trophy,
+} from 'lucide-react';
+import {
+  ACADEMY_CONCEPTS,
+  ACADEMY_STAGES,
+  CAREER_CAPSTONES,
+  type AcademyConcept,
+  type AcademyVisualMode,
+} from '../data/academyCurriculum';
+import type { NavTab } from '../types/pulse';
+import { GlassCard3D } from './GlassCard3D';
+
+const NeuralPrism3DCanvas = lazy(() =>
+  import('./academy/NeuralPrism3DCanvas').then((m) => ({ default: m.NeuralPrism3DCanvas }))
+);
+const LiveTokenPlayground = lazy(() =>
+  import('./academy/LiveTokenPlayground').then((m) => ({ default: m.LiveTokenPlayground }))
+);
+
+interface AcademySectionProps {
+  compact?: boolean;
+  onOpenFullAcademy?: () => void;
+  onNavigateTab?: (tab: NavTab) => void;
+}
+
+interface AcademyProgress {
+  completedIds: string[];
+  solvedQuizIds: string[];
+  builtProjects: string[];
+  labInteractions: number;
+}
+
+const ACADEMY_STORAGE_KEY = 'aetheria-ai-academy-progress-v1';
+
+const RANK_TIERS = [
+  { minXp: 0, label: 'Curious Explorer', color: 'text-purple-200' },
+  { minXp: 120, label: 'Neural Apprentice', color: 'text-sky-300' },
+  { minXp: 300, label: 'Transformer Architect', color: 'text-fuchsia-300' },
+  { minXp: 520, label: 'Applied RAG & Agent Builder', color: 'text-emerald-300' },
+  { minXp: 780, label: 'Principal AI Engineer', color: 'text-amber-300' },
+];
+
+function getRank(xp: number) {
+  let current = RANK_TIERS[0];
+  let next = RANK_TIERS[1] ?? null;
+  for (let i = 0; i < RANK_TIERS.length; i += 1) {
+    if (xp >= RANK_TIERS[i].minXp) {
+      current = RANK_TIERS[i];
+      next = RANK_TIERS[i + 1] ?? null;
+    }
+  }
+  return { current, next };
+}
+
+export function AcademySection({
+  compact = false,
+  onOpenFullAcademy,
+  onNavigateTab,
+}: AcademySectionProps) {
+  const labContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const [progress, setProgress] = useState<AcademyProgress>(() => {
+    try {
+      const raw = localStorage.getItem(ACADEMY_STORAGE_KEY);
+      if (raw) return JSON.parse(raw) as AcademyProgress;
+    } catch {
+      // ignore localStorage read issues
+    }
+    return {
+      completedIds: [],
+      solvedQuizIds: [],
+      builtProjects: [],
+      labInteractions: 0,
+    };
+  });
+
+  const [visualMode, setVisualMode] = useState<AcademyVisualMode>('network');
+  const [selectedStageId, setSelectedStageId] = useState<string>('all');
+  const [depthMode, setDepthMode] = useState<'eli5' | 'engineer'>('eli5');
+  const [expandedQuizId, setExpandedQuizId] = useState<string | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [challengeConcept, setChallengeConcept] = useState<AcademyConcept | null>(null);
+  const [xpToast, setXpToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ACADEMY_STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // ignore storage quota
+    }
+  }, [progress]);
+
+  const totalXp =
+    progress.completedIds.length * 25 +
+    progress.solvedQuizIds.length * 40 +
+    progress.builtProjects.length * 60 +
+    Math.min(10, progress.labInteractions) * 5;
+
+  const { current: rank, next: nextRank } = useMemo(() => getRank(totalXp), [totalXp]);
+  const masteryPct = Math.round(
+    ((progress.completedIds.length + progress.solvedQuizIds.length) /
+      (ACADEMY_CONCEPTS.length * 2)) *
+      100
+  );
+
+  const notifyXp = (msg: string) => {
+    setXpToast(msg);
+    window.setTimeout(() => {
+      setXpToast((prev) => (prev === msg ? null : prev));
+    }, 2600);
+  };
+
+  const recordLabInteraction = (reason: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      labInteractions: Math.min(99, prev.labInteractions + 1),
+    }));
+    if (progress.labInteractions < 10) {
+      notifyXp(`+5 XP · ${reason}`);
+    }
+  };
+
+  const toggleConceptDone = (id: string) => {
+    setProgress((prev) => {
+      const exists = prev.completedIds.includes(id);
+      if (!exists) notifyXp('+25 XP · Concept mastered!');
+      return {
+        ...prev,
+        completedIds: exists
+          ? prev.completedIds.filter((item) => item !== id)
+          : [...prev.completedIds, id],
+      };
+    });
+  };
+
+  const handleAnswerQuiz = (concept: AcademyConcept, chosenIdx: number) => {
+    setQuizAnswers((prev) => ({ ...prev, [concept.id]: chosenIdx }));
+    if (chosenIdx === concept.quiz.correctIndex) {
+      setProgress((prev) => {
+        if (prev.solvedQuizIds.includes(concept.id)) return prev;
+        notifyXp('+40 XP · Checkpoint quiz aced!');
+        return {
+          ...prev,
+          solvedQuizIds: [...prev.solvedQuizIds, concept.id],
+        };
+      });
+    }
+  };
+
+  const toggleProjectBuilt = (projectId: string) => {
+    setProgress((prev) => {
+      const exists = prev.builtProjects.includes(projectId);
+      if (!exists) notifyXp('+60 XP · Capstone milestone completed!');
+      return {
+        ...prev,
+        builtProjects: exists
+          ? prev.builtProjects.filter((id) => id !== projectId)
+          : [...prev.builtProjects, projectId],
+      };
+    });
+  };
+
+  const launchVisualForConcept = (mode: AcademyVisualMode) => {
+    setVisualMode(mode);
+    labContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const startRandomChallenge = () => {
+    const unsolved = ACADEMY_CONCEPTS.filter((c) => !progress.solvedQuizIds.includes(c.id));
+    const pool = unsolved.length > 0 ? unsolved : ACADEMY_CONCEPTS;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setChallengeConcept(pick);
+    setExpandedQuizId(pick.id);
+  };
+
+  const visibleConcepts = useMemo(() => {
+    if (selectedStageId === 'all') return ACADEMY_CONCEPTS;
+    return ACADEMY_CONCEPTS.filter((c) => c.stageId === selectedStageId);
+  }, [selectedStageId]);
+
+  if (compact) {
+    return (
+      <section className="space-y-4">
+        <GlassCard3D className="overflow-hidden p-5 sm:p-7" strong tiltMax={1.4}>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
+                <GraduationCap className="h-3.5 w-3.5 text-fuchsia-300" />
+                <span>Interactive 3D AI Academy · Scratch to AI Engineer</span>
+              </div>
+              <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+                Understand How <span className="purple-text-gradient">Neural Nets, LLMs &amp; Agents</span> Work in 3D
+              </h2>
+              <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                Orbit live 3D Neural Networks, Self-Attention beams, Gradient Descent valleys, Vector Galaxies, and RAG/MCP pipelines—plus play with a live Tokenizer, Temperature simulator, and earn AI Engineer XP.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
+                <span className="glass-inset rounded-xl px-3 py-1 text-purple-200">
+                  6 Mastery Stages
+                </span>
+                <span className="glass-inset rounded-xl px-3 py-1 text-sky-200">
+                  5 Interactive 3D Sims
+                </span>
+                <span className="glass-inset rounded-xl px-3 py-1 text-emerald-200">
+                  Live Quizzing &amp; XP ({totalXp} XP)
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-start gap-2.5 lg:items-end shrink-0">
+              <button
+                type="button"
+                onClick={onOpenFullAcademy}
+                className="purple-accent-btn inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold sm:text-sm active:scale-95"
+              >
+                <Brain className="h-4 w-4" />
+                Launch Interactive 3D Academy →
+              </button>
+              <span className="font-mono-num text-[11px] text-slate-400">
+                Current Rank: <strong className={rank.color}>{rank.label}</strong> ({masteryPct}% complete)
+              </span>
+            </div>
+          </div>
+        </GlassCard3D>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-7">
+      {/* Floating XP Notification */}
+      {xpToast && (
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-emerald-400/50 bg-[#0d1921]/95 px-4 py-2 text-xs font-bold text-emerald-200 shadow-2xl backdrop-blur-xl sm:bottom-6">
+          <Sparkles className="mr-1.5 inline h-3.5 w-3.5 text-amber-300" />
+          {xpToast}
+        </div>
+      )}
+
+      {/* Academy Hero & Gamified Mastery HUD */}
+      <GlassCard3D className="p-4 sm:p-7" strong tiltMax={1.3}>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-2.5">
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/40 bg-purple-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
+                <GraduationCap className="h-3.5 w-3.5 text-fuchsia-300" />
+                Zero to AI Engineer · Interactive 3D Curriculum
+              </span>
+              <span className="glass-inset font-mono-num rounded-full px-3 py-1 text-[11px] font-bold text-amber-300">
+                <Trophy className="mr-1 inline h-3 w-3" />
+                {totalXp} XP · {rank.label}
+              </span>
+            </div>
+
+            <h1 className="font-display text-2xl font-extrabold text-white sm:text-4xl">
+              Learn How <span className="purple-text-gradient">AI Actually Works</span> Inside 3D
+            </h1>
+            <p className="max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+              From basic vectors and neurons all the way to Transformers, RoPE, KV caches, Diffusion, Hybrid RAG, MCP Tool Agents, LoRA fine-tuning, and Production Evals. Toggle between <strong className="text-white">Simple Intuitive Mode</strong> and <strong className="text-purple-200">Deep Engineer Mode</strong> anytime.
+            </p>
+          </div>
+
+          {/* Mastery Card */}
+          <div className="glass-inset w-full shrink-0 rounded-2xl p-4 lg:w-80">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-purple-200">AI Engineer Mastery</span>
+              <span className="font-mono-num font-extrabold text-white">{masteryPct}%</span>
+            </div>
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-emerald-400 transition-all duration-500"
+                style={{ width: `${Math.max(4, masteryPct)}%` }}
+              />
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px]">
+              <div className="rounded-xl bg-white/[0.04] p-2">
+                <div className="font-mono-num text-sm font-extrabold text-white">
+                  {progress.completedIds.length}/{ACADEMY_CONCEPTS.length}
+                </div>
+                <div className="text-slate-400">Concepts</div>
+              </div>
+              <div className="rounded-xl bg-white/[0.04] p-2">
+                <div className="font-mono-num text-sm font-extrabold text-emerald-300">
+                  {progress.solvedQuizIds.length}/{ACADEMY_CONCEPTS.length}
+                </div>
+                <div className="text-slate-400">Quizzes</div>
+              </div>
+              <div className="rounded-xl bg-white/[0.04] p-2">
+                <div className="font-mono-num text-sm font-extrabold text-amber-300">
+                  {progress.builtProjects.length}/{CAREER_CAPSTONES.length}
+                </div>
+                <div className="text-slate-400">Capstones</div>
+              </div>
+            </div>
+
+            {nextRank && (
+              <p className="mt-2.5 text-[10px] text-slate-400">
+                <Flame className="mr-1 inline h-3 w-3 text-fuchsia-300" />
+                {Math.max(0, nextRank.minXp - totalXp)} XP away from{' '}
+                <strong className="text-purple-200">{nextRank.label}</strong>
+              </p>
+            )}
+
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={startRandomChallenge}
+                className="purple-accent-btn flex-1 rounded-xl px-3 py-2 text-[11px] font-bold"
+              >
+                <HelpCircle className="mr-1 inline h-3.5 w-3.5" />
+                Quiz Challenge
+              </button>
+              {totalXp > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProgress({
+                      completedIds: [],
+                      solvedQuizIds: [],
+                      builtProjects: [],
+                      labInteractions: 0,
+                    });
+                    setQuizAnswers({});
+                    setChallengeConcept(null);
+                  }}
+                  className="glass-pill rounded-xl px-2.5 py-2 text-[11px] text-slate-300 hover:text-white"
+                  title="Reset academy progress"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </GlassCard3D>
+
+      {/* Optional Highlighted Random Interview Challenge */}
+      {challengeConcept && (
+        <GlassCard3D className="border-fuchsia-400/50 p-4 sm:p-5" strong>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="rounded-full bg-fuchsia-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-fuchsia-200">
+                AI Engineer Spot Challenge · {challengeConcept.title}
+              </span>
+              <h3 className="mt-2 font-display text-sm font-bold text-white sm:text-base">
+                {challengeConcept.quiz.question}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChallengeConcept(null)}
+              className="glass-pill rounded-xl px-2.5 py-1 text-[11px] text-slate-300"
+            >
+              Close
+            </button>
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {challengeConcept.quiz.options.map((opt, idx) => {
+              const chosen = quizAnswers[challengeConcept.id];
+              const answered = chosen !== undefined;
+              const isCorrect = idx === challengeConcept.quiz.correctIndex;
+              const isChosen = chosen === idx;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => handleAnswerQuiz(challengeConcept, idx)}
+                  className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                    answered && isCorrect
+                      ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-100'
+                      : answered && isChosen
+                        ? 'border-rose-400/60 bg-rose-500/20 text-rose-100'
+                        : 'glass-inset text-slate-200 hover:border-purple-400/50'
+                  }`}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+          {quizAnswers[challengeConcept.id] !== undefined && (
+            <p className="mt-2.5 text-xs text-purple-200">
+              <strong>Explanation:</strong> {challengeConcept.quiz.explanation}
+            </p>
+          )}
+        </GlassCard3D>
+      )}
+
+      {/* Interactive 3D Visualization Viewport */}
+      <div ref={labContainerRef}>
+        <Suspense
+          fallback={
+            <GlassCard3D className="flex h-[320px] items-center justify-center gap-2 p-6" strong>
+              <Loader2 className="h-5 w-5 animate-spin text-purple-300" />
+              <span className="text-xs font-semibold text-purple-100">
+                Initializing Interactive 3D Neural Engine…
+              </span>
+            </GlassCard3D>
+          }
+        >
+          <NeuralPrism3DCanvas
+            mode={visualMode}
+            onModeChange={setVisualMode}
+            onInteract={recordLabInteraction}
+          />
+        </Suspense>
+      </div>
+
+      {/* Interactive Micro-Playgrounds (Tokenizer, Temp/Top-P Softmax, Neuron Math) */}
+      <Suspense
+        fallback={
+          <GlassCard3D className="flex h-40 items-center justify-center gap-2 p-6" strong>
+            <Loader2 className="h-4 w-4 animate-spin text-purple-300" />
+            <span className="text-xs text-slate-300">Loading AI Playgrounds…</span>
+          </GlassCard3D>
+        }
+      >
+        <LiveTokenPlayground onInteract={recordLabInteraction} />
+      </Suspense>
+
+      {/* 6-Stage Learning Path Roadmap */}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
+              <Layers className="h-3.5 w-3.5 text-purple-300" />
+              Structured 6-Stage Mastery Roadmap
+            </span>
+            <h2 className="mt-1 font-display text-2xl font-extrabold text-white">
+              Core Concepts: <span className="purple-text-gradient">Scratch → Production AI</span>
+            </h2>
+          </div>
+
+          {/* Simple ELI5 vs Engineer Mode Toggle */}
+          <div className="glass-pill inline-flex w-fit items-center gap-1 rounded-2xl p-1">
+            <button
+              type="button"
+              onClick={() => setDepthMode('eli5')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                depthMode === 'eli5' ? 'purple-accent-btn' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Eye className="h-3.5 w-3.5" /> Intuitive &amp; Visual
+            </button>
+            <button
+              type="button"
+              onClick={() => setDepthMode('engineer')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                depthMode === 'engineer' ? 'purple-accent-btn' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Terminal className="h-3.5 w-3.5" /> Engineer &amp; Math
+            </button>
+          </div>
+        </div>
+
+        {/* Stage Selector Cards (Swipeable on mobile) */}
+        <div className="no-scrollbar flex flex-nowrap gap-2.5 overflow-x-auto pb-1.5 md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-6">
+          {ACADEMY_STAGES.map((stage) => {
+            const stageConcepts = ACADEMY_CONCEPTS.filter((c) => c.stageId === stage.id);
+            const doneCount = stageConcepts.filter((c) =>
+              progress.completedIds.includes(c.id)
+            ).length;
+            const active = selectedStageId === stage.id;
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                onClick={() =>
+                  setSelectedStageId((prev) => (prev === stage.id ? 'all' : stage.id))
+                }
+                className={`flex min-w-[205px] shrink-0 flex-col justify-between rounded-2xl border p-3.5 text-left transition active:scale-[0.98] md:min-w-0 ${
+                  active
+                    ? 'border-purple-400 bg-purple-500/20 shadow-[0_0_24px_rgba(168,85,247,0.3)]'
+                    : 'glass-inset hover:border-purple-400/50'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`rounded-lg bg-gradient-to-r ${stage.badgeColor} px-2 py-0.5 font-mono-num text-[10px] font-bold text-white`}
+                    >
+                      Stage {stage.number}
+                    </span>
+                    <span className="font-mono-num text-[10px] text-slate-400">
+                      {doneCount}/{stageConcepts.length}
+                    </span>
+                  </div>
+                  <div className="mt-2 font-display text-xs font-extrabold text-white">
+                    {stage.title}
+                  </div>
+                  <div className="mt-0.5 text-[10px] font-semibold text-purple-300">
+                    {stage.roleTitle} · {stage.estimatedHours}
+                  </div>
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {stage.skills.slice(0, 2).map((sk) => (
+                    <span
+                      key={sk}
+                      className="rounded-md bg-white/5 px-1.5 py-0.5 text-[9px] text-slate-300"
+                    >
+                      {sk}
+                    </span>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedStageId !== 'all' && (
+          <div className="flex items-center justify-between rounded-2xl border border-purple-400/25 bg-purple-500/10 px-4 py-2 text-xs text-purple-200">
+            <span>
+              Filtering by{' '}
+              <strong>
+                {ACADEMY_STAGES.find((s) => s.id === selectedStageId)?.title}
+              </strong>{' '}
+              ({visibleConcepts.length} lessons)
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedStageId('all')}
+              className="font-bold underline hover:text-white"
+            >
+              Show All {ACADEMY_CONCEPTS.length} Concepts
+            </button>
+          </div>
+        )}
+
+        {/* Interactive Concept Cards Grid */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {visibleConcepts.map((concept) => {
+            const isDone = progress.completedIds.includes(concept.id);
+            const isQuizSolved = progress.solvedQuizIds.includes(concept.id);
+            const stage = ACADEMY_STAGES.find((s) => s.id === concept.stageId);
+            const quizOpen = expandedQuizId === concept.id;
+            const chosenAnswer = quizAnswers[concept.id];
+
+            return (
+              <GlassCard3D key={concept.id} className="p-4 sm:p-5" tiltMax={1.4}>
+                <div className="flex h-full flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {stage && (
+                          <span className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-0.5 font-mono-num text-[10px] font-bold text-purple-200">
+                            Stage {stage.number}: {stage.roleTitle}
+                          </span>
+                        )}
+                        {isQuizSolved && (
+                          <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                            <Award className="h-3 w-3" /> Quiz Passed
+                          </span>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleConceptDone(concept.id)}
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${
+                          isDone
+                            ? 'border border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                            : 'glass-pill text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {isDone ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                        ) : (
+                          <Circle className="h-3.5 w-3.5" />
+                        )}
+                        {isDone ? 'Learned' : 'Mark Read'}
+                      </button>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-base font-extrabold text-white sm:text-lg">
+                        {concept.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-medium text-purple-300">
+                        {concept.tagline}
+                      </p>
+                    </div>
+
+                    <div className="glass-inset rounded-2xl p-3.5 text-xs leading-relaxed text-slate-200">
+                      <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                        <span>
+                          {depthMode === 'eli5'
+                            ? 'Intuition Breakdown'
+                            : 'Systems & Architecture Mechanics'}
+                        </span>
+                      </div>
+                      {depthMode === 'eli5' ? concept.eli5 : concept.engineerDeepDive}
+                    </div>
+
+                    <div className="rounded-xl border border-indigo-400/25 bg-[#090617] px-3 py-2 font-mono-num text-[11px] text-indigo-200">
+                      <Code2 className="mr-1.5 inline h-3.5 w-3.5 text-fuchsia-300" />
+                      {concept.keyFormula}
+                    </div>
+
+                    <p className="text-[11px] leading-relaxed text-slate-400">
+                      <strong className="text-slate-200">Real-World AI: </strong>
+                      {concept.realWorldExample}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 border-t border-purple-400/15 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => launchVisualForConcept(concept.visualMode)}
+                        className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-purple-200 hover:border-purple-400/60 hover:text-white"
+                      >
+                        <Network className="h-3.5 w-3.5 text-fuchsia-300" />
+                        Inspect in 3D ({concept.visualMode})
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedQuizId((prev) => (prev === concept.id ? null : concept.id))
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                          quizOpen ? 'purple-accent-btn' : 'glass-pill text-slate-200 hover:text-white'
+                        }`}
+                      >
+                        <HelpCircle className="h-3.5 w-3.5" />
+                        {quizOpen ? 'Hide Checkpoint Quiz' : 'Take Checkpoint Quiz (+40 XP)'}
+                      </button>
+                    </div>
+
+                    {quizOpen && (
+                      <div className="glass-inset space-y-2 rounded-2xl p-3.5">
+                        <p className="text-xs font-bold text-white">{concept.quiz.question}</p>
+                        <div className="space-y-1.5">
+                          {concept.quiz.options.map((opt, idx) => {
+                            const answered = chosenAnswer !== undefined;
+                            const isCorrect = idx === concept.quiz.correctIndex;
+                            const isChosen = chosenAnswer === idx;
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => handleAnswerQuiz(concept, idx)}
+                                className={`block w-full rounded-xl border px-3 py-2 text-left text-xs transition ${
+                                  answered && isCorrect
+                                    ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-100'
+                                    : answered && isChosen
+                                      ? 'border-rose-400/60 bg-rose-500/20 text-rose-100'
+                                      : 'border-white/10 bg-white/[0.03] text-slate-200 hover:border-purple-400/50'
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {chosenAnswer !== undefined && (
+                          <div className="rounded-xl bg-purple-500/10 p-2.5 text-[11px] text-purple-100">
+                            <strong>
+                              {chosenAnswer === concept.quiz.correctIndex
+                                ? 'Correct!'
+                                : 'Not quite — review why:'}
+                            </strong>{' '}
+                            {concept.quiz.explanation}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </GlassCard3D>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Career Capstone Builds + Live Ecosystem Connections */}
+      <GlassCard3D className="p-4 sm:p-6" strong tiltMax={1.2}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+              <Bot className="h-3.5 w-3.5" />
+              Portfolio Roadmap to Hired AI Engineer
+            </span>
+            <h3 className="mt-1 font-display text-xl font-extrabold text-white">
+              4 Capstone Projects That Prove Your Skills
+            </h3>
+          </div>
+
+          {onNavigateTab && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('toolkit')}
+                className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-purple-200 hover:text-white"
+              >
+                <Compass className="h-3.5 w-3.5" /> Prompt Vault &amp; Stack
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateTab('videos')}
+                className="glass-pill inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Karpathy / 3B1B Videos
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {CAREER_CAPSTONES.map((proj) => {
+            const built = progress.builtProjects.includes(proj.id);
+            return (
+              <div
+                key={proj.id}
+                className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
+                  built
+                    ? 'border-emerald-400/50 bg-emerald-500/10'
+                    : 'glass-inset'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-lg border border-purple-400/35 bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-purple-200">
+                      {proj.tier} Project
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleProjectBuilt(proj.id)}
+                      className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold ${
+                        built
+                          ? 'border border-emerald-400/50 bg-emerald-500/25 text-emerald-100'
+                          : 'glass-pill text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {built ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                      ) : (
+                        <Circle className="h-3.5 w-3.5" />
+                      )}
+                      {built ? 'Shipped!' : 'Mark Built (+60 XP)'}
+                    </button>
+                  </div>
+                  <h4 className="mt-2 font-display text-sm font-extrabold text-white">
+                    {proj.title}
+                  </h4>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{proj.description}</p>
+                </div>
+
+                <div className="mt-3 space-y-2 border-t border-white/10 pt-2.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {proj.stack.map((st) => (
+                      <span
+                        key={st}
+                        className="rounded-lg bg-white/[0.06] px-2 py-0.5 font-mono-num text-[10px] text-purple-200"
+                      >
+                        {st}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-emerald-300/90">
+                    <strong>Deliverable:</strong> {proj.deliverable}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </GlassCard3D>
+    </section>
+  );
+}

@@ -6,6 +6,7 @@ import {
   Compass,
   Cpu,
   Gift,
+  GraduationCap,
   Layers,
   Newspaper,
   RefreshCw,
@@ -40,6 +41,7 @@ interface HeaderDockProps {
 
 const TABS: { id: NavTab; label: string; icon: typeof Layers }[] = [
   { id: 'all', label: 'All Pulse', icon: Layers },
+  { id: 'academy', label: 'Learn AI 3D', icon: GraduationCap },
   { id: 'toolkit', label: 'AI Finder', icon: Compass },
   { id: 'tools', label: 'AI Tools', icon: Cpu },
   { id: 'huggingface', label: 'Hugging Face', icon: Box },

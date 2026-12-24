@@ -1,5 +1,6 @@
 export type NavTab =
   | 'all'
+  | 'academy'
   | 'toolkit'
   | 'tools'
   | 'huggingface'

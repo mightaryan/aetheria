@@ -5,6 +5,7 @@ import {
   Compass,
   Cpu,
   Gift,
+  GraduationCap,
   Newspaper,
   ShieldAlert,
   Shuffle,
@@ -13,6 +14,7 @@ import {
   Video,
   Zap,
 } from 'lucide-react';
+import { AcademySection } from './components/AcademySection';
 import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
 import { CuteBuddyDock } from './components/CuteBuddyDock';
 import { GlassCard3D } from './components/GlassCard3D';
@@ -399,6 +401,14 @@ export default function App() {
                           )}
                           <button
                             type="button"
+                            onClick={() => setActiveTab('academy')}
+                            className="glass-pill inline-flex items-center gap-1.5 rounded-2xl border-purple-400/50 bg-purple-500/20 px-4 py-2.5 text-xs font-bold text-purple-100 active:scale-95"
+                          >
+                            <GraduationCap className="h-3.5 w-3.5 text-fuchsia-300" />
+                            Learn AI 3D (0 → Engineer)
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setActiveTab('toolkit')}
                             className="glass-pill inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-purple-100 active:scale-95"
                           >
@@ -547,6 +557,12 @@ export default function App() {
                       onNavigate={setActiveTab}
                     />
 
+                    <AcademySection
+                      compact
+                      onOpenFullAcademy={() => setActiveTab('academy')}
+                      onNavigateTab={setActiveTab}
+                    />
+
                     <OneStopAiToolkit
                       compact
                       onSeeAll={() => setActiveTab('toolkit')}
@@ -593,6 +609,10 @@ export default function App() {
                       onSelectInspect={setInspectItem}
                     />
                   </>
+                )}
+
+                {activeTab === 'academy' && (
+                  <AcademySection onNavigateTab={setActiveTab} />
                 )}
 
                 {activeTab === 'toolkit' && (
