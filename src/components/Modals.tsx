@@ -594,6 +594,7 @@ export function SourceHealthModal({
         <div className="mt-4 grid flex-1 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
           {sources.map((src) => {
             const isLive = src.status === 'live';
+            const isBackup = src.status === 'fallback';
             return (
               <div
                 key={src.id}
@@ -603,6 +604,8 @@ export function SourceHealthModal({
                   <div className="flex items-center gap-1.5">
                     {isLive ? (
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    ) : isBackup ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-amber-300" />
                     ) : (
                       <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
                     )}
@@ -610,18 +613,22 @@ export function SourceHealthModal({
                   </div>
                   <div className="mt-0.5 text-[10px] text-slate-400">
                     {isLive
-                      ? `${src.itemCount} items · ${src.latencyMs}ms`
-                      : src.error || 'Unavailable'}
+                      ? `${src.itemCount} items · ${src.latencyMs}ms${src.note ? ` · ${src.note}` : ''}`
+                      : isBackup
+                        ? src.note || `${src.itemCount} items · Backup snapshot`
+                        : src.error || 'Unavailable'}
                   </div>
                 </div>
                 <span
                   className={`shrink-0 rounded-lg px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase ${
                     isLive
                       ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-rose-500/20 text-rose-300'
+                      : isBackup
+                        ? 'bg-amber-500/20 text-amber-200'
+                        : 'bg-rose-500/20 text-rose-300'
                   }`}
                 >
-                  {src.status}
+                  {isBackup ? 'backup' : src.status}
                 </span>
               </div>
             );

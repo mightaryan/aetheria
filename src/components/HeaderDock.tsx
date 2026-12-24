@@ -233,7 +233,7 @@ export function HeaderDock({
         {/* Navigation Pills — hidden on mobile (MobileBottomNav handles nav natively), visible on md+ */}
         <nav
           aria-label="Primary sections"
-          className="no-scrollbar mt-3 hidden flex-wrap items-center gap-1.5 pb-0.5 md:flex"
+          className="no-scrollbar mt-2.5 hidden flex-wrap items-center gap-1.5 pb-0.5 md:flex"
         >
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;
@@ -242,7 +242,7 @@ export function HeaderDock({
                 key={id}
                 type="button"
                 onClick={() => onTabChange(id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-1.5 text-[11px] font-semibold transition active:scale-95 xl:px-3.5 xl:text-xs ${
                   active
                     ? 'purple-accent-btn'
                     : 'border border-purple-400/20 bg-white/5 text-slate-300 hover:border-purple-300/60 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_18px_rgba(168,85,247,0.35)]'

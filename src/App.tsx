@@ -87,6 +87,11 @@ export default function App() {
   const [kawaiiBoost, setKawaiiBoost] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Always start cleanly at the top when switching primary tabs
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
+
   // Reflexive keyboard shortcuts: "/" focuses search, "Escape" closes modals
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

@@ -131,7 +131,7 @@ export function AmbientPrismCanvas({ kawaiiBoost = false }: { kawaiiBoost?: bool
         ctx.stroke();
       }
 
-      // Twinkling glowing stars
+      // Twinkling glowing stars (lightweight zero save/restore loop for smooth FPS)
       for (let i = 0; i < stars.length; i += 1) {
         const s = stars[i];
         if (!prefersReducedMotion) {
@@ -147,24 +147,19 @@ export function AmbientPrismCanvas({ kawaiiBoost = false }: { kawaiiBoost?: bool
         const py = s.y + parallaxY * s.z;
         const alpha = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(s.phase));
 
-        // Soft outer star halo
-        ctx.save();
-        ctx.globalAlpha = alpha * 0.45;
-        ctx.beginPath();
-        ctx.arc(px, py, s.r * 3.1, 0, Math.PI * 2);
+        ctx.globalAlpha = alpha * 0.35;
         ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(px, py, s.r * 2.8, 0, Math.PI * 2);
         ctx.fill();
 
-        // Bright star core
         ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.arc(px, py, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = s.color;
         ctx.fill();
 
-        // Cute 4-point star flare on key sparkle stars
         if (s.isSparkle) {
-          const arm = s.r * 3.6;
+          const arm = s.r * 3.4;
           ctx.strokeStyle = s.color;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -174,8 +169,8 @@ export function AmbientPrismCanvas({ kawaiiBoost = false }: { kawaiiBoost?: bool
           ctx.lineTo(px, py + arm);
           ctx.stroke();
         }
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
       // Occasional glowing shooting star
       if (!prefersReducedMotion && tick % 210 === 45 && shootingStars.length < 2) {
@@ -251,20 +246,26 @@ export function AmbientPrismCanvas({ kawaiiBoost = false }: { kawaiiBoost?: bool
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
       <div
-        className="orb-float-1 absolute -top-28 -left-24 h-[480px] w-[480px] rounded-full blur-[115px]"
+        className="absolute -top-28 -left-24 h-[520px] w-[520px] rounded-full"
         style={{
           background: kawaiiBoost
-            ? 'radial-gradient(circle, rgba(236,72,153,0.28) 0%, rgba(15,10,34,0) 72%)'
-            : 'radial-gradient(circle, rgba(124,58,237,0.32) 0%, rgba(15,10,34,0) 72%)',
+            ? 'radial-gradient(circle, rgba(236,72,153,0.22) 0%, rgba(168,85,247,0.08) 42%, transparent 72%)'
+            : 'radial-gradient(circle, rgba(124,58,237,0.24) 0%, rgba(139,92,246,0.08) 42%, transparent 72%)',
         }}
       />
       <div
-        className="orb-float-2 absolute top-[18%] right-[-8%] h-[440px] w-[440px] rounded-full blur-[115px]"
-        style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.26) 0%, rgba(15,10,34,0) 72%)' }}
+        className="absolute top-[18%] right-[-8%] h-[480px] w-[480px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(168,85,247,0.20) 0%, rgba(124,58,237,0.06) 44%, transparent 72%)',
+        }}
       />
       <div
-        className="orb-float-1 absolute bottom-[-14%] left-[26%] h-[500px] w-[500px] rounded-full blur-[125px]"
-        style={{ background: 'radial-gradient(circle, rgba(79,70,229,0.24) 0%, rgba(15,10,34,0) 72%)' }}
+        className="absolute bottom-[-14%] left-[26%] h-[540px] w-[540px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(79,70,229,0.18) 0%, rgba(88,28,135,0.06) 45%, transparent 72%)',
+        }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>

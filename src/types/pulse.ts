@@ -20,6 +20,7 @@ export interface SourceHealthItem {
   latencyMs: number;
   itemCount: number;
   error: string | null;
+  note?: string;
   checkedAt: string;
 }
 

@@ -103,7 +103,7 @@ export function getRuntimeMetrics() {
   };
 }
 
-function makeHealth(id, name, category, status, latencyMs, itemCount, error = null) {
+function makeHealth(id, name, category, status, latencyMs, itemCount, error = null, note = undefined) {
   return {
     id,
     name,
@@ -112,6 +112,7 @@ function makeHealth(id, name, category, status, latencyMs, itemCount, error = nu
     latencyMs,
     itemCount,
     error,
+    note,
     checkedAt: new Date().toISOString(),
   };
 }
@@ -873,9 +874,30 @@ async function runLiveAggregation() {
       if (cachedSource?.items?.length) {
         sourceHealth.push({
           ...cachedSource.health,
+          status: 'fallback',
+          error: null,
           note: `Cached (${result.reason?.message || 'transient error'})`,
         });
         routeCategoryItems(meta.category, cachedSource.items);
+      } else if (meta.category === 'videos') {
+        const chId = meta.id.replace(/^yt-/, '');
+        const channelBackup = FALLBACK_VIDEOS.filter((v) => v.channelId === chId);
+        const backupCount = channelBackup.length || FALLBACK_VIDEOS.length;
+        if (channelBackup.length > 0) {
+          routeCategoryItems('videos', channelBackup);
+        }
+        sourceHealth.push(
+          makeHealth(
+            meta.id,
+            meta.name,
+            meta.category,
+            'fallback',
+            0,
+            backupCount,
+            null,
+            `Snapshot backup (${result.reason?.message || 'YouTube rate limit'})`
+          )
+        );
       } else {
         sourceHealth.push(
           makeHealth(
