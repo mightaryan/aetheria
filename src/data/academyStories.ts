@@ -1834,7 +1834,7 @@ export const STORY_LESSONS: StoryLesson[] = [
         stepTag: 'RECAP',
         stepShortLabel: 'Architect Ready',
         headline: 'You just traced the full AI Stack from Tensor basics to 100k Scale!',
-        subtitleCaption: 'Test the final checkpoint quiz and start building the 4 Portfolio Capstones.',
+        subtitleCaption: 'Test the final checkpoint quiz and start building the 16 Portfolio Capstones.',
         metrics: [
           { label: 'MODULES DONE', value: '11 Interactive', tone: 'purple' },
           { label: 'SCALE READY', value: '100k+ SLA', tone: 'success' },
@@ -1844,7 +1844,7 @@ export const STORY_LESSONS: StoryLesson[] = [
         narrativeParagraphs: [
           'Congratulations — completing this track finishes the full conceptual map required to architect, secure, evaluate, and ship production AI engineering systems.',
         ],
-        keyIdea: 'Now ship the 4 real portfolio builds in the Academy Roadmap below.',
+        keyIdea: 'Now ship the 16 real portfolio builds in the Academy Roadmap below.',
         objectives: ['Complete final quiz to lock in Production System Design mastery'],
         nodes: [
           { id: 'd1', label: 'SWR + Vec', sublabel: 'fast memory', x: 20, y: 50, kind: 'database', status: 'healthy' },

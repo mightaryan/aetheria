@@ -5,6 +5,7 @@ import {
   Bot,
   CheckCircle2,
   Circle,
+  Clock,
   Code2,
   Compass,
   Eye,
@@ -28,6 +29,7 @@ import {
   CAREER_CAPSTONES,
   type AcademyConcept,
   type AcademyVisualMode,
+  type CareerProjectMilestone,
 } from '../data/academyCurriculum';
 import { ALL_AI_TRACKS } from '../data/academyStories';
 import { ALL_ACADEMY_LESSONS } from '../data/academyAllLessons';
@@ -64,6 +66,14 @@ interface AcademySectionProps {
 }
 
 const DEFAULT_VISIBLE_MODULES = 15;
+const DEFAULT_VISIBLE_CAPSTONES = 6;
+
+const CAPSTONE_TIER_STYLES: Record<CareerProjectMilestone['tier'], string> = {
+  Beginner: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200',
+  Intermediate: 'border-sky-400/40 bg-sky-500/15 text-sky-200',
+  Advanced: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
+  Production: 'border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-200',
+};
 
 export function AcademySection({
   onNavigateTab,
@@ -104,6 +114,27 @@ export function AcademySection({
     setTrackSearch(val);
     setVisibleModuleCount(DEFAULT_VISIBLE_MODULES);
   };
+
+  const [capstoneTierFilter, setCapstoneTierFilter] = useState<'all' | CareerProjectMilestone['tier']>('all');
+  const [visibleCapstoneCount, setVisibleCapstoneCount] = useState<number>(DEFAULT_VISIBLE_CAPSTONES);
+
+  const selectCapstoneTier = (tier: 'all' | CareerProjectMilestone['tier']) => {
+    setCapstoneTierFilter(tier);
+    setVisibleCapstoneCount(tier === 'all' ? DEFAULT_VISIBLE_CAPSTONES : CAREER_CAPSTONES.length);
+  };
+
+  const filteredCapstones = useMemo(
+    () =>
+      capstoneTierFilter === 'all'
+        ? CAREER_CAPSTONES
+        : CAREER_CAPSTONES.filter((c) => c.tier === capstoneTierFilter),
+    [capstoneTierFilter]
+  );
+
+  const visibleCapstones = useMemo(
+    () => filteredCapstones.slice(0, visibleCapstoneCount),
+    [filteredCapstones, visibleCapstoneCount]
+  );
 
   useEffect(() => {
     if (initialStoryId) {
@@ -1072,8 +1103,11 @@ export function AcademySection({
               Portfolio Roadmap to Hired AI Engineer
             </span>
             <h3 className="mt-1 font-display text-xl font-extrabold text-white">
-              4 Capstone Projects That Prove Your Skills
+              {CAREER_CAPSTONES.length} Capstone Projects That Prove Your Skills
             </h3>
+            <p className="mt-0.5 text-xs text-slate-300">
+              Build real end-to-end systems from scratch autograd &amp; NanoGPT to Hybrid RAG, Red-Team Firewalls, MCP Agents &amp; 100k Scale Gateways ({progress.builtProjects.length}/{CAREER_CAPSTONES.length} shipped).
+            </p>
           </div>
 
           {onNavigateTab && (
@@ -1096,23 +1130,61 @@ export function AcademySection({
           )}
         </div>
 
+        {/* Tier Filter Pills */}
+        <div className="no-scrollbar mt-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+          {(['all', 'Beginner', 'Intermediate', 'Advanced', 'Production'] as const).map((tier) => {
+            const count =
+              tier === 'all'
+                ? CAREER_CAPSTONES.length
+                : CAREER_CAPSTONES.filter((c) => c.tier === tier).length;
+            return (
+              <button
+                key={tier}
+                type="button"
+                onClick={() => selectCapstoneTier(tier)}
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                  capstoneTierFilter === tier
+                    ? 'purple-accent-btn'
+                    : 'glass-pill text-slate-300 hover:text-white'
+                }`}
+              >
+                {tier === 'all' ? `All Capstones (${count})` : `${tier} (${count})`}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
-          {CAREER_CAPSTONES.map((proj) => {
+          {visibleCapstones.map((proj) => {
             const built = progress.builtProjects.includes(proj.id);
+            const tierBadgeCls = CAPSTONE_TIER_STYLES[proj.tier];
             return (
               <div
                 key={proj.id}
                 className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
-                  built
-                    ? 'border-emerald-400/50 bg-emerald-500/10'
-                    : 'glass-inset'
+                  built ? 'border-emerald-400/50 bg-emerald-500/10' : 'glass-inset'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-lg border border-purple-400/35 bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-purple-200">
-                      {proj.tier} Project
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase ${tierBadgeCls}`}
+                      >
+                        {proj.tier}
+                      </span>
+                      {proj.trackTag && (
+                        <span className="rounded-lg bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-purple-200">
+                          {proj.trackTag}
+                        </span>
+                      )}
+                      {proj.estimatedHours && (
+                        <span className="inline-flex items-center gap-1 font-mono-num text-[10px] text-slate-400">
+                          <Clock className="h-3 w-3" />
+                          {proj.estimatedHours}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => toggleProjectBuilt(proj.id)}
@@ -1134,6 +1206,27 @@ export function AcademySection({
                     {proj.title}
                   </h4>
                   <p className="mt-1 text-xs leading-relaxed text-slate-300">{proj.description}</p>
+
+                  {proj.architectureSteps && proj.architectureSteps.length > 0 && (
+                    <div className="mt-3 rounded-xl border border-white/10 bg-black/25 p-2.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                        Build Blueprint Milestones
+                      </div>
+                      <ol className="mt-1.5 space-y-1">
+                        {proj.architectureSteps.map((step, idx) => (
+                          <li
+                            key={step}
+                            className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-200"
+                          >
+                            <span className="font-mono-num mt-0.5 text-[10px] font-bold text-fuchsia-300">
+                              {idx + 1}.
+                            </span>
+                            <span>{step}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-3 space-y-2 border-t border-white/10 pt-2.5">
@@ -1147,14 +1240,63 @@ export function AcademySection({
                       </span>
                     ))}
                   </div>
-                  <p className="text-[11px] text-emerald-300/90">
-                    <strong>Deliverable:</strong> {proj.deliverable}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="min-w-0 flex-1 text-[11px] text-emerald-300/90">
+                      <strong>Deliverable:</strong> {proj.deliverable}
+                    </p>
+                    {proj.linkedStoryId && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveStoryId(proj.linkedStoryId ?? null)}
+                        className="glass-pill inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[10px] font-bold text-fuchsia-200 hover:border-fuchsia-400/50 hover:text-white"
+                      >
+                        <Play className="h-3 w-3 fill-current" /> Study 3D Module
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
+
+        {/* Progressive Pagination for 16 Capstones */}
+        {filteredCapstones.length > DEFAULT_VISIBLE_CAPSTONES && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <span className="font-mono-num text-[11px] text-slate-400">
+              Showing {visibleCapstones.length} of {filteredCapstones.length} capstones
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {visibleCapstones.length < filteredCapstones.length && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCapstoneCount((c) => c + 6)}
+                    className="purple-accent-btn rounded-xl px-3.5 py-1.5 text-[11px] font-bold active:scale-95"
+                  >
+                    + Show {Math.min(6, filteredCapstones.length - visibleCapstones.length)} More Capstones
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCapstoneCount(filteredCapstones.length)}
+                    className="glass-pill rounded-xl px-3 py-1.5 text-[11px] font-semibold text-purple-200 hover:text-white"
+                  >
+                    Show All ({filteredCapstones.length})
+                  </button>
+                </>
+              )}
+              {visibleCapstoneCount > DEFAULT_VISIBLE_CAPSTONES && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCapstoneCount(DEFAULT_VISIBLE_CAPSTONES)}
+                  className="glass-pill rounded-xl px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"
+                >
+                  Collapse
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </GlassCard3D>
 
       {activeStoryId && (

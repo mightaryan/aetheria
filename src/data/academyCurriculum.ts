@@ -36,10 +36,14 @@ export interface AcademyStage {
 export interface CareerProjectMilestone {
   id: string;
   tier: 'Beginner' | 'Intermediate' | 'Advanced' | 'Production';
+  trackTag?: string;
+  estimatedHours?: string;
   title: string;
   description: string;
   stack: string[];
+  architectureSteps?: string[];
   deliverable: string;
+  linkedStoryId?: string;
 }
 
 export const ACADEMY_STAGES: AcademyStage[] = [
@@ -555,33 +559,289 @@ export const CAREER_CAPSTONES: CareerProjectMilestone[] = [
   {
     id: 'proj-scratch-nn',
     tier: 'Beginner',
+    trackTag: 'Foundations & Math',
+    estimatedHours: '8-10 hrs',
+    linkedStoryId: 'story-neural',
     title: 'Micrograd / Neural Net From Scratch in Python/TS',
-    description: 'Implement scalar/tensor autograd, MSE loss, and gradient descent with zero ML frameworks to master backprop deeply.',
+    description:
+      'Implement scalar/tensor autograd, MSE loss, and gradient descent with zero ML frameworks to master backprop deeply.',
     stack: ['Python / TypeScript', 'NumPy', 'Calculus Chain Rule'],
+    architectureSteps: [
+      'Scalar Value node tracking prev children & local grads',
+      'Topological DAG sort for reverse chain-rule backprop',
+      'Neuron -> Layer -> MLP training loop with SGD/Adam',
+      'Live 2D spiral decision-boundary animation chart',
+    ],
     deliverable: 'Visual decision boundary classifier learning XOR & spirals live.',
+  },
+  {
+    id: 'proj-cosine-search',
+    tier: 'Beginner',
+    trackTag: 'Embeddings & Search',
+    estimatedHours: '5-7 hrs',
+    linkedStoryId: 'story-foundations',
+    title: 'Semantic Vector Search Engine for Personal Notes & Docs',
+    description:
+      'Build an end-to-end vector index that chunks markdown folders, computes L2-normalized embeddings, and ranks queries by Cosine Similarity.',
+    stack: ['Embeddings API / SentenceTransformers', 'Cosine Similarity', 'SQLite Vec', 'FastAPI / Express'],
+    architectureSteps: [
+      'Recursive markdown/code chunker with 15% sliding overlap',
+      'Batch embedding generator with local disk vector cache',
+      'Fast top-K dot-product ranker with similarity score cutoff',
+      'Highlighted snippet inspector showing matched chunks',
+    ],
+    deliverable: 'Sub-25ms local semantic search UI indexing 1,000+ markdown sections.',
+  },
+  {
+    id: 'proj-vision-classifier',
+    tier: 'Beginner',
+    trackTag: 'Computer Vision',
+    estimatedHours: '6-8 hrs',
+    linkedStoryId: 'mod-deep-08',
+    title: 'Fine-Tuned ViT / ResNet Image Classifier with Grad-CAM Heatmaps',
+    description:
+      'Train an interpretable Vision Transformer inspector that predicts domain categories and highlights the exact pixels driving its prediction.',
+    stack: ['PyTorch', 'timm / Vision Transformer', 'Grad-CAM', 'ONNX Web'],
+    architectureSteps: [
+      'Clean dataset splitter & torchvision augmentation pipeline',
+      'Freeze backbone and fine-tune classifier head on custom labels',
+      'Extract spatial attention / Grad-CAM saliency heatmap overlay',
+      'Export quantized ONNX checkpoint for browser / API inference',
+    ],
+    deliverable: 'Interactive upload UI returning confidence calibration + visual Grad-CAM overlay.',
+  },
+  {
+    id: 'proj-structured-extractor',
+    tier: 'Beginner',
+    trackTag: 'Structured Extraction',
+    estimatedHours: '5-6 hrs',
+    linkedStoryId: 'mod-rag-08',
+    title: 'JSON Schema Invoice & Resume Parser with Strict Zod/Pydantic Repair',
+    description:
+      'Extract clean nested tables, totals, and metadata reliably from messy PDFs/images using schema-constrained decoding and automated validation.',
+    stack: ['Structured Outputs', 'Zod / Pydantic', 'Self-Correction Retry', 'Eval Dataset'],
+    architectureSteps: [
+      'Define strict typed schema with line-item arithmetic invariants',
+      'Convert uploaded PDFs into clean Markdown/page crops',
+      'Re-prompt failed fields with exact validator error trace (max 2 retries)',
+      'Score field-level precision/recall on 30 benchmark documents',
+    ],
+    deliverable: 'Production document parser passing 98%+ schema compliance with CSV audit log.',
   },
   {
     id: 'proj-nano-gpt',
     tier: 'Intermediate',
+    trackTag: 'Transformers & LLMs',
+    estimatedHours: '14-18 hrs',
+    linkedStoryId: 'story-llm',
     title: 'Build a Mini-Transformer (NanoGPT Architecture)',
-    description: 'Implement BPE tokenization, Causal Self-Attention, RoPE, MLP blocks, and KV-cache decoding step-by-step.',
-    stack: ['PyTorch', 'Multi-Head Attention', 'BPE', 'Cross-Entropy'],
+    description:
+      'Implement BPE tokenization, Causal Self-Attention, RoPE positional encoding, SwiGLU MLP blocks, and KV-cache decoding step-by-step.',
+    stack: ['PyTorch', 'Multi-Head Attention', 'BPE', 'RoPE + KV Cache'],
+    architectureSteps: [
+      'Train custom Byte-Pair Encoding tokenizer from raw text corpus',
+      'Write causal masked Q·K^T attention + Rotary Embeddings (RoPE)',
+      'Assemble pre-norm RMSNorm + SwiGLU decoder blocks',
+      'Implement KV-cached autoregressive streaming sampler with Top-P',
+    ],
     deliverable: 'Working GPT decoder generating coherent code/text from custom corpus.',
+  },
+  {
+    id: 'proj-qlora-finetune',
+    tier: 'Intermediate',
+    trackTag: 'Fine-Tuning & DPO',
+    estimatedHours: '10-14 hrs',
+    linkedStoryId: 'story-infra-lora',
+    title: '4-Bit QLoRA Domain Fine-Tune with PEFT & DPO Alignment',
+    description:
+      'Specialize an open-weight 7B/8B model for SQL or code synthesis on a single GPU using NF4 quantization, LoRA adapters, and DPO preference tuning.',
+    stack: ['QLoRA (NF4)', 'Hugging Face PEFT / Unsloth', 'DPO Alignment', 'Weights & Biases'],
+    architectureSteps: [
+      'Curate, deduplicate, and verify 2,000 instruction + preference pairs',
+      'Train rank-16 QLoRA adapters across attention + MLP projections',
+      'Run Direct Preference Optimization (DPO) against chosen/rejected pairs',
+      'Benchmark base vs tuned checkpoint via blind automated judge',
+    ],
+    deliverable: 'Merged LoRA GGUF/Safetensors weights beating baseline by +20% on held-out eval.',
+  },
+  {
+    id: 'proj-voice-ai',
+    tier: 'Intermediate',
+    trackTag: 'Multimodal & Audio AI',
+    estimatedHours: '10-12 hrs',
+    linkedStoryId: 'mod-genai-09',
+    title: 'Real-Time Low-Latency Voice AI Companion (VAD + Whisper + Streaming TTS)',
+    description:
+      'Engineer a conversational voice pipeline with sub-600ms turn latency, natural interruption barge-in, and sentence-chunked speech synthesis.',
+    stack: ['Silero VAD', 'Whisper / faster-whisper', 'WebSockets / WebRTC', 'Streaming TTS'],
+    architectureSteps: [
+      'Stream mic PCM frames through Silero Voice Activity Detection',
+      'Flush utterance immediately to faster-whisper streaming ASR',
+      'Pipe LLM token stream per-sentence into low-latency TTS synthesis',
+      'Cancel active playback cleanly on user barge-in voice frames',
+    ],
+    deliverable: 'Full-duplex voice tutor web app with live turn latency telemetry.',
+  },
+  {
+    id: 'proj-code-review-bot',
+    tier: 'Intermediate',
+    trackTag: 'AI Developer Tools',
+    estimatedHours: '8-10 hrs',
+    linkedStoryId: 'mod-llm-14',
+    title: 'GitHub PR Code Reviewer & Unit Test Generator via AST Context',
+    description:
+      'Automate pull-request reviews that inspect AST symbol callers, spot async/security bugs, and suggest runnable regression tests cleanly.',
+    stack: ['GitHub Actions', 'Tree-sitter AST', 'Unified Diff Parser', 'GitHub REST API'],
+    architectureSteps: [
+      'Parse PR hunks + resolve neighboring callee symbols via Tree-sitter',
+      'Analyze concurrency races, SQL injection, and error-swallowing patterns',
+      'Generate crisp line-pinned review suggestions & vitest/pytest stubs',
+      'Enforce noise suppression so low-confidence nitpicks are filtered',
+    ],
+    deliverable: 'Automated GitHub Action posting verified inline reviews on live repositories.',
   },
   {
     id: 'proj-hybrid-rag',
     tier: 'Advanced',
+    trackTag: 'Hybrid RAG & Evals',
+    estimatedHours: '12-16 hrs',
+    linkedStoryId: 'story-rag',
     title: 'Hybrid RAG Copilot + Automated Eval Harness',
-    description: 'Ingest technical PDFs/repos into pgvector/Qdrant + BM25 + Cross-Encoder reranker with strict citations and 50+ eval cases.',
-    stack: ['Embeddings', 'Qdrant / pgvector', 'Reranker', 'LLM-as-Judge'],
+    description:
+      'Ingest technical PDFs/repos into pgvector/Qdrant + BM25 + Cross-Encoder reranker with strict inline citations and 50+ eval cases.',
+    stack: ['Dense + BM25 RRF', 'Qdrant / pgvector', 'Cross-Encoder Reranker', 'LLM-as-Judge'],
+    architectureSteps: [
+      'Index parent-child chunks into Dense HNSW + BM25 lexical index',
+      'Fuse top-40 candidates via Reciprocal Rank Fusion & Cross-Encoder rerank',
+      'Render verifiable inline [doc#chunk] source badges in UI',
+      'Automate 50+ golden Q&A regression evals tracking Recall@5 & Faithfulness',
+    ],
     deliverable: 'Measurable RAG pipeline reporting Recall@5, Faithfulness, and p95 latency.',
+  },
+  {
+    id: 'proj-graphrag-knowledge',
+    tier: 'Advanced',
+    trackTag: 'Knowledge Graphs & RAG',
+    estimatedHours: '14-18 hrs',
+    linkedStoryId: 'mod-rag-07',
+    title: 'GraphRAG Multi-Hop Research Engine over Technical Corpora',
+    description:
+      'Combine entity-relation knowledge graphs with hierarchical community summaries to answer global synthesis & multi-hop detective queries.',
+    stack: ['Entity Extraction', 'Neo4j / NetworkX', 'Leiden Clustering', 'Hybrid Traversal'],
+    architectureSteps: [
+      'Extract typed nodes & directed relationships from raw documents',
+      'Cluster densely linked subgraphs into hierarchical community summaries',
+      'Route specific fact lookups (local graph) vs broad themes (global map-reduce)',
+      'Benchmark multi-hop accuracy head-to-head against flat vector search',
+    ],
+    deliverable: 'Interactive graph explorer + comparative eval proving +25% multi-hop accuracy.',
+  },
+  {
+    id: 'proj-reasoning-verifier',
+    tier: 'Advanced',
+    trackTag: 'Reasoning & Test-Time Compute',
+    estimatedHours: '12-16 hrs',
+    linkedStoryId: 'story-reasoning',
+    title: 'Test-Time Compute Code Solver with Best-of-N & Sandbox Verifier',
+    description:
+      'Boost complex bug-fixing reliability by sampling diverse reasoning traces, executing patches inside an isolated test sandbox, and ranking winners.',
+    stack: ['Best-of-N Search', 'Process Reward Verifier', 'Docker / Sandbox', 'Token Budgeter'],
+    architectureSteps: [
+      'Generate N=8 parallel CoT diagnoses with temperature diversity',
+      'Apply candidate patches inside clean ephemeral test containers',
+      'Filter & rank passing candidates via verifier + diff minimalism',
+      'Plot accuracy pass@k curves vs extra inference token spend',
+    ],
+    deliverable: 'Self-verifying SWE solver beating single-shot inference on hard unit-test tasks.',
+  },
+  {
+    id: 'proj-security-firewall',
+    tier: 'Advanced',
+    trackTag: 'AI Security & Red-Teaming',
+    estimatedHours: '10-14 hrs',
+    linkedStoryId: 'story-security-evals',
+    title: 'AI Security Firewall: Prompt-Injection Guard & Canary Leak Trap',
+    description:
+      'Protect production LLM & RAG endpoints against indirect prompt injections, PII leakage, encoding bypasses, and unauthorized tool mutations.',
+    stack: ['Guardrail Classifier proxy', 'PII Redactor', 'Canary Secrets', 'Red-Team CI'],
+    architectureSteps: [
+      'Redact emails/keys pre-LLM & scan retrieved docs for hidden instructions',
+      'Embed unique per-session canary tokens inside system instructions',
+      'Gate sensitive tool calls behind schema allowlists & human confirmation',
+      'Run 100 adversarial jailbreak & exfiltration probes cleanly in CI',
+    ],
+    deliverable: 'Drop-in reverse proxy blocking 95%+ injection probes at <20ms overhead.',
   },
   {
     id: 'proj-mcp-agent',
     tier: 'Production',
+    trackTag: 'Agents & MCP',
+    estimatedHours: '16-20 hrs',
+    linkedStoryId: 'story-agents-mcp',
     title: 'Multi-Agent Coding / Research Worker via MCP',
-    description: 'Build an autonomous tool-using agent server exposing scoped MCP tools, structured schema validation, retries, and guardrails.',
-    stack: ['MCP Server', 'Function Calling', 'Guardrails', 'Tracing / Evals'],
+    description:
+      'Build an autonomous tool-using agent server exposing scoped MCP tools, structured schema validation, retries, and guardrails.',
+    stack: ['MCP Server', 'Planner + Verifier Loop', 'Structured Tools', 'Tracing / Evals'],
+    architectureSteps: [
+      'Expose typed read/search/verify tools over Model Context Protocol',
+      'Coordinate Planner + Worker + Verifier loop with bounded step budget',
+      'Persist checkpoint state for safe pause/resume & tool replay',
+      'Ship waterfall trace viewer showing tokens, latency & pass rates',
+    ],
     deliverable: 'End-to-end shipped agent app deployed with observability & CI tests.',
+  },
+  {
+    id: 'proj-vllm-cluster',
+    tier: 'Production',
+    trackTag: 'GPU Infra & Serving',
+    estimatedHours: '14-18 hrs',
+    linkedStoryId: 'story-aiops',
+    title: 'High-Throughput vLLM + Prefix-Aware Serving Router with Telemetry',
+    description:
+      'Serve open-weight LLMs at high concurrency using PagedAttention, FP8/INT4 weights, consistent prefix routing, and circuit-breaker fallbacks.',
+    stack: ['vLLM PagedAttention', 'Consistent Prefix Hash', 'Speculative Decode', 'Prometheus TTFT'],
+    architectureSteps: [
+      'Launch vLLM cluster with PagedAttention & Speculative Draft model',
+      'Build Envoy/Node router hashing system prompt prefixes consistently',
+      'Load-test 200 concurrent streams measuring TTFT & p95 token speed',
+      'Configure soft circuit-breaker spillover to hosted API on saturation',
+    ],
+    deliverable: 'Benchmarked serving stack with live Grafana TTFT/TPOT & KV-hit dashboard.',
+  },
+  {
+    id: 'proj-aiops-remediator',
+    tier: 'Production',
+    trackTag: 'AIOps & Self-Healing',
+    estimatedHours: '16-20 hrs',
+    linkedStoryId: 'story-aiops',
+    title: 'Autonomous AIOps Incident RCA & Self-Healing Runbook Copilot',
+    description:
+      'Collapse noisy alert storms by clustering logs, querying OpenTelemetry traces, pinpointing culprit git commits, and drafting verified rollbacks.',
+    stack: ['OpenTelemetry', 'Drain3 Log Clustering', 'PromQL MCP Tool', 'Human-in-Loop Approval'],
+    architectureSteps: [
+      'Deduplicate 500+ alert bursts cleanly into root anomaly clusters',
+      'Query metrics, trace spans, and recent deploys via read-only tools',
+      'Synthesize incident timeline + verified rollback diff / PR proposal',
+      'Enforce explicit Slack / UI approval gate before mutating state',
+    ],
+    deliverable: 'End-to-end simulated outage lab shrinking MTTR with zero unsafe mutations.',
+  },
+  {
+    id: 'proj-100k-gateway',
+    tier: 'Production',
+    trackTag: '100k Scale Architecture',
+    estimatedHours: '16-24 hrs',
+    linkedStoryId: 'story-sysdesign-scale',
+    title: '100k-Scale AI Gateway: Semantic SWR Cache, Model Cascade & FinOps Ledger',
+    description:
+      'Architect a globally resilient AI API edge gateway featuring single-flight coalescing, semantic caching, Flash->Pro routing, and per-tenant billing.',
+    stack: ['Redis Semantic Cache', 'SWR Edge Caching', 'Flash -> Pro Cascade', 'FinOps Ledger'],
+    architectureSteps: [
+      'Layer Exact Hash + cos > 0.97 Semantic Cache + Single-Flight lock',
+      'Place static system rules & docs first to capture 90% KV Prefix discounts',
+      'Cascade easy prompts cleanly to Flash tier; escalate hard tasks to Pro',
+      'Track per-tenant input/cached/output spend & sliding-window limits',
+    ],
+    deliverable: 'Production gateway cutting upstream LLM costs 65%+ at 100k simulated users.',
   },
 ];

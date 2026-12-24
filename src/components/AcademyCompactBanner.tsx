@@ -53,6 +53,9 @@ export function AcademyCompactBanner({ onOpenFullAcademy }: AcademyCompactBanner
               <span className="glass-inset rounded-xl px-3 py-1 text-purple-200">
                 6 Mastery Stages
               </span>
+              <span className="glass-inset rounded-xl px-3 py-1 text-amber-200">
+                16 Capstones
+              </span>
               <span className="glass-inset rounded-xl px-3 py-1 text-sky-200">
                 5 Interactive 3D Sims
               </span>
