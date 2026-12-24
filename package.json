@@ -10,6 +10,7 @@
     "dev:client": "vite",
     "build": "vite build",
     "start": "node server/index.js",
+    "autopilot": "node scripts/autopilot.js",
     "start:cluster": "node server/cluster.js",
     "check": "tsc --noEmit"
   },

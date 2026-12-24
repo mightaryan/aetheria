@@ -29,6 +29,9 @@ interface HeaderDockProps {
   totalSources: number;
   toolsCount: number;
   savedCount: number;
+  autopilotEnabled: boolean;
+  nextSyncInSec: number;
+  onToggleAutopilot: () => void;
   onOpenHealth: () => void;
 }
 
@@ -58,8 +61,13 @@ export function HeaderDock({
   totalSources,
   toolsCount,
   savedCount,
+  autopilotEnabled,
+  nextSyncInSec,
+  onToggleAutopilot,
   onOpenHealth,
 }: HeaderDockProps) {
+  const mins = Math.floor(nextSyncInSec / 60);
+  const secs = String(nextSyncInSec % 60).padStart(2, '0');
   return (
     <header className="sticky top-3 z-40 mx-auto max-w-7xl px-4 sm:px-6">
       <div className="glass-surface-strong rounded-[28px] px-4 py-3 sm:px-5">
@@ -151,12 +159,33 @@ export function HeaderDock({
 
             <button
               type="button"
+              onClick={onToggleAutopilot}
+              title={autopilotEnabled ? 'Autopilot ON: auto-syncs every 2 min, on focus & reconnect' : 'Autopilot paused — click to resume'}
+              className={`glass-pill flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold transition ${
+                autopilotEnabled
+                  ? 'border-emerald-400/35 text-emerald-200 hover:border-emerald-400/60'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  autopilotEnabled ? 'animate-pulse bg-emerald-400' : 'bg-slate-500'
+                }`}
+              />
+              <span className="font-mono-num">
+                {autopilotEnabled ? `Autopilot ${mins}:${secs}` : 'Autopilot Off'}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="glass-pill flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white disabled:opacity-60"
+              className="glass-pill flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white disabled:opacity-60"
+              title="Manual sync now"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{isRefreshing ? 'Syncing…' : 'Sync Feeds'}</span>
+              <span className="hidden xl:inline">{isRefreshing ? 'Syncing…' : 'Sync'}</span>
             </button>
           </div>
         </div>

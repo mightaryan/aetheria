@@ -619,16 +619,22 @@ async function fetchOptionalOfficialXApi() {
   };
 }
 
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 async function enrichMissingNewsImages(newsList) {
-  const targets = newsList.filter((n) => !n.imageUrl).slice(0, 26);
-  await Promise.allSettled(
+  const maxItems = IS_SERVERLESS ? 12 : 26;
+  const ogTimeout = IS_SERVERLESS ? 1500 : 2600;
+  const deadlineMs = IS_SERVERLESS ? 1850 : 3500;
+  const targets = newsList.filter((n) => !n.imageUrl).slice(0, maxItems);
+
+  const work = Promise.allSettled(
     targets.map(async (item) => {
       if (ogImageCache.has(item.url)) {
         const cachedImg = ogImageCache.get(item.url);
         if (cachedImg) item.imageUrl = cachedImg;
         return;
       }
-      const ogImg = await extractOpenGraphImage(item.url);
+      const ogImg = await extractOpenGraphImage(item.url, ogTimeout);
       if (ogImageCache.size >= MAX_OG_CACHE_ENTRIES) {
         const firstKey = ogImageCache.keys().next().value;
         if (firstKey) ogImageCache.delete(firstKey);
@@ -637,6 +643,11 @@ async function enrichMissingNewsImages(newsList) {
       if (ogImg) item.imageUrl = ogImg;
     })
   );
+
+  await Promise.race([
+    work,
+    new Promise((resolve) => setTimeout(resolve, deadlineMs)),
+  ]);
 }
 
 async function runLiveAggregation() {

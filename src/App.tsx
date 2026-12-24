@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Box,
@@ -45,12 +45,25 @@ import type {
 import { formatRelativeTime } from './utils/format';
 
 const BOOKMARKS_KEY = 'aetheria-ai-pulse-bookmarks-v1';
+const PULSE_CACHE_KEY = 'aetheria-ai-pulse-snapshot-v2';
+const AUTOPILOT_INTERVAL_SEC = 120;
 
 export default function App() {
-  const [pulse, setPulse] = useState<PulseOverview | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [pulse, setPulse] = useState<PulseOverview | null>(() => {
+    try {
+      const raw = localStorage.getItem(PULSE_CACHE_KEY);
+      return raw ? (JSON.parse(raw) as PulseOverview) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loading, setLoading] = useState(() => pulse === null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [autopilotEnabled, setAutopilotEnabled] = useState(true);
+  const [nextSyncInSec, setNextSyncInSec] = useState(AUTOPILOT_INTERVAL_SEC);
+  const retryCountRef = useRef(0);
+  const lastSyncMsRef = useRef(0);
 
   const [activeTab, setActiveTab] = useState<NavTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -79,35 +92,78 @@ export default function App() {
     }
   }, [bookmarks]);
 
-  const loadPulse = useCallback(
-    async (force = false) => {
-      if (force) setIsRefreshing(true);
-      else setLoading((prev) => prev && !pulse);
+  const loadPulse = useCallback(async (force = false, silent = false) => {
+    if (force || !silent) setIsRefreshing(true);
 
+    try {
+      setError(null);
+      const res = await fetch(`/api/overview${force ? '?refresh=1' : ''}`, {
+        cache: 'no-cache',
+      });
+      if (!res.ok) throw new Error(`API returned ${res.status}`);
+      const json = (await res.json()) as PulseOverview;
+      setPulse(json);
+      retryCountRef.current = 0;
+      lastSyncMsRef.current = Date.now();
+      setNextSyncInSec(AUTOPILOT_INTERVAL_SEC);
       try {
-        setError(null);
-        const res = await fetch(`/api/overview${force ? '?refresh=1' : ''}`);
-        if (!res.ok) throw new Error(`API returned ${res.status}`);
-        const json = (await res.json()) as PulseOverview;
-        setPulse(json);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to reach AI pulse aggregator');
-      } finally {
-        setLoading(false);
-        setIsRefreshing(false);
+        localStorage.setItem(PULSE_CACHE_KEY, JSON.stringify(json));
+      } catch {
+        // ignore storage quota errors
       }
-    },
-    [pulse]
-  );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to reach AI pulse aggregator');
+      // Autopilot self-healing retry backoff (3s, 6s, 12s)
+      const attempt = retryCountRef.current;
+      if (attempt < 4) {
+        retryCountRef.current += 1;
+        const delaySec = Math.min(15, 3 * Math.pow(2, attempt));
+        setNextSyncInSec(delaySec);
+        setTimeout(() => {
+          void loadPulse(false, true);
+        }, delaySec * 1000);
+      }
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
 
+  // Initial zero-click sync on boot
   useEffect(() => {
-    loadPulse(false);
-    const interval = setInterval(() => {
-      loadPulse(false);
-    }, 5 * 60 * 1000);
-    return () => clearInterval(interval);
+    void loadPulse(false, Boolean(pulse));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Autopilot 1-second ticker + auto-sync every 2 minutes + visibility/online triggers
+  useEffect(() => {
+    if (!autopilotEnabled) return undefined;
+
+    const timer = setInterval(() => {
+      setNextSyncInSec((prev) => {
+        if (prev <= 1) {
+          void loadPulse(false, true);
+          return AUTOPILOT_INTERVAL_SEC;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    const onVisibilityOrOnline = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastSyncMsRef.current > 60_000) {
+        void loadPulse(false, true);
+      }
+    };
+
+    window.addEventListener('online', onVisibilityOrOnline);
+    document.addEventListener('visibilitychange', onVisibilityOrOnline);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', onVisibilityOrOnline);
+      document.removeEventListener('visibilitychange', onVisibilityOrOnline);
+    };
+  }, [autopilotEnabled, loadPulse]);
 
   const handleSubmitSearch = async (overrideQuery?: string) => {
     const q = (overrideQuery ?? searchQuery).trim();
@@ -200,6 +256,9 @@ export default function App() {
         totalSources={pulse?.stats.totalSources ?? 33}
         toolsCount={pulse?.stats.toolsCount ?? 0}
         savedCount={bookmarks.length}
+        autopilotEnabled={autopilotEnabled}
+        nextSyncInSec={nextSyncInSec}
+        onToggleAutopilot={() => setAutopilotEnabled((v) => !v)}
         onOpenHealth={() => setHealthOpen(true)}
       />
 
@@ -224,14 +283,16 @@ export default function App() {
         {/* Error Banner */}
         {error && !pulse && (
           <GlassCard3D className="border-rose-500/40 p-8 text-center" strong>
-            <h2 className="font-display text-lg font-bold text-rose-300">Connection Notice</h2>
-            <p className="mt-1 text-xs text-slate-300">{error}</p>
+            <h2 className="font-display text-lg font-bold text-rose-300">Autopilot Reconnecting…</h2>
+            <p className="mt-1 text-xs text-slate-300">
+              {error} · Automatic retry in {nextSyncInSec}s
+            </p>
             <button
               type="button"
-              onClick={() => loadPulse(true)}
+              onClick={() => void loadPulse(true)}
               className="purple-accent-btn mt-4 rounded-2xl px-5 py-2 text-xs font-semibold"
             >
-              Retry Sync
+              Reconnect Now
             </button>
           </GlassCard3D>
         )}

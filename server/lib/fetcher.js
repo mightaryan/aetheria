@@ -12,9 +12,13 @@ const DEFAULT_HEADERS = {
   Accept: 'application/json, application/xml, text/xml, application/rss+xml, application/atom+xml;q=0.9, */*;q=0.8',
 };
 
-export async function fetchWithTimeout(url, options = {}, timeoutMs = 9500) {
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DEFAULT_TIMEOUT_MS = IS_SERVERLESS ? 4800 : 9500;
+
+export async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const effectiveTimeout = IS_SERVERLESS ? Math.min(timeoutMs, 5200) : timeoutMs;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), effectiveTimeout);
   try {
     const response = await fetch(url, {
       ...options,
@@ -30,7 +34,7 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 9500) {
   }
 }
 
-export async function fetchJson(url, options = {}, timeoutMs = 9500) {
+export async function fetchJson(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const start = Date.now();
   const response = await fetchWithTimeout(url, options, timeoutMs);
   if (!response.ok) {
@@ -40,7 +44,7 @@ export async function fetchJson(url, options = {}, timeoutMs = 9500) {
   return { data, latencyMs: Date.now() - start };
 }
 
-export async function fetchXml(url, timeoutMs = 9500) {
+export async function fetchXml(url, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const start = Date.now();
   const response = await fetchWithTimeout(url, {}, timeoutMs);
   if (!response.ok) {
