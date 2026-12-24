@@ -28,14 +28,14 @@ export function VideoTheatreModal({ video, onClose }: VideoModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2.5 backdrop-blur-md sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={video.title}
     >
       <div
-        className="glass-surface-strong relative w-full max-w-4xl overflow-hidden rounded-3xl p-4 sm:p-6"
+        className="glass-surface-strong relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-2xl p-3.5 sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
@@ -223,14 +223,14 @@ export function QuickInspectModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-md sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={displayTitle}
     >
       <div
-        className="glass-surface-strong relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl"
+        className="glass-surface-strong relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Reading Progress Bar */}
@@ -242,7 +242,7 @@ export function QuickInspectModal({
         </div>
 
         {/* Top Reader Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-400/20 px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 px-4 py-3 sm:gap-3 sm:px-6 sm:py-3.5">
           <div className="flex items-center gap-2.5">
             <BrandBadge hint={`${item.source} ${displayTitle}`} size="sm" />
             <span className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1 text-xs font-bold text-purple-200">
@@ -478,8 +478,8 @@ export function QuickInspectModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-purple-400/20 px-5 py-3.5 sm:px-6">
-          <span className="text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-purple-400/20 px-4 py-3 sm:px-6 sm:py-3.5">
+          <span className="hidden text-[11px] text-slate-400 sm:inline">
             In-App Reader · Stay focused inside Aetheria
           </span>
           <div className="flex items-center gap-2">
@@ -522,13 +522,13 @@ export function SourceHealthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2.5 backdrop-blur-md sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="glass-surface-strong flex max-h-[82vh] w-full max-w-2xl flex-col rounded-3xl p-6"
+        className="glass-surface-strong flex max-h-[90dvh] w-full max-w-2xl flex-col rounded-2xl p-4 sm:max-h-[82vh] sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

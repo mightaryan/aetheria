@@ -75,11 +75,11 @@ export function VideosSection({
 
       {/* Format + Creator Filter Chips */}
       <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => setFormatFilter('all')}
-            className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+            className={`shrink-0 whitespace-nowrap rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
               formatFilter === 'all'
                 ? 'purple-accent-btn'
                 : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'
@@ -90,7 +90,7 @@ export function VideosSection({
           <button
             type="button"
             onClick={() => setFormatFilter('shorts')}
-            className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
               formatFilter === 'shorts'
                 ? 'purple-accent-btn'
                 : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'
@@ -102,7 +102,7 @@ export function VideosSection({
           <button
             type="button"
             onClick={() => setFormatFilter('explainers')}
-            className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+            className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
               formatFilter === 'explainers'
                 ? 'purple-accent-btn'
                 : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'
@@ -113,11 +113,11 @@ export function VideosSection({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => setSelectedChannel('all')}
-            className={`rounded-2xl px-3 py-1 text-[11px] font-semibold transition ${
+            className={`shrink-0 whitespace-nowrap rounded-2xl px-3 py-1 text-[11px] font-semibold transition ${
               selectedChannel === 'all'
                 ? 'border border-purple-400/60 bg-purple-500/25 text-white'
                 : 'glass-inset text-slate-300 hover:text-white'
@@ -132,7 +132,7 @@ export function VideosSection({
                 key={ch.id}
                 type="button"
                 onClick={() => setSelectedChannel(ch.id)}
-                className={`rounded-2xl px-3 py-1 text-[11px] font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-2xl px-3 py-1 text-[11px] font-semibold transition ${
                   active
                     ? 'border border-purple-400/60 bg-purple-500/25 text-white'
                     : 'glass-inset text-slate-300 hover:text-white'

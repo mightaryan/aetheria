@@ -42,6 +42,8 @@ const searchCache = new Map();
 const inFlightSearches = new Map();
 const ogImageCache = new Map();
 const MAX_OG_CACHE_ENTRIES = 500;
+const lastGoodSourceResults = new Map();
+const MAX_SOURCE_CACHE_ENTRIES = 100;
 
 const runtimeMetrics = {
   startedAt: Date.now(),
@@ -674,9 +676,21 @@ async function enrichMissingNewsImages(newsList) {
   ]);
 }
 
+async function runBatchedSettled(items, worker, batchSize = 4, pauseMs = 150) {
+  const results = [];
+  for (let i = 0; i < items.length; i += batchSize) {
+    const chunk = items.slice(i, i + batchSize);
+    const chunkSettled = await Promise.allSettled(chunk.map((item) => worker(item)));
+    results.push(...chunkSettled);
+    if (i + batchSize < items.length && pauseMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    }
+  }
+  return results;
+}
+
 async function runLiveAggregation() {
   const rssPromises = RSS_NEWS_SOURCES.map((src) => fetchRssSource(src));
-  const ytPromises = YOUTUBE_CHANNELS.map((ch) => fetchYouTubeChannel(ch));
 
   const tasks = [
     fetchHackerNewsStories(),
@@ -699,7 +713,6 @@ async function runLiveAggregation() {
     fetchGoogleNewsTricks(),
     fetchHackerNewsTricks(),
     ...rssPromises,
-    ...ytPromises,
   ];
 
   const labels = [
@@ -723,7 +736,6 @@ async function runLiveAggregation() {
     { id: 'ai-tricks-wire', name: 'Antigravity & Claude Tricks', category: 'social' },
     { id: 'hn-tricks', name: 'HN Claude / Antigravity / MCP', category: 'social' },
     ...RSS_NEWS_SOURCES.map((s) => ({ id: s.id, name: s.name, category: 'news' })),
-    ...YOUTUBE_CHANNELS.map((c) => ({ id: `yt-${c.id}`, name: `YouTube: ${c.name}`, category: 'videos' })),
   ];
 
   if (process.env.X_BEARER_TOKEN) {
@@ -731,7 +743,24 @@ async function runLiveAggregation() {
     labels.push({ id: 'x-live-api', name: 'X API v2 Live', category: 'social' });
   }
 
-  const settled = await Promise.allSettled(tasks);
+  const ytLabels = YOUTUBE_CHANNELS.map((c) => ({
+    id: `yt-${c.id}`,
+    name: `YouTube: ${c.name}`,
+    category: 'videos',
+  }));
+
+  const [settledMain, settledYt] = await Promise.all([
+    Promise.allSettled(tasks),
+    runBatchedSettled(
+      YOUTUBE_CHANNELS,
+      fetchYouTubeChannel,
+      4,
+      IS_SERVERLESS ? 80 : 180
+    ),
+  ]);
+
+  const allLabels = [...labels, ...ytLabels];
+  const allSettled = [...settledMain, ...settledYt];
 
   const sourceHealth = [];
   const newsItems = [];
@@ -742,30 +771,48 @@ async function runLiveAggregation() {
   const socialItems = [];
   const videoItems = [];
 
-  settled.forEach((result, idx) => {
-    const meta = labels[idx];
+  const routeCategoryItems = (category, items) => {
+    if (category === 'news') newsItems.push(...items);
+    else if (category === 'tools') toolItems.push(...items);
+    else if (category === 'market') marketModels.push(...items);
+    else if (category === 'datasets') hfDatasets.push(...items);
+    else if (category === 'community') communityItems.push(...items);
+    else if (category === 'social') socialItems.push(...items);
+    else if (category === 'videos') videoItems.push(...items);
+  };
+
+  allSettled.forEach((result, idx) => {
+    const meta = allLabels[idx];
     if (result.status === 'fulfilled' && result.value) {
       const { items, health } = result.value;
+      if (lastGoodSourceResults.size >= MAX_SOURCE_CACHE_ENTRIES && !lastGoodSourceResults.has(meta.id)) {
+        const oldestKey = lastGoodSourceResults.keys().next().value;
+        if (oldestKey) lastGoodSourceResults.delete(oldestKey);
+      }
+      lastGoodSourceResults.set(meta.id, { items, health });
       sourceHealth.push(health);
-      if (meta.category === 'news') newsItems.push(...items);
-      else if (meta.category === 'tools') toolItems.push(...items);
-      else if (meta.category === 'market') marketModels.push(...items);
-      else if (meta.category === 'datasets') hfDatasets.push(...items);
-      else if (meta.category === 'community') communityItems.push(...items);
-      else if (meta.category === 'social') socialItems.push(...items);
-      else if (meta.category === 'videos') videoItems.push(...items);
+      routeCategoryItems(meta.category, items);
     } else if (result.status === 'rejected') {
-      sourceHealth.push(
-        makeHealth(
-          meta.id,
-          meta.name,
-          meta.category,
-          'error',
-          0,
-          0,
-          result.reason?.message || 'Fetch failed'
-        )
-      );
+      const cachedSource = lastGoodSourceResults.get(meta.id);
+      if (cachedSource?.items?.length) {
+        sourceHealth.push({
+          ...cachedSource.health,
+          note: `Cached (${result.reason?.message || 'transient error'})`,
+        });
+        routeCategoryItems(meta.category, cachedSource.items);
+      } else {
+        sourceHealth.push(
+          makeHealth(
+            meta.id,
+            meta.name,
+            meta.category,
+            'error',
+            0,
+            0,
+            result.reason?.message || 'Fetch failed'
+          )
+        );
+      }
     }
   });
 

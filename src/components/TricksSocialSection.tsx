@@ -124,14 +124,14 @@ export function TricksSocialSection({
             </span>
             <span>Jump straight to live X (Twitter) AI threads &amp; tricks:</span>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar flex w-full flex-nowrap gap-2 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
             {xSearchTopics.map((topic) => (
               <a
                 key={topic.id}
                 href={topic.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="glass-inset inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-purple-200 transition hover:border-purple-400/60 hover:text-white"
+                className="glass-inset inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-purple-200 transition hover:border-purple-400/60 hover:text-white"
               >
                 <span>{topic.label}</span>
                 <ArrowUpRight className="h-3 w-3 text-purple-300" />
@@ -142,7 +142,7 @@ export function TricksSocialSection({
       </GlassCard3D>
 
       {/* Tool Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {TRICK_FILTERS.map((f) => {
           const active = filter === f;
           return (
@@ -150,7 +150,7 @@ export function TricksSocialSection({
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition ${
                 active
                   ? 'purple-accent-btn'
                   : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'

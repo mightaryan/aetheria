@@ -20,10 +20,10 @@ export function HeroCrystal3D({
   topSpace,
 }: HeroCrystal3DProps) {
   return (
-    <div className="relative flex min-h-[320px] w-full flex-col justify-between gap-4 py-1 sm:min-h-[350px]">
+    <div className="relative flex min-h-[245px] w-full flex-col justify-between gap-2.5 py-1 sm:min-h-[350px] sm:gap-4">
       {/* Volumetric violet plasma glow behind 3D prism */}
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:h-64 sm:w-64"
         style={{
           background:
             'radial-gradient(circle, rgba(168,85,247,0.42) 0%, rgba(124,58,237,0.22) 52%, rgba(7,5,17,0) 78%)',
@@ -33,24 +33,24 @@ export function HeroCrystal3D({
 
       {/* Top 2 Telemetry Pills — guaranteed non-overlapping */}
       <div className="relative z-20 flex items-start justify-between gap-2">
-        <div className="glass-pill flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 text-xs shadow-2xl">
-          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-purple-500/25 text-purple-300 ring-1 ring-purple-400/40">
-            <Globe2 className="h-3.5 w-3.5" />
+        <div className="glass-pill flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] shadow-2xl sm:gap-2 sm:rounded-2xl sm:px-3 sm:py-2 sm:text-xs">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-500/25 text-purple-300 ring-1 ring-purple-400/40 sm:h-7 sm:w-7 sm:rounded-xl">
+            <Globe2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
           </span>
           <div>
-            <div className="text-[10px] font-medium text-slate-400">Live Feeds</div>
-            <div className="font-mono-num text-xs font-bold text-emerald-300">
+            <div className="text-[9px] font-medium text-slate-400 sm:text-[10px]">Live Feeds</div>
+            <div className="font-mono-num text-[11px] font-bold text-emerald-300 sm:text-xs">
               {liveSources}/{totalSources} Online
             </div>
           </div>
         </div>
 
-        <div className="glass-pill min-w-0 max-w-[185px] rounded-2xl px-3 py-2 text-xs shadow-2xl">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-purple-300">
+        <div className="glass-pill min-w-0 max-w-[148px] rounded-xl px-2.5 py-1.5 text-[11px] shadow-2xl sm:max-w-[185px] sm:rounded-2xl sm:px-3 sm:py-2 sm:text-xs">
+          <div className="flex items-center gap-1 text-[9px] font-semibold text-purple-300 sm:gap-1.5 sm:text-[10px]">
             <Flame className="h-3 w-3 shrink-0 text-fuchsia-400" />
             <span className="truncate">#1 HF Model</span>
           </div>
-          <div className="mt-0.5 truncate font-mono-num text-[11px] font-bold text-white">
+          <div className="mt-0.5 truncate font-mono-num text-[10px] font-bold text-white sm:text-[11px]">
             {topModel?.name || `${toolsCount}+ Tracked`}
           </div>
         </div>
@@ -103,17 +103,17 @@ export function HeroCrystal3D({
 
       {/* Bottom 2 Telemetry Pills — guaranteed non-overlapping */}
       <div className="relative z-20 flex items-end justify-between gap-2">
-        <div className="glass-pill min-w-0 max-w-[195px] rounded-2xl px-3 py-2 text-xs shadow-2xl">
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold text-indigo-300">
+        <div className="glass-pill min-w-0 max-w-[162px] rounded-xl px-2.5 py-1.5 text-[11px] shadow-2xl sm:max-w-[195px] sm:rounded-2xl sm:px-3 sm:py-2 sm:text-xs">
+          <div className="flex items-center gap-1 text-[9px] font-semibold text-indigo-300 sm:gap-1.5 sm:text-[10px]">
             <Sparkles className="h-3 w-3 shrink-0 text-purple-300" />
             <span className="truncate">Hot HF Space ({hfSpacesCount})</span>
           </div>
-          <div className="mt-0.5 truncate font-mono-num text-[11px] font-bold text-white">
+          <div className="mt-0.5 truncate font-mono-num text-[10px] font-bold text-white sm:text-[11px]">
             {topSpace ? `${topSpace.title} · ${formatCompactNumber(topSpace.metricValue)}♥` : 'Live Spaces'}
           </div>
         </div>
 
-        <div className="glass-pill flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-2 text-xs shadow-2xl">
+        <div className="glass-pill flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] shadow-2xl sm:rounded-2xl sm:px-3 sm:py-2 sm:text-xs">
           <Zap className="h-3.5 w-3.5 text-purple-300" />
           <span className="font-mono-num font-bold text-purple-100">{toolsCount}+ Tools</span>
         </div>

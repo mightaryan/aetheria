@@ -55,7 +55,8 @@ export function AmbientPrismCanvas({ kawaiiBoost = false }: { kawaiiBoost?: bool
       ? ['#F9A8D4', '#E9D5FF', '#C084FC', '#FFFFFF', '#A5F3FC']
       : ['#DDD6FE', '#C084FC', '#A78BFA', '#FFFFFF', '#93C5FD'];
 
-    const stars: Star[] = Array.from({ length: 58 }, (_, i) => ({
+    const starCount = width < 640 ? 28 : 58;
+    const stars: Star[] = Array.from({ length: starCount }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
       z: 0.25 + Math.random() * 0.9,

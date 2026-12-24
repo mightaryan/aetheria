@@ -139,7 +139,7 @@ export function NewsSection({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {NEWS_FILTERS.map((f) => {
           const active = filter === f.id;
           return (
@@ -147,7 +147,7 @@ export function NewsSection({
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+              className={`shrink-0 whitespace-nowrap rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                 active
                   ? 'purple-accent-btn'
                   : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'

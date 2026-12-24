@@ -92,7 +92,7 @@ export function ToolsSection({
 
       {/* Inline filter bar + search inside 320+ catalog */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {TOOL_FILTERS.map((f) => {
             const active = filter === f.id;
             return (
@@ -103,7 +103,7 @@ export function ToolsSection({
                   setFilter(f.id);
                   setVisibleLimit(PAGE_SIZE);
                 }}
-                className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'purple-accent-btn'
                     : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'
@@ -126,7 +126,7 @@ export function ToolsSection({
                 setVisibleLimit(PAGE_SIZE);
               }}
               placeholder={`Filter ${tools.length} tools...`}
-              className="glass-inset w-full rounded-2xl py-2 pr-3 pl-9 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+              className="glass-inset w-full rounded-2xl py-2 pr-3 pl-9 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
             />
           </div>
         )}

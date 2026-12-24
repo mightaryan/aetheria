@@ -416,7 +416,7 @@ export function OneStopAiToolkit({
       </div>
 
       {/* Interactive Goal Selector Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {GOAL_BLUEPRINTS.map((bp) => {
           const isActive = bp.id === active.id;
           return (
@@ -424,7 +424,7 @@ export function OneStopAiToolkit({
               key={bp.id}
               type="button"
               onClick={() => setSelectedGoalId(bp.id)}
-              className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold transition active:scale-95 ${
+              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold transition active:scale-95 ${
                 isActive
                   ? 'purple-accent-btn'
                   : 'glass-pill text-slate-300 hover:text-white'
@@ -692,7 +692,7 @@ export function OneStopAiToolkit({
 
         {/* Prompt Search & Category Filters */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {PROMPT_CATEGORIES.map((cat) => {
               const activeCat = promptCat === cat.id;
               return (
@@ -703,7 +703,7 @@ export function OneStopAiToolkit({
                     setPromptCat(cat.id);
                     setPromptPage(1);
                   }}
-                  className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                  className={`shrink-0 whitespace-nowrap rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                     activeCat
                       ? 'purple-accent-btn'
                       : 'glass-pill text-slate-300 hover:text-white'
@@ -725,7 +725,7 @@ export function OneStopAiToolkit({
                 setPromptPage(1);
               }}
               placeholder="Search prompts (e.g. react, 3d, sql)..."
-              className="glass-inset w-full rounded-2xl py-2 pr-3 pl-9 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+              className="glass-inset w-full rounded-2xl py-2 pr-3 pl-9 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
             />
           </div>
         </div>

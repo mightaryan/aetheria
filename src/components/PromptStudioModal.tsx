@@ -77,17 +77,17 @@ export function PromptStudioModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-md sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
     >
       <div
-        className="glass-surface-strong flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl"
+        className="glass-surface-strong flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-purple-400/20 px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-2.5 border-b border-purple-400/20 px-4 py-3.5 sm:gap-3 sm:px-6 sm:py-4">
           <div className="flex items-center gap-3">
             <BrandBadge hint={`${item.recommendedModel} ${item.category}`} size="md" />
             <div>
@@ -190,7 +190,7 @@ export function PromptStudioModal({
                         setVarsMap((prev) => ({ ...prev, [key]: e.target.value }))
                       }
                       placeholder={`Enter ${key.toLowerCase()}...`}
-                      className="glass-inset w-full rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+                      className="glass-inset w-full rounded-xl px-3 py-2 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
                     />
                   </label>
                 ))}
@@ -206,7 +206,7 @@ export function PromptStudioModal({
                 value={extraContext}
                 onChange={(e) => setExtraContext(e.target.value)}
                 placeholder="Paste extra context, code snippet, or target audience here..."
-                className="glass-inset w-full rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+                className="glass-inset w-full rounded-xl px-3 py-2 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
               />
             </label>
           </div>
@@ -234,7 +234,7 @@ export function PromptStudioModal({
         </div>
 
         {/* One-Click Launch Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-purple-400/20 px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-purple-400/20 px-4 py-3 sm:px-6 sm:py-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <a
               href={`https://chatgpt.com/?q=${encodedPrompt}`}
@@ -319,7 +319,7 @@ export function CreatePromptModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2.5 backdrop-blur-md sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -327,7 +327,7 @@ export function CreatePromptModal({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="glass-surface-strong w-full max-w-xl space-y-4 rounded-3xl p-6"
+        className="glass-surface-strong max-h-[92dvh] w-full max-w-xl space-y-4 overflow-y-auto rounded-2xl p-4 sm:rounded-3xl sm:p-6"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -354,7 +354,7 @@ export function CreatePromptModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Fast API Code Reviewer"
-              className="glass-inset w-full rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+              className="glass-inset w-full rounded-xl px-3 py-2 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
             />
           </label>
           <label className="block space-y-1">
@@ -362,7 +362,7 @@ export function CreatePromptModal({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="glass-inset w-full rounded-xl bg-[#0e0a1e] px-3 py-2 text-xs text-white outline-none focus:border-purple-400"
+              className="glass-inset w-full rounded-xl bg-[#0e0a1e] px-3 py-2 text-base text-white outline-none focus:border-purple-400 sm:text-xs"
             >
               <option>Coding &amp; Dev</option>
               <option>Image &amp; 3D Visuals</option>
@@ -380,7 +380,7 @@ export function CreatePromptModal({
               type="text"
               value={recommendedModel}
               onChange={(e) => setRecommendedModel(e.target.value)}
-              className="glass-inset w-full rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-purple-400"
+              className="glass-inset w-full rounded-xl px-3 py-2 text-base text-white outline-none focus:border-purple-400 sm:text-xs"
             />
           </label>
           <label className="block space-y-1">
@@ -390,7 +390,7 @@ export function CreatePromptModal({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="What does it achieve?"
-              className="glass-inset w-full rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+              className="glass-inset w-full rounded-xl px-3 py-2 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
             />
           </label>
         </div>
@@ -405,7 +405,7 @@ export function CreatePromptModal({
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Write your prompt here... Use [TOPIC] or [CODE] for interactive placeholders!"
-            className="glass-inset w-full rounded-xl px-3 py-2 font-mono-num text-xs text-white placeholder-slate-400 outline-none focus:border-purple-400"
+            className="glass-inset w-full rounded-xl px-3 py-2 font-mono-num text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
           />
         </label>
 

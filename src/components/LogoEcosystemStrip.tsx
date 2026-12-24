@@ -18,13 +18,13 @@ export function LogoEcosystemStrip({ onSelectBrand }: LogoEcosystemStripProps) {
         <span className="font-mono-num text-[11px] text-slate-400">14 Ecosystems</span>
       </div>
 
-      <div className="flex flex-wrap gap-2.5">
+      <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:pb-0">
         {ECOSYSTEM_LOGO_ITEMS.map(({ key, label, query, brand }) => (
           <button
             key={key}
             type="button"
             onClick={() => onSelectBrand(query)}
-            className="glass-inset group flex items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left transition hover:-translate-y-0.5 hover:border-purple-400/55"
+            className="glass-inset group flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2 text-left transition hover:-translate-y-0.5 hover:border-purple-400/55 sm:gap-2.5 sm:px-3.5"
           >
             <div
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border bg-gradient-to-br ${brand.bg} ${brand.ring} transition group-hover:scale-110`}

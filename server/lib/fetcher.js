@@ -34,22 +34,46 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TI
   }
 }
 
+const RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchWithRetry(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const retryDelayMs = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME ? 200 : 350;
+  let lastError = null;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetchWithTimeout(url, options, timeoutMs);
+      if (response.ok) return response;
+      lastError = new Error(`HTTP ${response.status} ${response.statusText}`);
+      if (!RETRYABLE_STATUS.has(response.status) || attempt === 1) {
+        throw lastError;
+      }
+    } catch (error) {
+      lastError = error;
+      if (attempt === 1 || error?.name === 'AbortError') {
+        throw error;
+      }
+    }
+    await delay(retryDelayMs);
+  }
+
+  throw lastError || new Error('Request failed');
+}
+
 export async function fetchJson(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const start = Date.now();
-  const response = await fetchWithTimeout(url, options, timeoutMs);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}`);
-  }
+  const response = await fetchWithRetry(url, options, timeoutMs);
   const data = await response.json();
   return { data, latencyMs: Date.now() - start };
 }
 
 export async function fetchXml(url, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const start = Date.now();
-  const response = await fetchWithTimeout(url, {}, timeoutMs);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}`);
-  }
+  const response = await fetchWithRetry(url, {}, timeoutMs);
   const text = await response.text();
   const parsed = xmlParser.parse(text);
   return { parsed, latencyMs: Date.now() - start };

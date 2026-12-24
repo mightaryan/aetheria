@@ -44,9 +44,9 @@ export function CuteBuddyDock({
   }, []);
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5 sm:right-6 sm:bottom-6">
+    <div className="fixed right-3 bottom-3 z-40 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6 sm:gap-2.5">
       {open && (
-        <div className="glass-surface-strong w-72 rounded-3xl p-4 shadow-2xl sm:w-80">
+        <div className="glass-surface-strong w-72 max-w-[calc(100vw-24px)] rounded-2xl p-3.5 shadow-2xl sm:w-80 sm:rounded-3xl sm:p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="h-11 w-11 overflow-hidden rounded-2xl border border-purple-400/50 bg-[#090616]">
@@ -148,7 +148,7 @@ export function CuteBuddyDock({
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle cute AI buddy"
-          className="group relative flex items-center gap-2.5 rounded-full border border-purple-400/55 bg-gradient-to-r from-violet-900/90 via-purple-900/90 to-indigo-900/90 p-1.5 pr-3.5 shadow-2xl shadow-purple-700/40 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-fuchsia-300 active:scale-95"
+          className="group relative flex items-center gap-2 rounded-full border border-purple-400/55 bg-gradient-to-r from-violet-900/90 via-purple-900/90 to-indigo-900/90 p-1 shadow-2xl shadow-purple-700/40 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-fuchsia-300 active:scale-95 sm:gap-2.5 sm:p-1.5 sm:pr-3.5"
         >
           <span className="h-10 w-10 overflow-hidden rounded-full border border-purple-300/60 bg-[#090616]">
             <img
@@ -157,7 +157,7 @@ export function CuteBuddyDock({
               className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
             />
           </span>
-          <span className="text-left">
+          <span className="hidden text-left sm:block">
             <span className="block font-display text-xs font-extrabold text-white">AI Buddy</span>
             <span className="block text-[10px] font-semibold text-purple-200">
               {kawaiiBoost ? 'Sparkle ✨' : '1-Stop Help'}

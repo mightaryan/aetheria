@@ -291,7 +291,7 @@ export default function App() {
 
       {pulse?.ticker && <MarketTicker items={pulse.ticker} onSelectInspect={setInspectItem} />}
 
-      <main className="mx-auto mt-6 max-w-7xl space-y-12 px-4 sm:px-6">
+      <main className="mx-auto mt-4 max-w-7xl space-y-8 px-3 sm:mt-6 sm:space-y-12 sm:px-6">
         {/* Loading Skeleton */}
         {loading && !pulse && (
           <GlassCard3D className="p-8" strong>
@@ -338,8 +338,8 @@ export default function App() {
               <>
                 {/* Redesigned Hero Command Center */}
                 {activeTab === 'all' && (
-                  <GlassCard3D className="p-5 sm:p-7 lg:p-9" strong tiltMax={2.2}>
-                    <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+                  <GlassCard3D className="p-4 sm:p-7 lg:p-9" strong tiltMax={2.2}>
+                    <div className="grid grid-cols-1 items-center gap-5 sm:gap-6 md:grid-cols-12">
                       <div className="space-y-5 md:col-span-7">
                         <div className="inline-flex flex-wrap items-center gap-2">
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
@@ -359,7 +359,7 @@ export default function App() {
                           </button>
                         </div>
 
-                        <h1 className="font-display text-3xl font-extrabold leading-[1.1] text-white sm:text-4xl lg:text-[2.85rem]">
+                        <h1 className="font-display text-2xl font-extrabold leading-[1.12] text-white sm:text-4xl lg:text-[2.85rem]">
                           Everything Moving in{' '}
                           <span className="purple-text-gradient">AI Right Now</span>
                         </h1>
@@ -691,8 +691,8 @@ export default function App() {
       </main>
 
       {/* Dark Glass Footer */}
-      <footer className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="glass-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl px-6 py-4 text-xs text-slate-300">
+      <footer className="mx-auto mt-12 max-w-7xl px-3 pb-16 sm:mt-16 sm:px-6 sm:pb-0">
+        <div className="glass-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-xs text-slate-300 sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-purple-300" />
             <span>
