@@ -1,5 +1,5 @@
 import { BookOpen, Globe2, GraduationCap, Loader2, Play, Search, X } from 'lucide-react';
-import { STORY_LESSONS } from '../data/academyStories';
+import { ORDERED_STORY_LESSONS } from '../data/academyStories';
 import type { SearchResponse } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { GlassCard3D } from './GlassCard3D';
@@ -23,7 +23,7 @@ export function SearchResultsView({
   onClear,
 }: SearchResultsViewProps) {
   const qLower = query.trim().toLowerCase();
-  const matchedStories = STORY_LESSONS.filter((st) =>
+  const matchedStories = ORDERED_STORY_LESSONS.filter((st) =>
     `${st.title} ${st.moduleCode} ${st.level}`.toLowerCase().includes(qLower)
   );
   const local = results?.localMatches;

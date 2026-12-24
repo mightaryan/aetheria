@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   Bot,
@@ -11,7 +11,13 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import type { StoryDiagramNode, StoryNodeKind, StoryNodeStatus, StoryScene } from '../../data/academyStories';
+import type {
+  StoryDiagramEdge,
+  StoryDiagramNode,
+  StoryNodeKind,
+  StoryNodeStatus,
+  StoryScene,
+} from '../../data/academyStories';
 
 interface StorySceneDiagramProps {
   scene: StoryScene;
@@ -83,43 +89,32 @@ function renderEdgeColor(status: 'normal' | 'error' | 'alert' | 'active'): strin
   return '#64748b';
 }
 
-function renderNodeCard(node: StoryDiagramNode) {
-  const Icon = NODE_ICONS[node.kind];
-  const st = STATUS_STYLE[node.status] ?? STATUS_STYLE.normal;
+function getEdgeControlAndLabel(
+  fromNode: StoryDiagramNode,
+  toNode: StoryDiagramNode,
+  allNodes: StoryDiagramNode[]
+) {
+  const dy = toNode.y - fromNode.y;
+  const mostlyHorizontal = Math.abs(dy) < 12;
+  const midX = (fromNode.x + toNode.x) / 2;
+  // Arch horizontal arrows well above the node card row so edge text sits cleanly clear
+  const rawMidY = (fromNode.y + toNode.y) / 2 + (mostlyHorizontal ? -15 : -5);
 
-  return (
-    <div
-      key={node.id}
-      style={{
-        left: `${node.x}%`,
-        top: `${node.y}%`,
-        transform: 'translate(-50%, -50%)',
-      }}
-      className="group absolute z-[15] flex flex-col items-center text-center transition-all duration-500"
-    >
-      <div
-        className={`relative flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-xl transition-transform duration-300 group-hover:-translate-y-1 sm:h-11 sm:w-11 sm:rounded-2xl ${st.border} ${st.bg} ${st.glow}`}
-        style={{
-          transformStyle: 'preserve-3d',
-          boxShadow: '0 8px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2)',
-        }}
-      >
-        <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${st.text}`} />
-        <span
-          className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-[#070511] sm:h-2.5 sm:w-2.5 ${st.dot}`}
-        />
-      </div>
+  let lx = midX;
+  let ly = mostlyHorizontal ? rawMidY - 5 : rawMidY;
 
-      <div className="mt-1 rounded-lg border border-purple-400/20 bg-[#080514]/95 px-2 py-0.5 shadow-md backdrop-blur-md">
-        <div className="whitespace-nowrap font-display text-[10px] font-bold leading-tight text-white sm:text-[11px]">
-          {node.label}
-        </div>
-        <div className={`whitespace-nowrap text-[8px] font-medium leading-tight sm:text-[9px] ${st.text}`}>
-          {node.sublabel}
-        </div>
-      </div>
-    </div>
-  );
+  // Nudge label away if any node footprint sits too close
+  for (const n of allNodes) {
+    if (Math.abs(n.x - lx) < 15 && Math.abs(n.y - ly) < 18) {
+      ly = n.y > 50 ? Math.max(12, n.y - 23) : Math.min(88, n.y + 22);
+    }
+  }
+
+  return {
+    d: `M ${fromNode.x} ${fromNode.y} Q ${midX} ${rawMidY} ${toNode.x} ${toNode.y}`,
+    lx: Math.max(12, Math.min(88, lx)),
+    ly: Math.max(10, Math.min(88, ly)),
+  };
 }
 
 export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagramProps) {
@@ -127,8 +122,17 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
   const [zoom, setZoom] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [lastPt, setLastPt] = useState({ x: 0, y: 0 });
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedNodeId(null);
+  }, [scene.id]);
 
   const nodeById = new Map(scene.nodes.map((n) => [n.id, n]));
+  const selectedNode = selectedNodeId ? nodeById.get(selectedNodeId) ?? null : null;
+
+  const isEdgeHighlighted = (edge: StoryDiagramEdge) =>
+    !selectedNodeId || edge.from === selectedNodeId || edge.to === selectedNodeId;
 
   return (
     <div
@@ -160,7 +164,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
               <div className="text-[9px] font-bold uppercase tracking-wider opacity-75">
                 {m.label}
               </div>
-              <div className="font-mono-num mt-0.5 line-clamp-2 text-[11px] font-extrabold leading-tight sm:text-xs">
+              <div className="font-mono-num mt-0.5 text-[11px] font-extrabold leading-tight sm:text-xs">
                 {m.value}
               </div>
             </div>
@@ -171,6 +175,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
       {/* Interactive 3D Isometric Architecture Stage */}
       <div
         onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest('button')) return;
           setDragging(true);
           setLastPt({ x: e.clientX, y: e.clientY });
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -190,12 +195,13 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
         onDoubleClick={() => {
           setTilt({ rx: 6, ry: -4 });
           setZoom(1);
+          setSelectedNodeId(null);
         }}
         className="relative my-2 flex-1 cursor-grab touch-none active:cursor-grabbing"
         style={{ perspective: '1000px' }}
       >
         <div
-          className="relative h-[240px] w-full transition-transform duration-150 ease-out sm:h-[280px]"
+          className="relative h-[245px] w-full transition-transform duration-150 ease-out sm:h-[285px]"
           style={{
             transform: `scale(${zoom}) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
             transformStyle: 'preserve-3d',
@@ -212,21 +218,18 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
               const toNode = nodeById.get(edge.to);
               if (!fromNode || !toNode) return null;
               const stroke = renderEdgeColor(edge.status);
-              const pathId = `edge-${scene.id}-${idx}`;
-              const midX = (fromNode.x + toNode.x) / 2;
-              const midY = (fromNode.y + toNode.y) / 2 - 4;
-              const d = `M ${fromNode.x} ${fromNode.y} Q ${midX} ${midY} ${toNode.x} ${toNode.y}`;
+              const { d } = getEdgeControlAndLabel(fromNode, toNode, scene.nodes);
+              const highlighted = isEdgeHighlighted(edge);
 
               return (
-                <g key={pathId}>
+                <g key={`edge-${scene.id}-${idx}`} opacity={highlighted ? 1 : 0.25}>
                   <path
-                    id={pathId}
                     d={d}
                     fill="none"
                     stroke={stroke}
-                    strokeWidth="0.65"
+                    strokeWidth={highlighted && selectedNodeId ? '0.9' : '0.65'}
                     strokeDasharray={edge.status === 'active' || isPlaying ? '2 1.5' : undefined}
-                    strokeOpacity={0.8}
+                    strokeOpacity={0.85}
                   />
                   <circle r="1.25" fill={stroke}>
                     <animateMotion
@@ -240,54 +243,112 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
             })}
           </svg>
 
-          {/* Edge Labels — cleanly below nodes at z-[6] so node cards always stay legible */}
+          {/* Edge Labels with Collision-Avoidance Placement */}
           {scene.edges.map((edge, idx) => {
             if (!edge.label) return null;
             const fromNode = nodeById.get(edge.from);
             const toNode = nodeById.get(edge.to);
             if (!fromNode || !toNode) return null;
-            const lx = (fromNode.x + toNode.x) / 2;
-            const ly = (fromNode.y + toNode.y) / 2 - 3;
+            const { lx, ly } = getEdgeControlAndLabel(fromNode, toNode, scene.nodes);
             const badgeTone =
               edge.status === 'error'
-                ? 'border-rose-400/50 bg-rose-950/90 text-rose-200'
+                ? 'border-rose-400/50 bg-rose-950/95 text-rose-200'
                 : edge.status === 'alert'
-                  ? 'border-amber-400/50 bg-amber-950/90 text-amber-200'
-                  : 'border-purple-400/40 bg-[#0d081d]/90 text-purple-200';
+                  ? 'border-amber-400/50 bg-amber-950/95 text-amber-200'
+                  : 'border-purple-400/45 bg-[#0d081d]/95 text-purple-100';
             return (
               <span
                 key={`${edge.from}-${edge.to}-${idx}`}
                 style={{ left: `${lx}%`, top: `${ly}%`, transform: 'translate(-50%, -50%)' }}
-                className={`pointer-events-none absolute z-[6] whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono-num text-[8px] font-bold sm:text-[9px] ${badgeTone}`}
+                className={`pointer-events-none absolute z-[18] whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono-num text-[8px] font-bold shadow-md sm:text-[9px] ${badgeTone} ${
+                  isEdgeHighlighted(edge) ? 'opacity-100' : 'opacity-30'
+                }`}
               >
                 {edge.label}
               </span>
             );
           })}
 
-          {/* Interactive 3D Nodes */}
-          {scene.nodes.map(renderNodeCard)}
+          {/* Interactive Clickable 3D Nodes */}
+          {scene.nodes.map((node) => {
+            const Icon = NODE_ICONS[node.kind];
+            const st = STATUS_STYLE[node.status] ?? STATUS_STYLE.normal;
+            const isSelected = selectedNodeId === node.id;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedNodeId((prev) => (prev === node.id ? null : node.id));
+                }}
+                style={{
+                  left: `${node.x}%`,
+                  top: `${node.y}%`,
+                  transform: 'translate(-50%, -50%)',
+                }}
+                className={`group absolute z-[15] flex flex-col items-center text-center transition-all duration-300 ${
+                  selectedNodeId && !isSelected ? 'opacity-65 hover:opacity-100' : 'opacity-100'
+                }`}
+              >
+                <div
+                  className={`relative flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-xl transition-transform duration-200 group-hover:-translate-y-1 sm:h-11 sm:w-11 sm:rounded-2xl ${st.border} ${st.bg} ${st.glow} ${
+                    isSelected ? 'ring-2 ring-fuchsia-400 scale-110' : ''
+                  }`}
+                  style={{
+                    transformStyle: 'preserve-3d',
+                    boxShadow: '0 8px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2)',
+                  }}
+                >
+                  <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${st.text}`} />
+                  <span
+                    className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-[#070511] sm:h-2.5 sm:w-2.5 ${st.dot}`}
+                  />
+                </div>
 
-          {/* Optional Callout Inspector Card */}
-          {scene.callout && (
-            <div
-              className={`absolute right-2 bottom-2 z-20 hidden max-w-[205px] rounded-xl border p-2.5 text-left shadow-2xl backdrop-blur-xl sm:block ${
-                scene.callout.tone === 'danger'
-                  ? 'border-rose-400/50 bg-rose-950/90 text-rose-100'
-                  : 'border-purple-400/50 bg-[#120b26]/90 text-purple-100'
-              }`}
-            >
-              <div className="font-mono-num text-[9px] font-extrabold uppercase tracking-wider opacity-80">
-                {scene.callout.title}
-              </div>
-              <div className="mt-1 space-y-0.5 font-mono-num text-[9px] leading-snug opacity-90">
-                {scene.callout.lines.map((line) => (
-                  <div key={line} className="truncate">
-                    {line}
+                <div className="mt-1 rounded-lg border border-purple-400/20 bg-[#080514]/95 px-2 py-0.5 shadow-md backdrop-blur-md">
+                  <div className="whitespace-nowrap font-display text-[10px] font-bold leading-tight text-white sm:text-[11px]">
+                    {node.label}
                   </div>
-                ))}
+                  <div className={`whitespace-nowrap text-[8px] font-medium leading-tight sm:text-[9px] ${st.text}`}>
+                    {node.sublabel}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+
+          {/* Selected Node Inspector Pill OR Scene Callout */}
+          {selectedNode ? (
+            <div className="absolute right-2 bottom-2 z-20 max-w-[235px] rounded-xl border border-fuchsia-400/50 bg-[#120b26]/95 p-2.5 text-left text-purple-100 shadow-2xl backdrop-blur-xl">
+              <div className="font-mono-num text-[9px] font-extrabold uppercase tracking-wider text-fuchsia-300">
+                Selected Node · {selectedNode.kind}
               </div>
+              <div className="mt-0.5 text-xs font-bold text-white">{selectedNode.label}</div>
+              <div className="text-[10px] text-purple-200">{selectedNode.sublabel}</div>
+              <div className="mt-1 text-[9px] text-slate-400">Tap again to show full pipeline</div>
             </div>
+          ) : (
+            scene.callout && (
+              <div
+                className={`absolute right-2 bottom-2 z-20 hidden max-w-[205px] rounded-xl border p-2.5 text-left shadow-2xl backdrop-blur-xl sm:block ${
+                  scene.callout.tone === 'danger'
+                    ? 'border-rose-400/50 bg-rose-950/90 text-rose-100'
+                    : 'border-purple-400/50 bg-[#120b26]/90 text-purple-100'
+                }`}
+              >
+                <div className="font-mono-num text-[9px] font-extrabold uppercase tracking-wider opacity-80">
+                  {scene.callout.title}
+                </div>
+                <div className="mt-1 space-y-0.5 font-mono-num text-[9px] leading-snug opacity-90">
+                  {scene.callout.lines.map((line) => (
+                    <div key={line} className="truncate">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
           )}
         </div>
       </div>
@@ -315,7 +376,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline">drag to tilt · double-click to reset</span>
+            <span className="hidden sm:inline">tap nodes · drag to tilt · double-click reset</span>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.78, Number((z - 0.1).toFixed(2))))}
@@ -337,6 +398,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
               onClick={() => {
                 setTilt({ rx: 6, ry: -4 });
                 setZoom(1);
+                setSelectedNodeId(null);
               }}
               aria-label="Reset diagram view"
               className="glass-pill rounded-lg p-1 text-slate-300 hover:text-white"

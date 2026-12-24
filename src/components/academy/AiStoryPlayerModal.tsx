@@ -3,10 +3,13 @@ import { createPortal } from 'react-dom';
 import {
   Award,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
+  Code2,
+  Copy,
   HelpCircle,
   Layers,
   ListChecks,
@@ -20,7 +23,7 @@ import {
 } from 'lucide-react';
 import {
   ALL_AI_TRACKS,
-  STORY_LESSONS,
+  ORDERED_STORY_LESSONS,
   type StoryLesson,
 } from '../../data/academyStories';
 import type { AcademyVisualMode } from '../../data/academyCurriculum';
@@ -48,7 +51,10 @@ export function AiStoryPlayerModal({
   onOpenInteractiveLab,
 }: AiStoryPlayerModalProps) {
   const lesson: StoryLesson | null = useMemo(
-    () => (lessonId ? STORY_LESSONS.find((l) => l.id === lessonId) ?? STORY_LESSONS[0] : null),
+    () =>
+      lessonId
+        ? ORDERED_STORY_LESSONS.find((l) => l.id === lessonId) ?? ORDERED_STORY_LESSONS[0]
+        : null,
     [lessonId]
   );
 
@@ -58,6 +64,7 @@ export function AiStoryPlayerModal({
   const [syllabusOpen, setSyllabusOpen] = useState(true);
   const [syllabusQuery, setSyllabusQuery] = useState('');
   const [chosenQuizIdx, setChosenQuizIdx] = useState<number | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   // Built-in Web Speech Narrator
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -153,10 +160,10 @@ export function AiStoryPlayerModal({
     setSceneIdx(Math.max(0, Math.min(lesson.scenes.length - 1, nextIdx)));
   };
 
-  const filteredLessons = STORY_LESSONS.filter((l) =>
+  const filteredLessons = ORDERED_STORY_LESSONS.filter((l) =>
     !syllabusQuery.trim()
       ? true
-      : `${l.title} ${l.moduleCode}`.toLowerCase().includes(syllabusQuery.toLowerCase())
+      : `${l.title} ${l.moduleCode} ${l.level}`.toLowerCase().includes(syllabusQuery.toLowerCase())
   );
 
   const isCompleted = completedStoryIds.includes(lesson.id);
@@ -249,7 +256,7 @@ export function AiStoryPlayerModal({
           {[
             { id: 'stage' as const, label: 'Visual Stage' },
             { id: 'explain' as const, label: 'Explain & Quiz' },
-            { id: 'syllabus' as const, label: `Lessons (${STORY_LESSONS.length})` },
+            { id: 'syllabus' as const, label: `Lessons (${ORDERED_STORY_LESSONS.length})` },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -274,9 +281,9 @@ export function AiStoryPlayerModal({
               } shrink-0 flex-col border-r border-purple-400/20 bg-black/25 p-3.5`}
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-display font-bold text-white">AI Atlas Syllabus</span>
+                <span className="font-display font-bold text-white">Beginner → Advanced Path</span>
                 <span className="font-mono-num text-[11px] text-purple-300">
-                  {completedStoryIds.length}/{STORY_LESSONS.length} done
+                  {completedStoryIds.length}/{ORDERED_STORY_LESSONS.length} done
                 </span>
               </div>
 
@@ -312,8 +319,20 @@ export function AiStoryPlayerModal({
                         <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
                       )}
                       <div className="min-w-0 flex-1">
-                        <div className="font-mono-num text-[9px] font-bold text-purple-300">
-                          {item.moduleCode} · {item.scenes.length} scenes
+                        <div className="flex flex-wrap items-center gap-1 font-mono-num text-[9px] font-bold text-purple-300">
+                          <span>{item.moduleCode}</span>
+                          <span
+                            className={`rounded px-1 py-0.5 text-[8px] uppercase ${
+                              item.level === 'Beginner'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : item.level === 'Intermediate'
+                                  ? 'bg-sky-500/20 text-sky-300'
+                                  : 'bg-fuchsia-500/20 text-fuchsia-200'
+                            }`}
+                          >
+                            {item.level}
+                          </span>
+                          <span className="text-slate-400">· {item.scenes.length}s</span>
                         </div>
                         <div className="line-clamp-2 text-xs font-bold leading-snug">
                           {item.title}
@@ -361,10 +380,10 @@ export function AiStoryPlayerModal({
               <StorySceneDiagram scene={scene} isPlaying={isSpeaking} />
             </div>
 
-            {/* Scene Timeline Stepper & Narrator Controls (Inspired by Image 4!) */}
-            <div className="mt-4 space-y-3 border-t border-purple-400/15 pt-3">
+            {/* Unified Bottom Timeline + Audio Narrator + Prev/Next Scene Bar */}
+            <div className="mt-3 space-y-2.5 border-t border-purple-400/15 pt-2.5">
               {/* Scene Dots Stepper */}
-              <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">
+              <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5">
                 {lesson.scenes.map((sc, idx) => {
                   const isCurrent = idx === sceneIdx;
                   const isPast = idx < sceneIdx;
@@ -373,7 +392,7 @@ export function AiStoryPlayerModal({
                       key={sc.id}
                       type="button"
                       onClick={() => goToScene(idx)}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl border px-3 py-1.5 text-[11px] font-semibold transition ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl border px-2.5 py-1 text-[11px] font-semibold transition ${
                         isCurrent
                           ? 'border-fuchsia-400 bg-fuchsia-500/25 text-white shadow-[0_0_16px_rgba(232,121,249,0.35)]'
                           : isPast
@@ -388,7 +407,7 @@ export function AiStoryPlayerModal({
                 })}
               </div>
 
-              {/* Audio Narrator + Prev/Next Scene Bar */}
+              {/* Single Clean Unified Transport Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="relative flex items-center gap-2">
                   {speechSupported && (
@@ -557,6 +576,36 @@ export function AiStoryPlayerModal({
                       {scene.keyIdea}
                     </p>
                   </div>
+
+                  {scene.codeSnippet && (
+                    <div className="rounded-2xl border border-indigo-400/35 bg-[#0a0618] p-3">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 font-mono-num text-[10px] font-bold uppercase text-indigo-300">
+                          <Code2 className="h-3 w-3 text-fuchsia-300" />
+                          Code &amp; Math View
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(scene.codeSnippet!);
+                              setCopiedCode(true);
+                              setTimeout(() => setCopiedCode(false), 1600);
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-purple-500/20 px-2 py-0.5 text-[10px] font-semibold text-purple-200 hover:bg-purple-500/40"
+                        >
+                          {copiedCode ? <Check className="h-3 w-3 text-emerald-300" /> : <Copy className="h-3 w-3" />}
+                          {copiedCode ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <pre className="overflow-x-auto font-mono-num text-[11px] leading-relaxed text-indigo-100">
+                        <code>{scene.codeSnippet}</code>
+                      </pre>
+                    </div>
+                  )}
 
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">

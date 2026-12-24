@@ -49,6 +49,7 @@ export interface StoryScene {
   narrativeParagraphs: string[];
   keyIdea: string;
   objectives: string[];
+  codeSnippet?: string;
   metrics: StoryMetricCard[];
   nodes: StoryDiagramNode[];
   edges: StoryDiagramEdge[];
@@ -1360,24 +1361,25 @@ export const STORY_LESSONS: StoryLesson[] = [
         headline: 'Every word, pixel, and audio clip turns into vectors in coordinate space',
         subtitleCaption: 'Computers measure similarity by geometric distance & direction in high dimensions.',
         metrics: [
-          { label: 'DIMENSIONS', value: '1,536 Floats', tone: 'purple' },
+          { label: 'DIMENSIONS', value: '1,536 D', tone: 'purple' },
           { label: 'SIMILARITY', value: 'Cosine Angle', tone: 'success' },
-          { label: 'HARDWARE', value: 'GPU Matrix Dot', tone: 'purple' },
-          { label: 'INTUITION', value: 'Meaning = GPS', tone: 'success' },
+          { label: 'HARDWARE', value: 'GPU Gemm', tone: 'purple' },
+          { label: 'INTUITION', value: 'Meaning GPS', tone: 'success' },
         ],
         narrativeParagraphs: [
           'Think of embeddings as multi-dimensional GPS coordinates: related concepts like "neural net", "PyTorch", and "gradient" naturally sit inside the same geometric neighborhood.',
         ],
         keyIdea: 'Semantic similarity in AI equals small angle (high Cosine Similarity) between dense vectors.',
+        codeSnippet: 'cos_sim = dot(A, B) / (norm(A) * norm(B))\n# "neural" . "pytorch" -> 0.94',
         objectives: ['Grasp why tensors & dot products power every modern AI search and LLM'],
         nodes: [
-          { id: 'txt', label: 'Words & Images', sublabel: '"neural net"', x: 20, y: 50, kind: 'user', status: 'pulse' },
-          { id: 'enc', label: 'Encoder Matrix', sublabel: 'maps to floats', x: 52, y: 50, kind: 'gpu', status: 'healthy' },
-          { id: 'cos', label: '3D+ Vector Space', sublabel: 'cos(A,B) = 0.94', x: 84, y: 50, kind: 'database', status: 'healthy' },
+          { id: 'txt', label: 'Words & Images', sublabel: '"neural net"', x: 18, y: 58, kind: 'user', status: 'pulse' },
+          { id: 'enc', label: 'Encoder Matrix', sublabel: 'maps to floats', x: 50, y: 58, kind: 'gpu', status: 'healthy' },
+          { id: 'cos', label: 'Vector Space', sublabel: 'cos(A,B) = 0.94', x: 82, y: 58, kind: 'database', status: 'healthy' },
         ],
         edges: [
-          { from: 'txt', to: 'enc', status: 'active' },
-          { from: 'enc', to: 'cos', label: 'nearest neighbors', status: 'active' },
+          { from: 'txt', to: 'enc', label: 'embed', status: 'active' },
+          { from: 'enc', to: 'cos', label: 'nearest match', status: 'active' },
         ],
       },
       {
@@ -1388,19 +1390,20 @@ export const STORY_LESSONS: StoryLesson[] = [
         subtitleCaption: 'Feel the slope under weights theta and step downhill — too big a step overshoots!',
         metrics: [
           { label: 'UPDATE RULE', value: 'θ ← θ − η∇L', tone: 'purple' },
-          { label: 'SWEET SPOT LR', value: 'η = 0.0003 Cosine', tone: 'success' },
-          { label: 'TOO HIGH LR', value: 'Diverges NaN', tone: 'danger' },
-          { label: 'OPTIMIZER', value: 'AdamW Momentum', tone: 'success' },
+          { label: 'SWEET LR', value: 'η = 3e-4', tone: 'success' },
+          { label: 'HIGH LR', value: 'Diverges', tone: 'danger' },
+          { label: 'OPTIMIZER', value: 'AdamW', tone: 'success' },
         ],
         narrativeParagraphs: [
           'Training means computing how bad our guess was (Cross-Entropy Loss), measuring which direction makes Loss steeper, and stepping in the opposite direction via `AdamW`.',
         ],
         keyIdea: 'Learning Rate schedules warm up gently then decay along a smooth cosine curve into wide flat valleys that generalize best.',
+        codeSnippet: 'loss = cross_entropy(logits, targets)\nloss.backward()   # compute dL/dW\noptimizer.step()  # W = W - lr * grad',
         objectives: ['Experiment in the 3D Loss Landscape tab to see overshoot vs clean convergence'],
         nodes: [
-          { id: 'hill', label: 'High Error Peak', sublabel: 'Loss = 2.4', x: 20, y: 26, kind: 'monitor', status: 'error' },
-          { id: 'step', label: '−η∇L Step', sublabel: 'steepest descent', x: 52, y: 50, kind: 'agent', status: 'pulse' },
-          { id: 'val', label: 'Flat Valley', sublabel: 'generalizes well', x: 82, y: 76, kind: 'shield', status: 'healthy' },
+          { id: 'hill', label: 'High Error Peak', sublabel: 'Loss = 2.4', x: 20, y: 24, kind: 'monitor', status: 'error' },
+          { id: 'step', label: '−η∇L Step', sublabel: 'steepest descent', x: 50, y: 52, kind: 'agent', status: 'pulse' },
+          { id: 'val', label: 'Flat Valley', sublabel: 'generalizes well', x: 82, y: 78, kind: 'shield', status: 'healthy' },
         ],
         edges: [
           { from: 'hill', to: 'step', label: 'follow slope', status: 'alert' },
@@ -1414,9 +1417,9 @@ export const STORY_LESSONS: StoryLesson[] = [
         headline: 'Memorizing practice exams vs understanding patterns (Train vs Val Split)',
         subtitleCaption: 'When train loss drops near 0 while validation error climbs, your model memorized noise.',
         metrics: [
-          { label: 'TRAIN LOSS', value: '0.01 Fake Perfect', tone: 'warn' },
+          { label: 'TRAIN LOSS', value: '0.01 Memorized', tone: 'warn' },
           { label: 'VAL LOSS', value: '1.85 Failing', tone: 'danger' },
-          { label: 'FIX', value: 'Holdout + Decay', tone: 'success' },
+          { label: 'FIX', value: 'Weight Decay', tone: 'success' },
           { label: 'DATA QUALITY', value: 'Clean > Huge', tone: 'purple' },
         ],
         narrativeParagraphs: [
@@ -1425,13 +1428,40 @@ export const STORY_LESSONS: StoryLesson[] = [
         keyIdea: 'Clean deduplicated training data + strict holdout evals prevent deceptive overfitting.',
         objectives: ['Spot overfitting via diverging Train vs Validation loss curves'],
         nodes: [
-          { id: 'tr', label: 'Train Corpus', sublabel: 'seen examples', x: 20, y: 28, kind: 'database', status: 'healthy' },
-          { id: 'reg', label: 'Regularization', sublabel: 'dropout + decay', x: 52, y: 50, kind: 'shield', status: 'healthy' },
-          { id: 'val', label: 'Held-Out Eval', sublabel: 'true unseen score', x: 82, y: 50, kind: 'monitor', status: 'healthy' },
+          { id: 'tr', label: 'Train Corpus', sublabel: 'seen examples', x: 20, y: 26, kind: 'database', status: 'healthy' },
+          { id: 'reg', label: 'Regularizer', sublabel: 'dropout + decay', x: 50, y: 54, kind: 'shield', status: 'healthy' },
+          { id: 'val', label: 'Held-Out Eval', sublabel: 'unseen test score', x: 82, y: 54, kind: 'monitor', status: 'healthy' },
         ],
         edges: [
           { from: 'tr', to: 'reg', status: 'active' },
           { from: 'reg', to: 'val', label: 'generalizes', status: 'active' },
+        ],
+      },
+      {
+        id: 'ai-4',
+        stepTag: 'RECAP',
+        stepShortLabel: 'Scaling & Recap',
+        headline: 'Data + Representations + Smooth Optimization = Foundation Mastery',
+        subtitleCaption: 'Every frontier AI starts with clean vectors, loss signals, and holdout verification.',
+        metrics: [
+          { label: 'FOUNDATION', value: 'Tensors + Dot', tone: 'purple' },
+          { label: 'LEARNING', value: 'AdamW Cosine', tone: 'success' },
+          { label: 'EVALUATION', value: 'Strict Split', tone: 'success' },
+          { label: 'NEXT STAGE', value: 'DEEP 01 Nets', tone: 'purple' },
+        ],
+        narrativeParagraphs: [
+          'With vectors and gradient descent mastered, you now hold the mathematical keys behind neural nets, RAG retrieval, and Transformers.',
+        ],
+        keyIdea: 'Ready for the quiz? Check your Foundations mastery and unlock Neural Networks (DEEP 01).',
+        objectives: ['Complete the Foundations quiz to advance from Beginner to Deep Learning'],
+        nodes: [
+          { id: 'v', label: 'Vectors', sublabel: 'cos(A,B)', x: 20, y: 52, kind: 'user', status: 'healthy' },
+          { id: 'g', label: 'Gradient', sublabel: '−η∇L walk', x: 50, y: 52, kind: 'agent', status: 'pulse' },
+          { id: 'm', label: 'Generalize', sublabel: 'clean val score', x: 82, y: 52, kind: 'shield', status: 'healthy' },
+        ],
+        edges: [
+          { from: 'v', to: 'g', label: 'score error', status: 'active' },
+          { from: 'g', to: 'm', label: 'converged', status: 'active' },
         ],
       },
     ],
@@ -1505,12 +1535,67 @@ export const STORY_LESSONS: StoryLesson[] = [
         objectives: ['Balance latency, budget, and reasoning depth intelligently'],
         nodes: [
           { id: 'req', label: 'Incoming Task', sublabel: 'classify difficulty', x: 20, y: 50, kind: 'service', status: 'pulse' },
-          { id: 'fast', label: 'Fast Tier', sublabel: 'instant chat/UI', x: 58, y: 24, kind: 'gpu', status: 'healthy' },
-          { id: 'deep', label: 'Reasoning Tier', sublabel: 'deep verification', x: 58, y: 78, kind: 'agent', status: 'pulse' },
+          { id: 'fast', label: 'Fast Tier', sublabel: 'instant chat/UI', x: 64, y: 24, kind: 'gpu', status: 'healthy' },
+          { id: 'deep', label: 'Reasoning Tier', sublabel: 'deep verification', x: 64, y: 78, kind: 'agent', status: 'pulse' },
         ],
         edges: [
           { from: 'req', to: 'fast', label: 'easy', status: 'active' },
           { from: 'req', to: 'deep', label: 'complex arch', status: 'alert' },
+        ],
+      },
+      {
+        id: 'rl3',
+        stepTag: 'PITFALLS',
+        stepShortLabel: 'Overthinking Trap',
+        headline: 'Watch out for reward hacking and infinite reasoning loops',
+        subtitleCaption: 'Cap max thinking budget and keep strict unit-test verification grounded.',
+        metrics: [
+          { label: 'TOKEN CAP', value: 'Budget Bounded', tone: 'purple' },
+          { label: 'REWARD HACK', value: 'Prevented', tone: 'success' },
+          { label: 'PROCESS CHECK', value: 'Step Verified', tone: 'purple' },
+          { label: 'STOP RULE', value: 'Early Exit', tone: 'success' },
+        ],
+        narrativeParagraphs: [
+          'Without token budgets, reasoning models can burn 8,000 tokens over-analyzing "2 + 2". Setting clean thinking caps + verifying intermediate tool results keeps reasoning sharp.',
+        ],
+        keyIdea: 'Cap test-time token budgets proportional to real task complexity.',
+        codeSnippet: 'if task_difficulty == "simple":\n  reasoning_effort = "low"\nelse:\n  reasoning_effort = "high"  # max 4k CoT',
+        objectives: ['Bound reasoning tokens cleanly to control tail latency'],
+        nodes: [
+          { id: 'b', label: 'Token Budget', sublabel: 'max_thinking cap', x: 22, y: 50, kind: 'shield', status: 'healthy' },
+          { id: 'v', label: 'Step Check', sublabel: 'early stop on pass', x: 54, y: 50, kind: 'monitor', status: 'pulse' },
+          { id: 'r', label: 'Crisp Reply', sublabel: 'zero fluff', x: 84, y: 50, kind: 'user', status: 'healthy' },
+        ],
+        edges: [
+          { from: 'b', to: 'v', label: 'enforce', status: 'active' },
+          { from: 'v', to: 'r', label: 'emit', status: 'active' },
+        ],
+      },
+      {
+        id: 'rl4',
+        stepTag: 'RECAP',
+        stepShortLabel: 'Recap',
+        headline: 'Test-Time Compute turns hard debugging & math into verifiable search',
+        subtitleCaption: 'Pretraining + SFT + Verifiable Outcome RL + Smart Difficulty Routing.',
+        metrics: [
+          { label: 'PARADIGM', value: 'RLVR + CoT', tone: 'purple' },
+          { label: 'ROUTING', value: 'Flash + Deep', tone: 'success' },
+          { label: 'ACCURACY', value: 'SWE/Math Frontier', tone: 'success' },
+          { label: 'XP READY', value: '+40 XP Quiz', tone: 'purple' },
+        ],
+        narrativeParagraphs: [
+          'Complete the Reasoning checkpoint quiz to test how GRPO and adaptive routing combine in modern frontier AI systems.',
+        ],
+        keyIdea: 'Verifiable outcome rewards scale reasoning automatically as verifier quality grows.',
+        objectives: ['Pass the Reasoning & Test-Time Compute check'],
+        nodes: [
+          { id: 't1', label: 'Route Task', sublabel: 'difficulty clf', x: 20, y: 50, kind: 'service', status: 'healthy' },
+          { id: 't2', label: 'Think & Test', sublabel: 'GRPO loop', x: 52, y: 50, kind: 'agent', status: 'pulse' },
+          { id: 't3', label: 'Verified Solve', sublabel: 'passed suite', x: 84, y: 50, kind: 'shield', status: 'healthy' },
+        ],
+        edges: [
+          { from: 't1', to: 't2', status: 'active' },
+          { from: 't2', to: 't3', status: 'active' },
         ],
       },
     ],
@@ -1604,14 +1689,42 @@ export const STORY_LESSONS: StoryLesson[] = [
         objectives: ['Understand PagedAttention, Continuous Batching, and Speculative Decoding'],
         nodes: [
           { id: 'q', label: '24 Live Users', sublabel: 'continuous batch', x: 18, y: 50, kind: 'user', status: 'pulse' },
-          { id: 'pg', label: 'Paged KV Blocks', sublabel: '0% fragmentation', x: 52, y: 26, kind: 'service', status: 'healthy' },
-          { id: 'spec', label: 'Draft Verify', sublabel: 'parallel token check', x: 52, y: 78, kind: 'gpu', status: 'pulse' },
+          { id: 'pg', label: 'Paged KV Blocks', sublabel: '0% fragmentation', x: 52, y: 24, kind: 'service', status: 'healthy' },
+          { id: 'spec', label: 'Draft Verify', sublabel: 'parallel check', x: 52, y: 78, kind: 'gpu', status: 'pulse' },
           { id: 'out', label: 'Fast Streams', sublabel: 'high SLA QPS', x: 84, y: 50, kind: 'agent', status: 'healthy' },
         ],
         edges: [
           { from: 'q', to: 'pg', status: 'active' },
           { from: 'pg', to: 'out', status: 'active' },
           { from: 'spec', to: 'out', status: 'active' },
+        ],
+      },
+      {
+        id: 'inf-4',
+        stepTag: 'RECAP',
+        stepShortLabel: 'Serving Recap',
+        headline: 'Prompt -> RAG -> Evals first; then Quantize + LoRA + PagedAttention for scale',
+        subtitleCaption: 'Match model size & precision to real workload latency and unit economics.',
+        metrics: [
+          { label: 'ORDER', value: 'RAG Before LoRA', tone: 'purple' },
+          { label: 'PRECISION', value: 'FP8 / INT4 Safe', tone: 'success' },
+          { label: 'SERVING', value: 'vLLM PagedKV', tone: 'success' },
+          { label: 'XP READY', value: '+40 XP Quiz', tone: 'purple' },
+        ],
+        narrativeParagraphs: [
+          'Great AI infra engineers never train heavy fine-tunes before proving value with Evals + RAG. Once stabilized, QLoRA + FP8 + vLLM deliver 10x lower serving costs.',
+        ],
+        keyIdea: 'Combine LoRA merge + FP8/INT4 + PagedAttention to serve large reasoning power cleanly on Lean GPUs.',
+        codeSnippet: 'h = W0_int4(x) + (alpha / rank) * (B @ A)(x)\n# Merge B@A into W0 before deploy -> 0 overhead!',
+        objectives: ['Pass the Serving & Fine-Tuning Engineering Check'],
+        nodes: [
+          { id: 'f1', label: 'Eval Gap', sublabel: 'proven by metrics', x: 20, y: 50, kind: 'monitor', status: 'healthy' },
+          { id: 'f2', label: 'QLoRA + FP8', sublabel: 'compact weights', x: 52, y: 50, kind: 'gpu', status: 'pulse' },
+          { id: 'f3', label: 'vLLM Serve', sublabel: '10x throughput', x: 84, y: 50, kind: 'agent', status: 'healthy' },
+        ],
+        edges: [
+          { from: 'f1', to: 'f2', status: 'active' },
+          { from: 'f2', to: 'f3', status: 'active' },
         ],
       },
     ],
@@ -1623,7 +1736,7 @@ export const STORY_LESSONS: StoryLesson[] = [
     trackId: 'track-sysdesign',
     title: 'Production AI System Design for 100k+ Concurrent Users',
     level: 'Advanced',
-    duration: '8 Min',
+    duration: '9 Min',
     linkedVisualMode: 'agent',
     quizQuestion: 'Why does Stale-While-Revalidate (SWR) caching + Semantic Cache make AI web apps resilient for 100k users?',
     quizOptions: [
@@ -1638,33 +1751,132 @@ export const STORY_LESSONS: StoryLesson[] = [
     scenes: [
       {
         id: 'sys-1',
-        stepTag: 'IN ACTION',
-        stepShortLabel: 'SWR + Semantic Cache',
-        headline: 'Architect once for 100k+ readers: Semantic Cache -> Model Router -> Rate Guards',
-        subtitleCaption: 'Fast paths serve repeated patterns in 12ms; single-flight coalesce protects APIs.',
+        stepTag: 'SETUP',
+        stepShortLabel: 'Thundering Herd',
+        headline: 'Sending every repeated request to heavy LLMs crashes rate limits at scale',
+        subtitleCaption: '100k concurrent readers asking popular prompts will exhaust API quotas in seconds.',
         metrics: [
-          { label: 'CACHE HIT RATE', value: '68% Served <15ms', tone: 'success' },
-          { label: 'COST SAVINGS', value: '-65% API Bill', tone: 'success' },
-          { label: 'STAMPEDE GUARD', value: 'Single-Flight Lock', tone: 'purple' },
-          { label: 'RESILIENCE', value: 'Auto Fallback', tone: 'success' },
+          { label: 'CONCURRENCY', value: '100k Users', tone: 'warn' },
+          { label: 'STAMPEDE RISK', value: '429 Flood', tone: 'danger' },
+          { label: 'LATENCY', value: '8s Wait', tone: 'danger' },
+          { label: 'API BILL', value: 'Sky-High', tone: 'danger' },
         ],
         narrativeParagraphs: [
-          'Think about scaling Aetheria itself: rate limiters stop abusive bursts, CDN/memory SWR serves instant sub-5ms responses while refreshing cleanly in the background, and disk fallbacks eliminate cold-start blank screens.',
+          'Without caching or request coalescing, a viral launch triggers thousands of identical LLM calls simultaneously, blowing past upstream rate limits.',
         ],
-        keyIdea: 'Fast AI systems spend expensive frontier tokens ONLY on unique, uncached synthesis tasks.',
-        objectives: ['Design caching, single-flight coalescing, and autopilot fallbacks cleanly'],
+        keyIdea: 'Never hit expensive model or RSS endpoints per-request when results are shareable across users.',
+        objectives: ['Diagnose thundering-herd failures in high-traffic AI applications'],
+        nodes: [
+          { id: 'u', label: '100k Traffic', sublabel: 'same popular query', x: 20, y: 50, kind: 'user', status: 'error' },
+          { id: 'api', label: 'Direct LLM API', sublabel: 'HTTP 429 overload!', x: 80, y: 50, kind: 'gpu', status: 'error' },
+        ],
+        edges: [{ from: 'u', to: 'api', label: 'unbounded spike!', status: 'error' }],
+      },
+      {
+        id: 'sys-2',
+        stepTag: 'THE IDEA',
+        stepShortLabel: 'Semantic + SWR Cache',
+        headline: 'Layer Edge SWR + Semantic Embedding Cache + Single-Flight Coalescing',
+        subtitleCaption: 'Match near-identical questions in 12ms; deduplicate in-flight refreshes.',
+        metrics: [
+          { label: 'CACHE HIT RATE', value: '68% <15ms', tone: 'success' },
+          { label: 'COALESCING', value: '1 Upstream Call', tone: 'purple' },
+          { label: 'COST DROP', value: '-65% API Bill', tone: 'success' },
+          { label: 'UPTIME', value: '99.99% SWR', tone: 'success' },
+        ],
+        narrativeParagraphs: [
+          'Aetheria itself uses this exact architecture: `inFlightRefresh` single-flight locking, `s-maxage + stale-while-revalidate` edge headers, and disk backup snapshots.',
+        ],
+        keyIdea: 'Serve stale cache in <5ms while a single background coroutine refreshes safely.',
+        codeSnippet: 'if (inFlightRefresh) return inFlightRefresh;\nres.setHeader("Cache-Control", "s-maxage=180, stale-while-revalidate=600");',
+        objectives: ['Implement SWR + Single-Flight locks + Semantic Cache cleanly'],
         nodes: [
           { id: 'u', label: '100k Users', sublabel: 'global traffic', x: 18, y: 50, kind: 'user', status: 'pulse' },
-          { id: 'rl', label: 'Edge + Rate Limit', sublabel: 'SWR CDN cache', x: 46, y: 26, kind: 'shield', status: 'healthy' },
-          { id: 'sc', label: 'Semantic Cache', sublabel: '12ms match', x: 46, y: 78, kind: 'database', status: 'healthy' },
-          { id: 'llm', label: 'Router + Workers', sublabel: 'single-flight safe', x: 82, y: 50, kind: 'gpu', status: 'healthy' },
+          { id: 'rl', label: 'Edge SWR', sublabel: 'instant hit', x: 50, y: 24, kind: 'shield', status: 'healthy' },
+          { id: 'sc', label: 'Semantic Cache', sublabel: 'cos > 0.96', x: 50, y: 78, kind: 'database', status: 'healthy' },
+          { id: 'llm', label: 'Single-Flight', sublabel: '1 refresh call', x: 84, y: 50, kind: 'gpu', status: 'healthy' },
         ],
         edges: [
           { from: 'u', to: 'rl', status: 'active' },
-          { from: 'rl', to: 'sc', label: 'check vec', status: 'active' },
+          { from: 'u', to: 'sc', status: 'active' },
           { from: 'sc', to: 'llm', label: 'only if miss', status: 'alert' },
+        ],
+      },
+      {
+        id: 'sys-3',
+        stepTag: 'HOW IT WORKS',
+        stepShortLabel: 'Routers & Streams',
+        headline: 'Sliding Rate Limiters, Tiered Routers & Streaming SSE keep UI snappy',
+        subtitleCaption: 'Stream first tokens under 400ms via SSE; degrade gracefully under load.',
+        metrics: [
+          { label: 'TTFT', value: '< 350ms SSE', tone: 'success' },
+          { label: 'RATE LIMIT', value: 'Sliding Window', tone: 'purple' },
+          { label: 'FALLBACK', value: 'Backup Weights', tone: 'success' },
+          { label: 'HEALTH', value: 'Auto Probes', tone: 'purple' },
+        ],
+        narrativeParagraphs: [
+          'Always stream tokens incrementally rather than blocking 15 seconds on full completion, protect search routes with tight sliding rate limits, and wire automatic fallback tiers.',
+        ],
+        keyIdea: 'Perceived latency stays instant when first tokens arrive fast and degradations fail soft.',
+        objectives: ['Design graceful degradation & streaming responsiveness for massive audiences'],
+        nodes: [
+          { id: 'lim', label: 'Rate Guard', sublabel: 'window cap', x: 20, y: 50, kind: 'shield', status: 'healthy' },
+          { id: 'rt', label: 'Model Router', sublabel: 'Flash vs Pro', x: 52, y: 50, kind: 'service', status: 'pulse' },
+          { id: 'sse', label: 'SSE Stream', sublabel: 'live UI tokens', x: 84, y: 50, kind: 'user', status: 'healthy' },
+        ],
+        edges: [
+          { from: 'lim', to: 'rt', status: 'active' },
+          { from: 'rt', to: 'sse', label: 'stream <350ms', status: 'active' },
+        ],
+      },
+      {
+        id: 'sys-4',
+        stepTag: 'RECAP',
+        stepShortLabel: 'Architect Ready',
+        headline: 'You just traced the full AI Stack from Tensor basics to 100k Scale!',
+        subtitleCaption: 'Test the final checkpoint quiz and start building the 4 Portfolio Capstones.',
+        metrics: [
+          { label: 'MODULES DONE', value: '11 Interactive', tone: 'purple' },
+          { label: 'SCALE READY', value: '100k+ SLA', tone: 'success' },
+          { label: 'STACK', value: 'Cache+Route+Eval', tone: 'purple' },
+          { label: 'XP READY', value: '+40 XP Quiz', tone: 'success' },
+        ],
+        narrativeParagraphs: [
+          'Congratulations — completing this track finishes the full conceptual map required to architect, secure, evaluate, and ship production AI engineering systems.',
+        ],
+        keyIdea: 'Now ship the 4 real portfolio builds in the Academy Roadmap below.',
+        objectives: ['Complete final quiz to lock in Production System Design mastery'],
+        nodes: [
+          { id: 'd1', label: 'SWR + Vec', sublabel: 'fast memory', x: 20, y: 50, kind: 'database', status: 'healthy' },
+          { id: 'd2', label: 'Routed LLM', sublabel: 'cost + quality', x: 52, y: 50, kind: 'gpu', status: 'pulse' },
+          { id: 'd3', label: '100k Prod', sublabel: 'monitored safe', x: 84, y: 50, kind: 'shield', status: 'healthy' },
+        ],
+        edges: [
+          { from: 'd1', to: 'd2', status: 'active' },
+          { from: 'd2', to: 'd3', status: 'active' },
         ],
       },
     ],
   },
+];
+
+const STORY_CURRICULUM_ORDER = [
+  'story-foundations',
+  'story-neural',
+  'story-llm',
+  'story-rag',
+  'story-diffusion',
+  'story-agents-mcp',
+  'story-aiops',
+  'story-reasoning',
+  'story-infra-lora',
+  'story-security-evals',
+  'story-sysdesign-scale',
+];
+
+export const ORDERED_STORY_LESSONS: StoryLesson[] = [
+  ...STORY_CURRICULUM_ORDER.map((id) => STORY_LESSONS.find((s) => s.id === id)).filter(
+    (item): item is StoryLesson => Boolean(item)
+  ),
+  ...STORY_LESSONS.filter((s) => !STORY_CURRICULUM_ORDER.includes(s.id)),
 ];

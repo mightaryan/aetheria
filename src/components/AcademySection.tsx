@@ -30,7 +30,7 @@ import {
   type AcademyConcept,
   type AcademyVisualMode,
 } from '../data/academyCurriculum';
-import { ALL_AI_TRACKS, STORY_LESSONS } from '../data/academyStories';
+import { ALL_AI_TRACKS, ORDERED_STORY_LESSONS } from '../data/academyStories';
 import type { AiNewsItem, LiveSocialPostItem, NavTab } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { GlassCard3D } from './GlassCard3D';
@@ -164,7 +164,7 @@ export function AcademySection({
       ((progress.completedIds.length +
         progress.completedStoryIds.length +
         progress.solvedQuizIds.length) /
-        (ACADEMY_CONCEPTS.length * 2 + STORY_LESSONS.length)) *
+        (ACADEMY_CONCEPTS.length * 2 + ORDERED_STORY_LESSONS.length)) *
         100
     )
   );
@@ -241,7 +241,7 @@ export function AcademySection({
 
   const filteredStories = useMemo(() => {
     const q = trackSearch.trim().toLowerCase();
-    return STORY_LESSONS.filter((st) => {
+    return ORDERED_STORY_LESSONS.filter((st) => {
       const levelMatch =
         storyLevelFilter === 'all' ||
         st.level.toLowerCase() === storyLevelFilter.toLowerCase() ||
@@ -560,7 +560,7 @@ export function AcademySection({
         {/* 8 Complete AI-Only Track Cards (inspired by AI Atlas Catalog!) */}
         <div className="no-scrollbar mt-4 flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
           {filteredTracks.map((trk) => {
-            const trackStories = STORY_LESSONS.filter((l) => l.trackId === trk.id);
+            const trackStories = ORDERED_STORY_LESSONS.filter((l) => l.trackId === trk.id);
             const doneInTrack = trackStories.filter((l) =>
               progress.completedStoryIds.includes(l.id)
             ).length;
@@ -632,13 +632,13 @@ export function AcademySection({
                         : 'glass-pill text-slate-300 hover:text-white'
                     }`}
                   >
-                    {lvl === 'all' ? `All (${STORY_LESSONS.length})` : lvl}
+                    {lvl === 'all' ? `All (${ORDERED_STORY_LESSONS.length})` : lvl}
                   </button>
                 ))}
               </div>
             </div>
             <span className="font-mono-num text-[11px] text-purple-300">
-              {progress.completedStoryIds.length}/{STORY_LESSONS.length} Stories Completed
+              {progress.completedStoryIds.length}/{ORDERED_STORY_LESSONS.length} Stories Completed
             </span>
           </div>
           <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
