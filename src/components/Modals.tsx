@@ -10,6 +10,7 @@ import {
   Loader2,
   MessageSquare,
   Sparkles,
+  Terminal,
   Type,
   X,
   XCircle,
@@ -87,6 +88,8 @@ export interface InspectPayload {
   id?: string;
   title: string;
   summary: string;
+  snippet?: string;
+  badge?: string;
   url: string;
   discussionUrl?: string | null;
   source: string;
@@ -140,6 +143,7 @@ export function QuickInspectModal({
   const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>('md');
   const [scrollPct, setScrollPct] = useState(0);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [imgHidden, setImgHidden] = useState(false);
 
   useEffect(() => {
@@ -353,6 +357,36 @@ export function QuickInspectModal({
             </div>
           )}
 
+          {item.snippet && (
+            <div className="rounded-2xl border border-purple-400/35 bg-[#0c071b]/90 p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-bold uppercase tracking-wider text-purple-200">
+                  <Terminal className="h-3.5 w-3.5 text-fuchsia-300" />
+                  Full Playbook / Command Snippet
+                </span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(item.snippet!);
+                      setCopiedSnippet(true);
+                      setTimeout(() => setCopiedSnippet(false), 1800);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                  className="purple-accent-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold"
+                >
+                  {copiedSnippet ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedSnippet ? 'Copied!' : 'Copy Snippet'}
+                </button>
+              </div>
+              <pre className="overflow-x-auto whitespace-pre-wrap font-mono-num text-xs leading-relaxed text-purple-100">
+                {item.snippet}
+              </pre>
+            </div>
+          )}
+
           {/* Reader Tabs if HN Discussion is available */}
           {hnComments.length > 0 && (
             <div className="flex items-center gap-2">
@@ -405,7 +439,7 @@ export function QuickInspectModal({
             </div>
           ) : (
             <div className="space-y-4">
-              {article?.partialFallback && (
+              {article?.partialFallback && !item.snippet && (
                 <div className="flex items-center gap-2 rounded-2xl border border-purple-400/25 bg-purple-500/10 px-4 py-2.5 text-xs text-purple-200">
                   <Sparkles className="h-4 w-4 shrink-0 text-purple-300" />
                   <span>

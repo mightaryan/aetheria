@@ -167,8 +167,20 @@ export function TricksSocialSection({
         {visibleTricks.map((trick) => {
           const saved = isSaved(trick.id);
           const copied = copiedId === trick.id;
+          const openTrick = () =>
+            onSelectInspect?.({
+              id: trick.id,
+              title: trick.title,
+              summary: trick.summary,
+              snippet: trick.snippet,
+              badge: trick.badge,
+              url: trick.url,
+              source: `${trick.tool} · ${trick.source}`,
+              tags: trick.tags,
+              kind: 'tool',
+            });
           return (
-            <GlassCard3D key={trick.id} className="p-5">
+            <GlassCard3D key={trick.id} onClick={openTrick} className="p-5">
               <div className="flex h-full flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -181,13 +193,16 @@ export function TricksSocialSection({
                     <span className="text-[10px] font-semibold text-fuchsia-300">{trick.badge}</span>
                   </div>
 
-                  <h3 className="mt-3 font-display text-base font-bold leading-snug text-white">
+                  <h3 className="mt-3 font-display text-base font-bold leading-snug text-white transition group-hover:text-purple-300">
                     {trick.title}
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-slate-300">{trick.summary}</p>
 
                   {/* Copyable Command / Prompt Snippet */}
-                  <div className="glass-inset mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2">
+                  <div
+                    className="glass-inset mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="flex min-w-0 items-center gap-2">
                       <Terminal className="h-3.5 w-3.5 shrink-0 text-purple-300" />
                       <code className="truncate font-mono-num text-[11px] text-purple-200">
@@ -196,7 +211,10 @@ export function TricksSocialSection({
                     </div>
                     <button
                       type="button"
-                      onClick={() => void handleCopy(trick.id, trick.snippet)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleCopy(trick.id, trick.snippet);
+                      }}
                       className="shrink-0 rounded-lg bg-purple-500/20 p-1 text-purple-200 hover:bg-purple-500/40"
                       title="Copy trick command"
                     >
@@ -205,7 +223,10 @@ export function TricksSocialSection({
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-purple-400/15 pt-3">
+                <div
+                  className="mt-4 flex items-center justify-between border-t border-purple-400/15 pt-3"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <span className="text-[11px] text-slate-400">{trick.source}</span>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -230,14 +251,13 @@ export function TricksSocialSection({
                     >
                       <Bookmark className="h-3.5 w-3.5" />
                     </button>
-                    <a
-                      href={trick.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={openTrick}
                       className="purple-accent-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold"
                     >
-                      Docs <ArrowUpRight className="h-3 w-3" />
-                    </a>
+                      <BookOpen className="h-3 w-3" /> Read Post
+                    </button>
                   </div>
                 </div>
               </div>

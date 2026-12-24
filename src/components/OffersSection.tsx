@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Bookmark, CheckCircle2, Gift, Sparkles, Tag } from 'lucide-react';
+import { BookOpen, Bookmark, CheckCircle2, Gift, Sparkles, Tag } from 'lucide-react';
 import type { AiOfferItem, SavedBookmark } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 interface OffersSectionProps {
   offers: AiOfferItem[];
   compact?: boolean;
   isSaved: (id: string) => boolean;
   onToggleSave: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
+  onSelectInspect?: (item: InspectPayload) => void;
   onSeeAll?: () => void;
 }
 
@@ -24,6 +26,7 @@ export function OffersSection({
   compact = false,
   isSaved,
   onToggleSave,
+  onSelectInspect,
   onSeeAll,
 }: OffersSectionProps) {
   const [filter, setFilter] = useState('all');
@@ -92,8 +95,21 @@ export function OffersSection({
         {visible.map((offer) => {
           const saved = isSaved(offer.id);
           const isLiveDeal = offer.kind === 'live-scanned';
+          const openOffer = () =>
+            onSelectInspect
+              ? onSelectInspect({
+                  id: offer.id,
+                  title: offer.title,
+                  summary: `${offer.perk}${offer.verifiedNote ? ` — ${offer.verifiedNote}` : ''}`,
+                  url: offer.url,
+                  source: offer.provider,
+                  publishedAt: offer.publishedAt,
+                  tags: offer.tags,
+                  kind: 'offer',
+                })
+              : window.open(offer.url, '_blank', 'noopener,noreferrer');
           return (
-            <GlassCard3D key={offer.id} className="p-5">
+            <GlassCard3D key={offer.id} onClick={openOffer} className="p-5">
               <div className="flex h-full flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -119,14 +135,9 @@ export function OffersSection({
                     </span>
                   </div>
 
-                  <a
-                    href={offer.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 block font-display text-base font-bold leading-snug text-white transition hover:text-purple-300"
-                  >
+                  <h3 className="mt-3 block font-display text-base font-bold leading-snug text-white transition group-hover:text-purple-300">
                     {offer.title}
-                  </a>
+                  </h3>
 
                   <p className="mt-1 text-xs font-semibold text-purple-300">{offer.provider}</p>
                   <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-300">
@@ -134,7 +145,10 @@ export function OffersSection({
                   </p>
                 </div>
 
-                <div className="mt-4 space-y-2.5 border-t border-purple-400/15 pt-3">
+                <div
+                  className="mt-4 space-y-2.5 border-t border-purple-400/15 pt-3"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {offer.verifiedNote && (
                     <p className="text-[10px] leading-snug text-slate-400">{offer.verifiedNote}</p>
                   )}
@@ -175,14 +189,13 @@ export function OffersSection({
                       >
                         <Bookmark className="h-3.5 w-3.5" />
                       </button>
-                      <a
-                        href={offer.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={openOffer}
                         className="purple-accent-btn inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
                       >
-                        Claim / View <ArrowUpRight className="h-3 w-3" />
-                      </a>
+                        <BookOpen className="h-3 w-3" /> Read Details
+                      </button>
                     </div>
                   </div>
                 </div>

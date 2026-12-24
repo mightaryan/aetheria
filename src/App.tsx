@@ -703,6 +703,7 @@ export default function App() {
                     offers={pulse.offers.all}
                     isSaved={isSaved}
                     onToggleSave={toggleSave}
+                    onSelectInspect={setInspectItem}
                   />
                 )}
 

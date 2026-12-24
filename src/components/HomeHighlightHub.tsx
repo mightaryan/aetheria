@@ -133,8 +133,20 @@ export function HomeHighlightHub({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => onNavigate('tricks')}
-                  className="glass-inset block w-full rounded-2xl p-3 text-left"
+                  onClick={() =>
+                    onSelectInspect({
+                      id: t.id,
+                      title: t.title,
+                      summary: t.summary,
+                      snippet: t.snippet,
+                      badge: t.badge,
+                      url: t.url,
+                      source: `${t.tool} · ${t.source}`,
+                      tags: t.tags,
+                      kind: 'tool',
+                    })
+                  }
+                  className="glass-inset block w-full rounded-2xl p-3 text-left transition hover:border-purple-400/50"
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px]">
                     <span className="font-bold text-purple-300">{t.tool}</span>
