@@ -3,7 +3,6 @@ import {
   Award,
   BookOpen,
   Bot,
-  Brain,
   CheckCircle2,
   Circle,
   Code2,
@@ -30,7 +29,16 @@ import {
   type AcademyConcept,
   type AcademyVisualMode,
 } from '../data/academyCurriculum';
-import { ALL_AI_TRACKS, ORDERED_STORY_LESSONS } from '../data/academyStories';
+import { ALL_AI_TRACKS } from '../data/academyStories';
+import { ALL_ACADEMY_LESSONS } from '../data/academyAllLessons';
+import {
+  ACADEMY_STORAGE_KEY,
+  computeMasteryPct,
+  computeTotalXp,
+  getRank,
+  readAcademyProgress,
+  type AcademyProgress,
+} from '../data/academyProgress';
 import type { AiNewsItem, LiveSocialPostItem, NavTab } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { GlassCard3D } from './GlassCard3D';
@@ -47,8 +55,6 @@ const AiStoryPlayerModal = lazy(() =>
 );
 
 interface AcademySectionProps {
-  compact?: boolean;
-  onOpenFullAcademy?: () => void;
   onNavigateTab?: (tab: NavTab) => void;
   news?: AiNewsItem[];
   socialPosts?: LiveSocialPostItem[];
@@ -57,39 +63,9 @@ interface AcademySectionProps {
   onClearInitialStory?: () => void;
 }
 
-interface AcademyProgress {
-  completedIds: string[];
-  completedStoryIds: string[];
-  solvedQuizIds: string[];
-  builtProjects: string[];
-  labInteractions: number;
-}
-
-const ACADEMY_STORAGE_KEY = 'aetheria-ai-academy-progress-v1';
-
-const RANK_TIERS = [
-  { minXp: 0, label: 'Curious Explorer', color: 'text-purple-200' },
-  { minXp: 120, label: 'Neural Apprentice', color: 'text-sky-300' },
-  { minXp: 300, label: 'Transformer Architect', color: 'text-fuchsia-300' },
-  { minXp: 520, label: 'Applied RAG & Agent Builder', color: 'text-emerald-300' },
-  { minXp: 780, label: 'Principal AI Engineer', color: 'text-amber-300' },
-];
-
-function getRank(xp: number) {
-  let current = RANK_TIERS[0];
-  let next = RANK_TIERS[1] ?? null;
-  for (let i = 0; i < RANK_TIERS.length; i += 1) {
-    if (xp >= RANK_TIERS[i].minXp) {
-      current = RANK_TIERS[i];
-      next = RANK_TIERS[i + 1] ?? null;
-    }
-  }
-  return { current, next };
-}
+const DEFAULT_VISIBLE_MODULES = 15;
 
 export function AcademySection({
-  compact = false,
-  onOpenFullAcademy,
   onNavigateTab,
   news = [],
   socialPosts = [],
@@ -99,41 +75,35 @@ export function AcademySection({
 }: AcademySectionProps) {
   const labContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const [progress, setProgress] = useState<AcademyProgress>(() => {
-    try {
-      const raw = localStorage.getItem(ACADEMY_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<AcademyProgress>;
-        return {
-          completedIds: parsed.completedIds ?? [],
-          completedStoryIds: parsed.completedStoryIds ?? [],
-          solvedQuizIds: parsed.solvedQuizIds ?? [],
-          builtProjects: parsed.builtProjects ?? [],
-          labInteractions: parsed.labInteractions ?? 0,
-        };
-      }
-    } catch {
-      // ignore localStorage read issues
-    }
-    return {
-      completedIds: [],
-      completedStoryIds: [],
-      solvedQuizIds: [],
-      builtProjects: [],
-      labInteractions: 0,
-    };
-  });
+  const [progress, setProgress] = useState<AcademyProgress>(() => readAcademyProgress());
 
   const [visualMode, setVisualMode] = useState<AcademyVisualMode>('network');
   const [selectedStageId, setSelectedStageId] = useState<string>('all');
+  const [storyTrackFilter, setStoryTrackFilter] = useState<string>('all');
   const [storyLevelFilter, setStoryLevelFilter] = useState<string>('all');
   const [trackSearch, setTrackSearch] = useState('');
+  const [visibleModuleCount, setVisibleModuleCount] = useState<number>(DEFAULT_VISIBLE_MODULES);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(initialStoryId);
   const [depthMode, setDepthMode] = useState<'eli5' | 'engineer'>('eli5');
   const [expandedQuizId, setExpandedQuizId] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [challengeConcept, setChallengeConcept] = useState<AcademyConcept | null>(null);
   const [xpToast, setXpToast] = useState<string | null>(null);
+
+  const selectStoryTrackFilter = (trackId: string) => {
+    setStoryTrackFilter(trackId);
+    setVisibleModuleCount(DEFAULT_VISIBLE_MODULES);
+  };
+
+  const selectStoryLevelFilter = (lvl: string) => {
+    setStoryLevelFilter(lvl);
+    setVisibleModuleCount(DEFAULT_VISIBLE_MODULES);
+  };
+
+  const updateTrackSearch = (val: string) => {
+    setTrackSearch(val);
+    setVisibleModuleCount(DEFAULT_VISIBLE_MODULES);
+  };
 
   useEffect(() => {
     if (initialStoryId) {
@@ -150,23 +120,13 @@ export function AcademySection({
     }
   }, [progress]);
 
-  const totalXp =
-    progress.completedIds.length * 25 +
-    progress.completedStoryIds.length * 35 +
-    progress.solvedQuizIds.length * 40 +
-    progress.builtProjects.length * 60 +
-    Math.min(10, progress.labInteractions) * 5;
+  const totalXp = computeTotalXp(progress);
 
   const { current: rank, next: nextRank } = useMemo(() => getRank(totalXp), [totalXp]);
-  const masteryPct = Math.min(
-    100,
-    Math.round(
-      ((progress.completedIds.length +
-        progress.completedStoryIds.length +
-        progress.solvedQuizIds.length) /
-        (ACADEMY_CONCEPTS.length * 2 + ORDERED_STORY_LESSONS.length)) *
-        100
-    )
+  const masteryPct = computeMasteryPct(
+    progress,
+    ACADEMY_CONCEPTS.length,
+    ALL_ACADEMY_LESSONS.length
   );
 
   const notifyXp = (msg: string) => {
@@ -239,18 +199,47 @@ export function AcademySection({
     setExpandedQuizId(pick.id);
   };
 
-  const filteredStories = useMemo(() => {
+  const baseFilteredStories = useMemo(() => {
     const q = trackSearch.trim().toLowerCase();
-    return ORDERED_STORY_LESSONS.filter((st) => {
-      const levelMatch =
-        storyLevelFilter === 'all' ||
-        st.level.toLowerCase() === storyLevelFilter.toLowerCase() ||
-        (storyLevelFilter === 'Advanced' && st.level === 'AI Engineer');
+    return ALL_ACADEMY_LESSONS.filter((st) => {
+      const trackMatch = storyTrackFilter === 'all' || st.trackId === storyTrackFilter;
       const queryMatch =
-        !q || `${st.title} ${st.moduleCode} ${st.level}`.toLowerCase().includes(q);
-      return levelMatch && queryMatch;
+        !q ||
+        `${st.title} ${st.moduleCode} ${st.level} ${st.scenes[0]?.headline ?? ''}`
+          .toLowerCase()
+          .includes(q);
+      return trackMatch && queryMatch;
     });
-  }, [storyLevelFilter, trackSearch]);
+  }, [storyTrackFilter, trackSearch]);
+
+  const filteredStories = useMemo(() => {
+    if (storyLevelFilter === 'all') return baseFilteredStories;
+    return baseFilteredStories.filter(
+      (st) => st.level.toLowerCase() === storyLevelFilter.toLowerCase()
+    );
+  }, [baseFilteredStories, storyLevelFilter]);
+
+  const visibleStories = useMemo(
+    () =>
+      trackSearch.trim()
+        ? filteredStories
+        : filteredStories.slice(0, visibleModuleCount),
+    [filteredStories, trackSearch, visibleModuleCount]
+  );
+
+  const levelCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: baseFilteredStories.length,
+      Beginner: 0,
+      Intermediate: 0,
+      Advanced: 0,
+      'AI Engineer': 0,
+    };
+    for (const st of baseFilteredStories) {
+      counts[st.level] = (counts[st.level] ?? 0) + 1;
+    }
+    return counts;
+  }, [baseFilteredStories]);
 
   const visibleConcepts = useMemo(() => {
     if (selectedStageId === 'all') return ACADEMY_CONCEPTS;
@@ -321,55 +310,6 @@ export function AcademySection({
       };
     });
   };
-
-  if (compact) {
-    return (
-      <section className="space-y-4">
-        <GlassCard3D className="overflow-hidden p-5 sm:p-7" strong tiltMax={1.4}>
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
-                <GraduationCap className="h-3.5 w-3.5 text-fuchsia-300" />
-                <span>Interactive 3D AI Academy · Scratch to AI Engineer</span>
-              </div>
-              <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
-                Understand How <span className="purple-text-gradient">Neural Nets, LLMs &amp; Agents</span> Work in 3D
-              </h2>
-              <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-                Orbit live 3D Neural Networks, Self-Attention beams, Gradient Descent valleys, Vector Galaxies, and RAG/MCP pipelines—plus play with a live Tokenizer, Temperature simulator, and earn AI Engineer XP.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
-                <span className="glass-inset rounded-xl px-3 py-1 text-purple-200">
-                  6 Mastery Stages
-                </span>
-                <span className="glass-inset rounded-xl px-3 py-1 text-sky-200">
-                  5 Interactive 3D Sims
-                </span>
-                <span className="glass-inset rounded-xl px-3 py-1 text-emerald-200">
-                  Live Quizzing &amp; XP ({totalXp} XP)
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-start gap-2.5 lg:items-end shrink-0">
-              <button
-                type="button"
-                onClick={onOpenFullAcademy}
-                className="purple-accent-btn inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold sm:text-sm active:scale-95"
-              >
-                <Brain className="h-4 w-4" />
-                Launch Interactive 3D Academy →
-              </button>
-              <span className="font-mono-num text-[11px] text-slate-400">
-                Current Rank: <strong className={rank.color}>{rank.label}</strong> ({masteryPct}% complete)
-              </span>
-            </div>
-          </div>
-        </GlassCard3D>
-      </section>
-    );
-  }
 
   return (
     <section className="space-y-7">
@@ -550,8 +490,8 @@ export function AcademySection({
             <input
               type="text"
               value={trackSearch}
-              onChange={(e) => setTrackSearch(e.target.value)}
-              placeholder="Search any AI topic: AIOps, RAG, LoRA, MCP..."
+              onChange={(e) => updateTrackSearch(e.target.value)}
+              placeholder={`Search all ${ALL_ACADEMY_LESSONS.length} modules: LoRA, MCP, FlashAttention...`}
               className="glass-inset w-full rounded-2xl py-2 pr-3 pl-9 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
             />
           </div>
@@ -560,12 +500,14 @@ export function AcademySection({
         {/* 8 Complete AI-Only Track Cards (inspired by AI Atlas Catalog!) */}
         <div className="no-scrollbar mt-4 flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
           {filteredTracks.map((trk) => {
-            const trackStories = ORDERED_STORY_LESSONS.filter((l) => l.trackId === trk.id);
+            const trackStories = ALL_ACADEMY_LESSONS.filter((l) => l.trackId === trk.id);
+            const totalScenesInTrack = trackStories.reduce((sum, l) => sum + l.scenes.length, 0);
             const doneInTrack = trackStories.filter((l) =>
               progress.completedStoryIds.includes(l.id)
             ).length;
             const totalInTrack = Math.max(1, trackStories.length);
             const pct = Math.round((doneInTrack / totalInTrack) * 100);
+            const isTrackSelected = storyTrackFilter === trk.id;
             return (
               <button
                 key={trk.id}
@@ -573,9 +515,12 @@ export function AcademySection({
                 onClick={() => {
                   setSelectedStageId(trk.stageMapping);
                   setVisualMode(trk.linkedVisualMode);
+                  selectStoryTrackFilter(trk.id);
                   setActiveStoryId(trk.featuredStoryId);
                 }}
-                className="glass-inset group flex w-[80vw] max-w-[290px] shrink-0 snap-start flex-col justify-between rounded-2xl p-4 text-left transition hover:-translate-y-0.5 hover:border-purple-400/60 hover:shadow-[0_0_24px_rgba(168,85,247,0.28)] sm:w-auto sm:max-w-none"
+                className={`glass-inset group flex w-[80vw] max-w-[290px] shrink-0 snap-start flex-col justify-between rounded-2xl p-4 text-left transition hover:-translate-y-0.5 hover:border-purple-400/60 hover:shadow-[0_0_24px_rgba(168,85,247,0.28)] sm:w-auto sm:max-w-none ${
+                  isTrackSelected ? 'border-purple-400/70 bg-purple-500/15' : ''
+                }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -585,7 +530,7 @@ export function AcademySection({
                       {trk.badgeText}
                     </span>
                     <span className="font-mono-num text-[10px] font-bold text-purple-300">
-                      {trk.modulesCount} mod · {trk.lessonsCount} les
+                      {trackStories.length} mod · {totalScenesInTrack} scenes
                     </span>
                   </div>
                   <h3 className="mt-2.5 font-display text-sm font-extrabold text-white group-hover:text-purple-200">
@@ -615,41 +560,80 @@ export function AcademySection({
 
         {/* Interactive Multi-Scene Story Cards Strip */}
         <div className="mt-5 border-t border-purple-400/15 pt-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
+          <div className="mb-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-white">
-                Interactive Visual Stories (Beginner → Advanced Modules + Audio Narrator)
+                {ALL_ACADEMY_LESSONS.length} Interactive Visual Modules (Beginner → AI Engineer + Audio Narrator)
               </span>
-              <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
-                {(['all', 'Beginner', 'Intermediate', 'Advanced'] as const).map((lvl) => (
+              <span className="font-mono-num text-[11px] text-purple-300">
+                {progress.completedStoryIds.length}/{ALL_ACADEMY_LESSONS.length} Modules Completed
+              </span>
+            </div>
+
+            {/* Track Filter Pills */}
+            <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => selectStoryTrackFilter('all')}
+                className={`shrink-0 rounded-xl px-2.5 py-1 text-[10px] font-bold transition ${
+                  storyTrackFilter === 'all'
+                    ? 'purple-accent-btn'
+                    : 'glass-pill text-slate-300 hover:text-white'
+                }`}
+              >
+                All Tracks ({ALL_ACADEMY_LESSONS.length})
+              </button>
+              {ALL_AI_TRACKS.map((t) => {
+                const count = ALL_ACADEMY_LESSONS.filter((l) => l.trackId === t.id).length;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => selectStoryTrackFilter(t.id)}
+                    className={`shrink-0 rounded-xl px-2.5 py-1 text-[10px] font-bold transition ${
+                      storyTrackFilter === t.id
+                        ? 'purple-accent-btn'
+                        : 'glass-pill text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {t.title.split(',')[0].split('&')[0].trim()} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Difficulty Filter Pills */}
+            <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+              {(['all', 'Beginner', 'Intermediate', 'Advanced', 'AI Engineer'] as const).map(
+                (lvl) => (
                   <button
                     key={lvl}
                     type="button"
-                    onClick={() => setStoryLevelFilter(lvl)}
+                    onClick={() => selectStoryLevelFilter(lvl)}
                     className={`shrink-0 rounded-xl px-2.5 py-1 text-[10px] font-bold transition ${
                       storyLevelFilter === lvl
                         ? 'purple-accent-btn'
                         : 'glass-pill text-slate-300 hover:text-white'
                     }`}
                   >
-                    {lvl === 'all' ? `All (${ORDERED_STORY_LESSONS.length})` : lvl}
+                    {lvl === 'all' ? `All Levels (${levelCounts.all})` : `${lvl} (${levelCounts[lvl] ?? 0})`}
                   </button>
-                ))}
-              </div>
+                )
+              )}
             </div>
-            <span className="font-mono-num text-[11px] text-purple-300">
-              {progress.completedStoryIds.length}/{ORDERED_STORY_LESSONS.length} Stories Completed
-            </span>
           </div>
+
           <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
-            {filteredStories.map((st) => {
+            {visibleStories.map((st) => {
               const done = progress.completedStoryIds.includes(st.id);
               const lvlBadgeCls =
                 st.level === 'Beginner'
                   ? 'bg-emerald-500/20 text-emerald-300'
                   : st.level === 'Intermediate'
                     ? 'bg-sky-500/20 text-sky-300'
-                    : 'bg-fuchsia-500/20 text-fuchsia-200';
+                    : st.level === 'Advanced'
+                      ? 'bg-amber-500/20 text-amber-200'
+                      : 'bg-fuchsia-500/20 text-fuchsia-200';
               return (
                 <button
                   key={st.id}
@@ -677,6 +661,44 @@ export function AcademySection({
               );
             })}
           </div>
+
+          {/* Progressive Pagination Controls */}
+          {!trackSearch.trim() && filteredStories.length > DEFAULT_VISIBLE_MODULES && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+              <span className="font-mono-num text-[11px] text-slate-400">
+                Showing {visibleStories.length} of {filteredStories.length} modules
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {visibleStories.length < filteredStories.length && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleModuleCount((c) => c + 24)}
+                      className="purple-accent-btn rounded-xl px-3.5 py-1.5 text-[11px] font-bold active:scale-95"
+                    >
+                      + Show {Math.min(24, filteredStories.length - visibleStories.length)} More Modules
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleModuleCount(filteredStories.length)}
+                      className="glass-pill rounded-xl px-3 py-1.5 text-[11px] font-semibold text-purple-200 hover:text-white"
+                    >
+                      Show All ({filteredStories.length})
+                    </button>
+                  </>
+                )}
+                {visibleModuleCount > DEFAULT_VISIBLE_MODULES && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleModuleCount(DEFAULT_VISIBLE_MODULES)}
+                    className="glass-pill rounded-xl px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white"
+                  >
+                    Collapse
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </GlassCard3D>
 

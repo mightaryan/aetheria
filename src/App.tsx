@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Box,
@@ -14,7 +14,7 @@ import {
   Video,
   Zap,
 } from 'lucide-react';
-import { AcademySection } from './components/AcademySection';
+import { AcademyCompactBanner } from './components/AcademyCompactBanner';
 import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
 import { CuteBuddyDock } from './components/CuteBuddyDock';
 import { DailyBriefModal } from './components/DailyBriefModal';
@@ -38,11 +38,17 @@ import { NewsSection } from './components/NewsSection';
 import { OffersSection } from './components/OffersSection';
 import { OneStopAiToolkit } from './components/OneStopAiToolkit';
 import { SavedSection } from './components/SavedSection';
-import { SearchResultsView } from './components/SearchResultsView';
 import { SkepticSection } from './components/SkepticSection';
 import { ToolsSection } from './components/ToolsSection';
 import { TricksSocialSection } from './components/TricksSocialSection';
 import { VideosSection } from './components/VideosSection';
+
+const AcademySection = lazy(() =>
+  import('./components/AcademySection').then((m) => ({ default: m.AcademySection }))
+);
+const SearchResultsView = lazy(() =>
+  import('./components/SearchResultsView').then((m) => ({ default: m.SearchResultsView }))
+);
 import type {
   AiVideoItem,
   NavTab,
@@ -339,18 +345,26 @@ export default function App() {
         {pulse && (
           <>
             {activeSearchQuery ? (
-              <SearchResultsView
-                query={activeSearchQuery}
-                results={searchResults}
-                isSearching={isSearching}
-                onSelectInspect={setInspectItem}
-                onOpenStory={(storyId) => {
-                  clearSearch();
-                  setPendingStoryId(storyId);
-                  setActiveTab('academy');
-                }}
-                onClear={clearSearch}
-              />
+              <Suspense
+                fallback={
+                  <GlassCard3D className="p-8 text-center text-xs text-purple-200" strong>
+                    Loading Search &amp; 95-module Curriculum Index…
+                  </GlassCard3D>
+                }
+              >
+                <SearchResultsView
+                  query={activeSearchQuery}
+                  results={searchResults}
+                  isSearching={isSearching}
+                  onSelectInspect={setInspectItem}
+                  onOpenStory={(storyId) => {
+                    clearSearch();
+                    setPendingStoryId(storyId);
+                    setActiveTab('academy');
+                  }}
+                  onClear={clearSearch}
+                />
+              </Suspense>
             ) : (
               <>
                 {/* Redesigned Hero Command Center */}
@@ -586,11 +600,7 @@ export default function App() {
                       onNavigate={setActiveTab}
                     />
 
-                    <AcademySection
-                      compact
-                      onOpenFullAcademy={() => setActiveTab('academy')}
-                      onNavigateTab={setActiveTab}
-                    />
+                    <AcademyCompactBanner onOpenFullAcademy={() => setActiveTab('academy')} />
 
                     <OneStopAiToolkit
                       compact
@@ -645,14 +655,22 @@ export default function App() {
                 )}
 
                 {activeTab === 'academy' && (
-                  <AcademySection
-                    onNavigateTab={setActiveTab}
-                    news={pulse.news}
-                    socialPosts={liveSocialPosts}
-                    onSelectInspect={setInspectItem}
-                    initialStoryId={pendingStoryId}
-                    onClearInitialStory={() => setPendingStoryId(null)}
-                  />
+                  <Suspense
+                    fallback={
+                      <GlassCard3D className="p-8 text-center text-xs text-purple-200" strong>
+                        Loading 95 Interactive 3D Modules &amp; Sims…
+                      </GlassCard3D>
+                    }
+                  >
+                    <AcademySection
+                      onNavigateTab={setActiveTab}
+                      news={pulse.news}
+                      socialPosts={liveSocialPosts}
+                      onSelectInspect={setInspectItem}
+                      initialStoryId={pendingStoryId}
+                      onClearInitialStory={() => setPendingStoryId(null)}
+                    />
+                  </Suspense>
                 )}
 
                 {activeTab === 'toolkit' && (

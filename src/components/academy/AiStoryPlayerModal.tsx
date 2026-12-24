@@ -23,9 +23,9 @@ import {
 } from 'lucide-react';
 import {
   ALL_AI_TRACKS,
-  ORDERED_STORY_LESSONS,
   type StoryLesson,
 } from '../../data/academyStories';
+import { ALL_ACADEMY_LESSONS } from '../../data/academyAllLessons';
 import type { AcademyVisualMode } from '../../data/academyCurriculum';
 import { StorySceneDiagram } from './StorySceneDiagram';
 
@@ -53,7 +53,7 @@ export function AiStoryPlayerModal({
   const lesson: StoryLesson | null = useMemo(
     () =>
       lessonId
-        ? ORDERED_STORY_LESSONS.find((l) => l.id === lessonId) ?? ORDERED_STORY_LESSONS[0]
+        ? ALL_ACADEMY_LESSONS.find((l) => l.id === lessonId) ?? ALL_ACADEMY_LESSONS[0]
         : null,
     [lessonId]
   );
@@ -63,6 +63,7 @@ export function AiStoryPlayerModal({
   const [mobilePane, setMobilePane] = useState<'stage' | 'explain' | 'syllabus'>('stage');
   const [syllabusOpen, setSyllabusOpen] = useState(true);
   const [syllabusQuery, setSyllabusQuery] = useState('');
+  const [syllabusTrackFilter, setSyllabusTrackFilter] = useState<string>('all');
   const [chosenQuizIdx, setChosenQuizIdx] = useState<number | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -160,10 +161,19 @@ export function AiStoryPlayerModal({
     setSceneIdx(Math.max(0, Math.min(lesson.scenes.length - 1, nextIdx)));
   };
 
-  const filteredLessons = ORDERED_STORY_LESSONS.filter((l) =>
-    !syllabusQuery.trim()
-      ? true
-      : `${l.title} ${l.moduleCode} ${l.level}`.toLowerCase().includes(syllabusQuery.toLowerCase())
+  const filteredLessons = useMemo(
+    () =>
+      ALL_ACADEMY_LESSONS.filter((l) => {
+        const trackMatch =
+          syllabusTrackFilter === 'all' || l.trackId === syllabusTrackFilter;
+        const queryMatch =
+          !syllabusQuery.trim() ||
+          `${l.title} ${l.moduleCode} ${l.level}`
+            .toLowerCase()
+            .includes(syllabusQuery.toLowerCase());
+        return trackMatch && queryMatch;
+      }),
+    [syllabusQuery, syllabusTrackFilter]
   );
 
   const isCompleted = completedStoryIds.includes(lesson.id);
@@ -256,7 +266,7 @@ export function AiStoryPlayerModal({
           {[
             { id: 'stage' as const, label: 'Visual Stage' },
             { id: 'explain' as const, label: 'Explain & Quiz' },
-            { id: 'syllabus' as const, label: `Lessons (${ORDERED_STORY_LESSONS.length})` },
+            { id: 'syllabus' as const, label: `Modules (${ALL_ACADEMY_LESSONS.length})` },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -283,7 +293,7 @@ export function AiStoryPlayerModal({
               <div className="flex items-center justify-between text-xs">
                 <span className="font-display font-bold text-white">Beginner → Advanced Path</span>
                 <span className="font-mono-num text-[11px] text-purple-300">
-                  {completedStoryIds.length}/{ORDERED_STORY_LESSONS.length} done
+                  {completedStoryIds.length}/{ALL_ACADEMY_LESSONS.length} done
                 </span>
               </div>
 
@@ -291,9 +301,23 @@ export function AiStoryPlayerModal({
                 type="text"
                 value={syllabusQuery}
                 onChange={(e) => setSyllabusQuery(e.target.value)}
-                placeholder="Filter story lessons..."
+                placeholder="Filter 95 AI modules..."
                 className="glass-inset mt-2.5 w-full rounded-xl px-3 py-1.5 text-base text-white placeholder-slate-400 outline-none focus:border-purple-400 sm:text-xs"
               />
+
+              <select
+                value={syllabusTrackFilter}
+                onChange={(e) => setSyllabusTrackFilter(e.target.value)}
+                aria-label="Filter syllabus by track"
+                className="glass-inset mt-2 w-full rounded-xl bg-[#0b0618] px-2.5 py-1.5 text-[11px] font-semibold text-purple-200 outline-none focus:border-purple-400"
+              >
+                <option value="all">All 8 Tracks ({ALL_ACADEMY_LESSONS.length} modules)</option>
+                {ALL_AI_TRACKS.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title} ({ALL_ACADEMY_LESSONS.filter((l) => l.trackId === t.id).length})
+                  </option>
+                ))}
+              </select>
 
               <div className="mt-3 flex-1 space-y-1.5 overflow-y-auto pr-1">
                 {filteredLessons.map((item) => {

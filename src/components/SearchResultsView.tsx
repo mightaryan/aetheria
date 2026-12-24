@@ -1,5 +1,5 @@
 import { BookOpen, Globe2, GraduationCap, Loader2, Play, Search, X } from 'lucide-react';
-import { ORDERED_STORY_LESSONS } from '../data/academyStories';
+import { ALL_ACADEMY_LESSONS } from '../data/academyAllLessons';
 import type { SearchResponse } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { GlassCard3D } from './GlassCard3D';
@@ -23,8 +23,10 @@ export function SearchResultsView({
   onClear,
 }: SearchResultsViewProps) {
   const qLower = query.trim().toLowerCase();
-  const matchedStories = ORDERED_STORY_LESSONS.filter((st) =>
-    `${st.title} ${st.moduleCode} ${st.level}`.toLowerCase().includes(qLower)
+  const matchedStories = ALL_ACADEMY_LESSONS.filter((st) =>
+    `${st.title} ${st.moduleCode} ${st.level} ${st.scenes[0]?.headline ?? ''}`
+      .toLowerCase()
+      .includes(qLower)
   );
   const local = results?.localMatches;
   const totalLocal = local
@@ -70,10 +72,13 @@ export function SearchResultsView({
         <div className="space-y-2.5">
           <h3 className="font-display flex items-center gap-2 text-base font-bold text-white">
             <GraduationCap className="h-4 w-4 text-fuchsia-300" />
-            <span>Interactive 3D Learning Lessons ({matchedStories.length})</span>
+            <span>
+              Interactive 3D Learning Modules ({matchedStories.length}
+              {matchedStories.length > 9 ? ' · showing top 9' : ''})
+            </span>
           </h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {matchedStories.map((st) => (
+            {matchedStories.slice(0, 9).map((st) => (
               <GlassCard3D
                 key={st.id}
                 onClick={() => onOpenStory(st.id)}
