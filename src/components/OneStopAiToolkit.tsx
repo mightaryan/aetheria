@@ -738,7 +738,13 @@ export function OneStopAiToolkit({
             </span>
           </GlassCard3D>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={
+              compact
+                ? 'no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3'
+                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+            }
+          >
             {mergedPrompts.map((p) => {
               const copied = copiedKey === p.id;
               const saved = isSaved ? isSaved(p.id) : false;
@@ -746,7 +752,9 @@ export function OneStopAiToolkit({
                 <GlassCard3D
                   key={p.id}
                   onClick={() => setStudioPrompt(p)}
-                  className="overflow-hidden p-5"
+                  className={`overflow-hidden p-4 sm:p-5 ${
+                    compact ? 'w-[82vw] max-w-[305px] shrink-0 snap-start sm:w-auto sm:max-w-none' : ''
+                  }`}
                 >
                   <div className="flex h-full flex-col justify-between">
                     <div>

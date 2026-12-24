@@ -1,4 +1,4 @@
-import { type RefObject } from 'react';
+import { type RefObject, useState } from 'react';
 import {
   Activity,
   Bookmark,
@@ -73,11 +73,14 @@ export function HeaderDock({
   onToggleAutopilot,
   onOpenHealth,
 }: HeaderDockProps) {
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const mins = Math.floor(nextSyncInSec / 60);
   const secs = String(nextSyncInSec % 60).padStart(2, '0');
+  const showSearchForm = mobileSearchOpen || Boolean(searchQuery);
+
   return (
-    <header className="sticky top-2 z-40 mx-auto max-w-7xl px-2.5 sm:top-2.5 sm:px-6">
-      <div className="glass-surface-strong rounded-2xl px-3 py-2 sm:rounded-[26px] sm:px-5 sm:py-2.5">
+    <header className="sticky top-0 z-40 mx-auto max-w-7xl px-0 sm:px-6 md:top-2.5">
+      <div className="glass-surface-strong rounded-b-2xl border-t-0 px-3 py-2 md:rounded-[26px] md:border-t md:px-5 md:py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <button
@@ -100,23 +103,29 @@ export function HeaderDock({
                 <span className="font-display text-sm font-extrabold tracking-tight text-white sm:text-lg">
                   Aetheria
                 </span>
-                <span className="hidden rounded-full border border-purple-400/35 bg-purple-500/20 px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase tracking-wider text-purple-200 xs:inline-block sm:inline-block">
+                <span className="hidden rounded-full border border-purple-400/35 bg-purple-500/20 px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase tracking-wider text-purple-200 sm:inline-block">
                   AI Pulse
                 </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-emerald-300 md:hidden">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {liveSources}
+                </span>
               </div>
-              <p className="hidden text-[11px] font-medium text-slate-400 sm:block">
+              <p className="hidden text-[11px] font-medium text-slate-400 md:block">
                 {toolsCount}+ Tools · Hugging Face · Market · News · Offers · YouTube
               </p>
             </div>
           </button>
 
-          {/* Search Input */}
+          {/* Search Input — always visible on lg+, toggleable compact drawer on mobile */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               onSubmitSearch();
             }}
-            className="order-3 flex w-full items-center gap-1.5 sm:gap-2 lg:order-2 lg:w-auto lg:min-w-[330px] lg:flex-1 lg:max-w-md"
+            className={`order-3 w-full items-center gap-1.5 sm:gap-2 lg:order-2 lg:flex lg:w-auto lg:min-w-[330px] lg:flex-1 lg:max-w-md ${
+              showSearchForm ? 'flex pt-1 md:pt-0' : 'hidden md:flex'
+            }`}
           >
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-purple-300 sm:left-3.5" />
@@ -125,7 +134,7 @@ export function HeaderDock({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search AI tools, news, videos..."
+                placeholder="Search tools, 3D academy, news..."
                 className="glass-inset w-full rounded-xl py-2 pr-8 pl-9 text-base text-white placeholder-slate-400 outline-none transition focus:border-purple-400 focus:ring-4 focus:ring-purple-500/20 sm:rounded-2xl sm:py-2.5 sm:pr-9 sm:pl-10 sm:text-sm"
               />
               {searchQuery && (
@@ -141,28 +150,50 @@ export function HeaderDock({
             </div>
             <button
               type="submit"
-              className="purple-accent-btn shrink-0 rounded-xl px-3 py-2 text-xs font-semibold sm:rounded-2xl sm:px-4 sm:py-2.5"
+              className="purple-accent-btn shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold sm:rounded-2xl sm:px-4 sm:py-2.5"
             >
               <span className="hidden sm:inline">Live </span>Search
             </button>
           </form>
 
-          {/* Live Health & Sync Actions */}
+          {/* Actions: minimalist icons on mobile, full status pills on md+ */}
           <div className="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 lg:order-3">
             <button
               type="button"
+              onClick={() => {
+                setMobileSearchOpen((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    window.setTimeout(() => searchInputRef?.current?.focus(), 60);
+                  }
+                  return next;
+                });
+              }}
+              aria-label="Toggle search bar"
+              className={`glass-pill flex h-8 w-8 items-center justify-center rounded-xl transition md:hidden ${
+                showSearchForm ? 'border-purple-400/60 bg-purple-500/20 text-white' : 'text-slate-200'
+              }`}
+            >
+              {showSearchForm && !searchQuery ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Search className="h-4 w-4 text-purple-200" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenHealth}
-              className="glass-pill flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-purple-400/50 hover:text-white sm:gap-2 sm:rounded-2xl sm:px-3 sm:py-2 sm:text-xs"
+              className="glass-pill hidden items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-purple-400/50 hover:text-white md:flex"
               title="Inspect live feed status and latency"
             >
-              <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
+              <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 sm:h-2.5 sm:w-2.5" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
               </span>
-              <Activity className="hidden h-3.5 w-3.5 text-purple-300 sm:block" />
+              <Activity className="h-3.5 w-3.5 text-purple-300" />
               <span className="font-mono-num">
-                {liveSources}/{totalSources}
-                <span className="hidden sm:inline"> Live</span>
+                {liveSources}/{totalSources} Live
               </span>
             </button>
 
@@ -170,7 +201,7 @@ export function HeaderDock({
               type="button"
               onClick={onToggleAutopilot}
               title={autopilotEnabled ? 'Autopilot ON: auto-syncs every 2 min, on focus & reconnect' : 'Autopilot paused — click to resume'}
-              className={`glass-pill flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition sm:rounded-2xl sm:px-3 sm:py-2 sm:text-xs ${
+              className={`glass-pill hidden items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold transition md:flex ${
                 autopilotEnabled
                   ? 'border-emerald-400/35 text-emerald-200 hover:border-emerald-400/60'
                   : 'text-slate-400 hover:text-white'
@@ -182,8 +213,7 @@ export function HeaderDock({
                 }`}
               />
               <span className="font-mono-num">
-                <span className="hidden sm:inline">{autopilotEnabled ? 'Autopilot ' : 'Autopilot '}</span>
-                {autopilotEnabled ? `${mins}:${secs}` : 'Off'}
+                {autopilotEnabled ? `Autopilot ${mins}:${secs}` : 'Autopilot Off'}
               </span>
             </button>
 
@@ -191,7 +221,7 @@ export function HeaderDock({
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="glass-pill flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white disabled:opacity-60 sm:rounded-2xl sm:px-3 sm:py-2"
+              className="glass-pill flex h-8 w-8 items-center justify-center rounded-xl text-purple-200 transition hover:border-purple-400/50 hover:text-white disabled:opacity-60 md:h-auto md:w-auto md:gap-1.5 md:rounded-2xl md:px-3 md:py-2 md:text-xs md:font-semibold"
               title="Manual sync now"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -200,10 +230,10 @@ export function HeaderDock({
           </div>
         </div>
 
-        {/* Navigation Pills — swipeable horizontal rail on mobile, wrapped dock on md+ */}
+        {/* Navigation Pills — hidden on mobile (MobileBottomNav handles nav natively), visible on md+ */}
         <nav
           aria-label="Primary sections"
-          className="no-scrollbar mt-2.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:mt-3 md:flex-wrap"
+          className="no-scrollbar mt-3 hidden flex-wrap items-center gap-1.5 pb-0.5 md:flex"
         >
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;

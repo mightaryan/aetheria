@@ -1,0 +1,16 @@
+{
+  "name": "Aetheria AI Pulse",
+  "short_name": "Aetheria AI",
+  "description": "One-stop AI intelligence & 3D AI learning app",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070511",
+  "theme_color": "#070511",
+  "icons": [
+    {
+      "src": "/images/mascot-fox.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -74,12 +74,12 @@ export function MascotShowcaseStrip({
         <span className="text-xs text-slate-400">Click any companion to jump into their hub</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
         {companions.map((c) => (
           <GlassCard3D
             key={c.id}
             onClick={() => onNavigate(c.tab)}
-            className="p-3.5"
+            className="w-[74vw] max-w-[260px] shrink-0 snap-start p-3.5 sm:w-auto sm:max-w-none"
             tiltMax={6}
           >
             <div className="flex items-center gap-3">

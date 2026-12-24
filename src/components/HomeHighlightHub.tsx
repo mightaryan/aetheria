@@ -42,9 +42,12 @@ export function HomeHighlightHub({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:pb-0">
         {/* Column 1: Trending Models & Market Pulse */}
-        <GlassCard3D className="flex flex-col justify-between p-5" strong>
+        <GlassCard3D
+          className="flex w-[86vw] max-w-[330px] shrink-0 snap-start flex-col justify-between p-4 sm:p-5 lg:w-auto lg:max-w-none"
+          strong
+        >
           <div>
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -101,7 +104,10 @@ export function HomeHighlightHub({
         </GlassCard3D>
 
         {/* Column 2: Antigravity / Claude Tricks & Reality Watch */}
-        <GlassCard3D className="flex flex-col justify-between p-5" strong>
+        <GlassCard3D
+          className="flex w-[86vw] max-w-[330px] shrink-0 snap-start flex-col justify-between p-4 sm:p-5 lg:w-auto lg:max-w-none"
+          strong
+        >
           <div>
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -181,7 +187,10 @@ export function HomeHighlightHub({
         </GlassCard3D>
 
         {/* Column 3: Free AI Credits & Perks */}
-        <GlassCard3D className="flex flex-col justify-between p-5" strong>
+        <GlassCard3D
+          className="flex w-[86vw] max-w-[330px] shrink-0 snap-start flex-col justify-between p-4 sm:p-5 lg:w-auto lg:max-w-none"
+          strong
+        >
           <div>
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">

@@ -26,6 +26,7 @@ import { LogoEcosystemStrip } from './components/LogoEcosystemStrip';
 import { MarketSection } from './components/MarketSection';
 import { MarketTicker } from './components/MarketTicker';
 import { MascotShowcaseStrip } from './components/MascotShowcaseStrip';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import {
   type InspectPayload,
   QuickInspectModal,
@@ -293,7 +294,7 @@ export default function App() {
 
       {pulse?.ticker && <MarketTicker items={pulse.ticker} onSelectInspect={setInspectItem} />}
 
-      <main className="mx-auto mt-4 max-w-7xl space-y-8 px-3 sm:mt-6 sm:space-y-12 sm:px-6">
+      <main className="mx-auto mt-3 max-w-7xl space-y-6 px-3 sm:mt-6 sm:space-y-12 sm:px-6">
         {/* Loading Skeleton */}
         {loading && !pulse && (
           <GlassCard3D className="p-8" strong>
@@ -342,22 +343,25 @@ export default function App() {
                 {activeTab === 'all' && (
                   <GlassCard3D className="p-4 sm:p-7 lg:p-9" strong tiltMax={2.2}>
                     <div className="grid grid-cols-1 items-center gap-5 sm:gap-6 md:grid-cols-12">
-                      <div className="space-y-5 md:col-span-7">
-                        <div className="inline-flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
-                            <Sparkles className="h-3.5 w-3.5 text-purple-300" />
-                            Live AI Command Center
-                          </span>
-                          <span className="glass-inset font-mono-num rounded-full px-3 py-1 text-[11px] font-semibold text-slate-300">
-                            Synced {formatRelativeTime(pulse.fetchedAt)}
-                          </span>
+                      <div className="space-y-3.5 sm:space-y-5 md:col-span-7">
+                        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-200 sm:px-3 sm:py-1 sm:text-[11px]">
+                              <Sparkles className="h-3 w-3 text-purple-300 sm:h-3.5 sm:w-3.5" />
+                              <span className="sm:hidden">Live Pulse</span>
+                              <span className="hidden sm:inline">Live AI Command Center</span>
+                            </span>
+                            <span className="glass-inset font-mono-num rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-300 sm:px-3 sm:py-1 sm:text-[11px]">
+                              {formatRelativeTime(pulse.fetchedAt)}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             onClick={handleSurpriseDiscovery}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 px-3 py-1 text-[11px] font-bold text-fuchsia-200 transition hover:bg-fuchsia-500/35"
+                            className="inline-flex items-center gap-1 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 px-2.5 py-0.5 text-[10px] font-bold text-fuchsia-200 transition hover:bg-fuchsia-500/35 sm:px-3 sm:py-1 sm:text-[11px]"
                           >
                             <Shuffle className="h-3 w-3" />
-                            Surprise Discovery
+                            Surprise
                           </button>
                         </div>
 
@@ -366,7 +370,10 @@ export default function App() {
                           <span className="purple-text-gradient">AI Right Now</span>
                         </h1>
 
-                        <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                        <p className="text-xs leading-relaxed text-slate-300 sm:hidden">
+                          {pulse.stats.toolsCount}+ AI tools, 3D AI academy, live news, offers &amp; shorts in one dark-glass app.
+                        </p>
+                        <p className="hidden max-w-2xl text-base leading-relaxed text-slate-300 sm:block">
                           Your one-stop AI intelligence desk — explore{' '}
                           <strong className="text-white">{pulse.stats.toolsCount}+ live AI tools</strong>,
                           read breaking articles inside the app, grab free developer credits, and
@@ -374,7 +381,7 @@ export default function App() {
                         </p>
 
                         {/* Primary Reader Action CTAs */}
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
                           {leadHeadline && (
                             <button
                               type="button"
@@ -393,24 +400,24 @@ export default function App() {
                                   kind: 'news',
                                 })
                               }
-                              className="purple-accent-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold active:scale-95"
+                              className="purple-accent-btn inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-xs font-bold active:scale-95 sm:px-4"
                             >
-                              <BookOpen className="h-3.5 w-3.5" />
-                              Read Top Story In-App
+                              <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">Read Top Story</span>
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => setActiveTab('academy')}
-                            className="glass-pill inline-flex items-center gap-1.5 rounded-2xl border-purple-400/50 bg-purple-500/20 px-4 py-2.5 text-xs font-bold text-purple-100 active:scale-95"
+                            className="glass-pill inline-flex items-center justify-center gap-1.5 rounded-2xl border-purple-400/50 bg-purple-500/20 px-3 py-2.5 text-xs font-bold text-purple-100 active:scale-95 sm:px-4"
                           >
-                            <GraduationCap className="h-3.5 w-3.5 text-fuchsia-300" />
-                            Learn AI 3D (0 → Engineer)
+                            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-fuchsia-300" />
+                            <span className="truncate">Learn AI 3D</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setActiveTab('toolkit')}
-                            className="glass-pill inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-purple-100 active:scale-95"
+                            className="glass-pill hidden items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-purple-100 active:scale-95 sm:inline-flex"
                           >
                             <Compass className="h-3.5 w-3.5 text-purple-300" />
                             Find Best AI Tool
@@ -418,7 +425,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setActiveTab('videos')}
-                            className="glass-pill inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 active:scale-95"
+                            className="glass-pill hidden items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 active:scale-95 sm:inline-flex"
                           >
                             <Video className="h-3.5 w-3.5 text-fuchsia-300" />
                             60s AI Shorts
@@ -444,90 +451,90 @@ export default function App() {
                                 kind: 'news',
                               })
                             }
-                            className="glass-inset block w-full rounded-2xl p-4 text-left transition hover:border-purple-400/50 active:scale-[0.99]"
+                            className="glass-inset block w-full rounded-2xl p-3 text-left transition hover:border-purple-400/50 active:scale-[0.99] sm:p-4"
                           >
-                            <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wide text-purple-300">
-                                <Zap className="h-3.5 w-3.5 text-fuchsia-400" />
+                            <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
+                              <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wide text-purple-300">
+                                <Zap className="h-3 w-3 text-fuchsia-400 sm:h-3.5 sm:w-3.5" />
                                 Top Signal · {leadHeadline.source}
                               </span>
                               <span className="font-mono-num text-slate-400">
                                 {formatRelativeTime(leadHeadline.publishedAt)}
                               </span>
                             </div>
-                            <div className="mt-1.5 flex items-center justify-between gap-3 font-display text-sm font-bold text-white transition hover:text-purple-300 sm:text-base">
+                            <div className="mt-1 flex items-center justify-between gap-2.5 font-display text-xs font-bold text-white transition hover:text-purple-300 sm:mt-1.5 sm:text-base">
                               <span className="line-clamp-2">{leadHeadline.title}</span>
                               <BookOpen className="h-4 w-4 shrink-0 text-purple-300" />
                             </div>
                           </button>
                         )}
 
-                        {/* Compact 5-Tile Bento KPI Jump Row */}
-                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                        {/* Compact Bento KPI Row: horizontal 1-line rail on mobile, 5-column grid on sm+ */}
+                        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-0.5 sm:grid sm:grid-cols-5 sm:gap-2.5 sm:overflow-visible sm:pb-0">
                           <button
                             type="button"
                             onClick={() => setActiveTab('tools')}
-                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
                           >
                             <Cpu className="h-4 w-4 text-purple-300" />
-                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
                               {pulse.stats.toolsCount}
                             </div>
-                            <div className="text-[11px] font-semibold text-slate-400">AI Tools</div>
+                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">AI Tools</div>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setActiveTab('huggingface')}
-                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
                           >
                             <Box className="h-4 w-4 text-indigo-300" />
-                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
                               {pulse.stats.hfSpacesCount ?? hfSpaces.length}
                             </div>
-                            <div className="text-[11px] font-semibold text-slate-400">HF Spaces</div>
+                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">HF Spaces</div>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setActiveTab('market')}
-                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
                           >
                             <TrendingUp className="h-4 w-4 text-violet-300" />
-                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
                               {pulse.stats.modelsCount}
                             </div>
-                            <div className="text-[11px] font-semibold text-slate-400">HF Models</div>
+                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">HF Models</div>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setActiveTab('offers')}
-                            className="glass-inset rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50"
+                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
                           >
                             <Gift className="h-4 w-4 text-fuchsia-300" />
-                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
                               {pulse.stats.offersCount}
                             </div>
-                            <div className="text-[11px] font-semibold text-slate-400">AI Offers</div>
+                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">AI Offers</div>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setActiveTab('videos')}
-                            className="glass-inset col-span-2 rounded-2xl p-3 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:col-span-1"
+                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
                           >
                             <Video className="h-4 w-4 text-purple-300" />
-                            <div className="font-mono-num mt-1.5 text-lg font-extrabold text-white">
+                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
                               {pulse.stats.videosCount}
                             </div>
-                            <div className="text-[11px] font-semibold text-slate-400">AI Videos</div>
+                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">AI Videos</div>
                           </button>
                         </div>
                       </div>
 
-                      {/* 3D Holographic Crystal Core */}
-                      <div className="md:col-span-5">
+                      {/* 3D Holographic Crystal Core — desktop showcase */}
+                      <div className="hidden md:col-span-5 md:block">
                         <HeroCrystal3D
                           liveSources={pulse.stats.liveSources}
                           totalSources={pulse.stats.totalSources}
@@ -711,7 +718,7 @@ export default function App() {
       </main>
 
       {/* Dark Glass Footer */}
-      <footer className="mx-auto mt-12 max-w-7xl px-3 pb-16 sm:mt-16 sm:px-6 sm:pb-0">
+      <footer className="mx-auto mt-10 max-w-7xl px-3 pb-24 sm:mt-16 sm:px-6 md:pb-8">
         <div className="glass-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-xs text-slate-300 sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-purple-300" />
@@ -751,6 +758,23 @@ export default function App() {
           clearSearch();
           setActiveTab(tab);
         }}
+      />
+
+      <MobileBottomNav
+        activeTab={activeTab}
+        onTabChange={(tab) => {
+          clearSearch();
+          setActiveTab(tab);
+        }}
+        liveSources={pulse?.stats.liveSources ?? 0}
+        totalSources={pulse?.stats.totalSources ?? 43}
+        savedCount={bookmarks.length}
+        autopilotEnabled={autopilotEnabled}
+        nextSyncInSec={nextSyncInSec}
+        isRefreshing={isRefreshing}
+        onToggleAutopilot={() => setAutopilotEnabled((v) => !v)}
+        onRefresh={() => loadPulse(true)}
+        onOpenHealth={() => setHealthOpen(true)}
       />
 
       <VideoTheatreModal video={playingVideo} onClose={() => setPlayingVideo(null)} />

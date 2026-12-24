@@ -152,11 +152,22 @@ export function VideosSection({
           </p>
         </GlassCard3D>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={
+            compact
+              ? 'no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3'
+              : 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'
+          }
+        >
           {visible.map((video) => {
             const saved = isSaved(video.id);
             return (
-              <GlassCard3D key={video.id} className="overflow-hidden p-3.5">
+              <GlassCard3D
+                key={video.id}
+                className={`overflow-hidden p-3.5 ${
+                  compact ? 'w-[80vw] max-w-[295px] shrink-0 snap-start sm:w-auto sm:max-w-none' : ''
+                }`}
+              >
                 <div className="flex h-full flex-col justify-between">
                   <div>
                     {/* Thumbnail with Inline Theatre Play Trigger */}

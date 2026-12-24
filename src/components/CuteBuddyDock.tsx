@@ -44,7 +44,7 @@ export function CuteBuddyDock({
   }, []);
 
   return (
-    <div className="fixed right-3 bottom-3 z-40 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6 sm:gap-2.5">
+    <div className="fixed right-3 bottom-[74px] z-40 flex flex-col items-end gap-2 md:right-6 md:bottom-6 md:gap-2.5">
       {open && (
         <div className="glass-surface-strong w-72 max-w-[calc(100vw-24px)] rounded-2xl p-3.5 shadow-2xl sm:w-80 sm:rounded-3xl sm:p-4">
           <div className="flex items-start justify-between gap-2">
