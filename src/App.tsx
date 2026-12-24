@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Box,
+  Compass,
   Cpu,
   Gift,
   Newspaper,
@@ -17,6 +18,7 @@ import { CuteBuddyDock } from './components/CuteBuddyDock';
 import { GlassCard3D } from './components/GlassCard3D';
 import { HeaderDock } from './components/HeaderDock';
 import { HeroCrystal3D } from './components/HeroCrystal3D';
+import { HomeHighlightHub } from './components/HomeHighlightHub';
 import { HuggingFaceHubSection } from './components/HuggingFaceHubSection';
 import { LogoEcosystemStrip } from './components/LogoEcosystemStrip';
 import { MarketSection } from './components/MarketSection';
@@ -363,11 +365,55 @@ export default function App() {
                         </h1>
 
                         <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                          Production-grade dark 3D glass radar tracking{' '}
-                          <strong className="text-white">{pulse.stats.toolsCount}+ AI tools</strong>,{' '}
-                          live Hugging Face Spaces &amp; open-weight models, market shifts,
-                          critical reality checks, developer offers, and YouTube AI drops.
+                          Your one-stop AI intelligence desk — explore{' '}
+                          <strong className="text-white">{pulse.stats.toolsCount}+ live AI tools</strong>,
+                          read breaking articles inside the app, grab free developer credits, and
+                          learn with 60-second visual explainers.
                         </p>
+
+                        {/* Primary Reader Action CTAs */}
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          {leadHeadline && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInspectItem({
+                                  id: leadHeadline.id,
+                                  title: leadHeadline.title,
+                                  summary: leadHeadline.summary,
+                                  url: leadHeadline.url,
+                                  discussionUrl: leadHeadline.discussionUrl,
+                                  source: leadHeadline.source,
+                                  author: leadHeadline.author,
+                                  publishedAt: leadHeadline.publishedAt,
+                                  tags: leadHeadline.tags,
+                                  imageUrl: leadHeadline.imageUrl,
+                                  kind: 'news',
+                                })
+                              }
+                              className="purple-accent-btn inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold active:scale-95"
+                            >
+                              <BookOpen className="h-3.5 w-3.5" />
+                              Read Top Story In-App
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('toolkit')}
+                            className="glass-pill inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-purple-100 active:scale-95"
+                          >
+                            <Compass className="h-3.5 w-3.5 text-purple-300" />
+                            Find Best AI Tool
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('videos')}
+                            className="glass-pill inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 active:scale-95"
+                          >
+                            <Video className="h-3.5 w-3.5 text-fuchsia-300" />
+                            60s AI Shorts
+                          </button>
+                        </div>
 
                         {/* Top Breaking Spotlight (Opens in In-App Reader) */}
                         {leadHeadline && (
@@ -516,6 +562,15 @@ export default function App() {
                       onSeeAll={() => setActiveTab('news')}
                     />
 
+                    <ToolsSection
+                      tools={pulse.tools}
+                      compact
+                      onSelectInspect={setInspectItem}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('tools')}
+                    />
+
                     <VideosSection
                       videos={pulse.videos.items}
                       channels={pulse.videos.channels}
@@ -526,61 +581,13 @@ export default function App() {
                       onSeeAll={() => setActiveTab('videos')}
                     />
 
-                    <HuggingFaceHubSection
-                      spaces={hfSpaces}
-                      models={hfModels}
-                      datasets={hfDatasets}
-                      compact
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('huggingface')}
-                    />
-
-                    <ToolsSection
-                      tools={pulse.tools}
-                      compact
+                    <HomeHighlightHub
+                      topModels={hfModels}
+                      topTricks={curatedTricks}
+                      skepticSignals={skepticSignals}
+                      topOffers={pulse.offers.all}
+                      onNavigate={setActiveTab}
                       onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('tools')}
-                    />
-
-                    <TricksSocialSection
-                      curatedTricks={curatedTricks}
-                      liveSocialPosts={liveSocialPosts}
-                      xSearchTopics={xSearchTopics}
-                      compact
-                      onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('tricks')}
-                    />
-
-                    <MarketSection
-                      topModels={pulse.market.topModels}
-                      topRepos={pulse.market.topRepos}
-                      marketNews={pulse.market.marketNews}
-                      sectorPulse={pulse.market.sectorPulse}
-                      compact
-                      onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('market')}
-                    />
-
-                    <SkepticSection
-                      signals={skepticSignals}
-                      compact
-                      onSelectInspect={setInspectItem}
-                      onSeeAll={() => setActiveTab('skeptic')}
-                    />
-
-                    <OffersSection
-                      offers={pulse.offers.all}
-                      compact
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('offers')}
                     />
                   </>
                 )}

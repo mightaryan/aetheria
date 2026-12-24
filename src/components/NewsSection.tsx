@@ -97,7 +97,7 @@ export function NewsSection({
     );
   }, [news, filter]);
 
-  const visible = compact ? filtered.slice(0, 6) : filtered;
+  const visible = compact ? filtered.slice(0, 4) : filtered;
 
   const openInReader = (item: AiNewsItem) => {
     onSelectInspect?.({

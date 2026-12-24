@@ -74,8 +74,8 @@ export function HeaderDock({
   const mins = Math.floor(nextSyncInSec / 60);
   const secs = String(nextSyncInSec % 60).padStart(2, '0');
   return (
-    <header className="sticky top-3 z-40 mx-auto max-w-7xl px-4 sm:px-6">
-      <div className="glass-surface-strong rounded-[28px] px-4 py-3 sm:px-5">
+    <header className="sticky top-2.5 z-40 mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="glass-surface-strong rounded-[26px] px-4 py-2.5 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <button
@@ -208,10 +208,10 @@ export function HeaderDock({
                 key={id}
                 type="button"
                 onClick={() => onTabChange(id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-transform ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                   active
                     ? 'purple-accent-btn'
-                    : 'border border-purple-400/20 bg-white/5 text-slate-300 hover:border-purple-400/45 hover:bg-purple-500/15 hover:text-white'
+                    : 'border border-purple-400/20 bg-white/5 text-slate-300 hover:border-purple-300/60 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_18px_rgba(168,85,247,0.35)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />

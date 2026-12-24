@@ -28,7 +28,7 @@ export function GlassCard3D({
     const rotateY = (px - 0.5) * (tiltMax * 2);
     const rotateX = (0.5 - py) * (tiltMax * 2);
     setTransform(
-      `perspective(1150px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(8px)`
+      `perspective(1150px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(10px)`
     );
     setGlare({ x: px * 100, y: py * 100, opacity: 1 });
   };
@@ -39,7 +39,7 @@ export function GlassCard3D({
   };
 
   const glareStyle: CSSProperties = {
-    background: `radial-gradient(circle 300px at ${glare.x}% ${glare.y}%, rgba(192,132,252,0.22), rgba(139,92,246,0.08) 45%, transparent 75%)`,
+    background: `radial-gradient(circle 340px at ${glare.x}% ${glare.y}%, rgba(216,180,254,0.34), rgba(168,85,247,0.14) 48%, transparent 76%)`,
     opacity: glare.opacity,
   };
 
@@ -58,7 +58,9 @@ export function GlassCard3D({
       }}
       className={`group relative overflow-hidden rounded-3xl ${
         strong ? 'glass-surface-strong' : 'glass-surface'
-      } hover:border-purple-400/55 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      } hover:border-purple-300/75 hover:shadow-[0_0_42px_-6px_rgba(168,85,247,0.52),0_26px_60px_-16px_rgba(0,0,0,0.85)] ${
+        onClick ? 'cursor-pointer active:scale-[0.99]' : ''
+      } ${className}`}
     >
       {/* Dynamic specular purple-crystal glass sheen */}
       <div
@@ -66,9 +68,9 @@ export function GlassCard3D({
         style={glareStyle}
         aria-hidden="true"
       />
-      {/* Top specular crystal edge highlight */}
+      {/* Top specular crystal rim highlight */}
       <div
-        className="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-purple-200/45 to-transparent"
+        className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-200/50 to-transparent transition duration-300 group-hover:via-fuchsia-300/95"
         aria-hidden="true"
       />
       <div className="relative z-10 h-full">{children}</div>

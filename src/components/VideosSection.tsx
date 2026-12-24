@@ -42,7 +42,7 @@ export function VideosSection({
     return list;
   }, [videos, selectedChannel, formatFilter]);
 
-  const visible = compact ? filtered.slice(0, 6) : filtered;
+  const visible = compact ? filtered.slice(0, 3) : filtered;
   const shortsCount = useMemo(() => videos.filter((v) => v.isShort).length, [videos]);
   const explainersCount = useMemo(() => videos.filter((v) => v.isExplainer).length, [videos]);
 

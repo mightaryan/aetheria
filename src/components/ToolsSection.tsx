@@ -64,7 +64,7 @@ export function ToolsSection({
     return list;
   }, [tools, filter, localQuery]);
 
-  const visible = compact ? filtered.slice(0, 9) : filtered.slice(0, visibleLimit);
+  const visible = compact ? filtered.slice(0, 6) : filtered.slice(0, visibleLimit);
 
   return (
     <section className="space-y-5">
