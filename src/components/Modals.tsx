@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Activity,
   Bookmark,
@@ -27,9 +28,9 @@ interface VideoModalProps {
 export function VideoTheatreModal({ video, onClose }: VideoModalProps) {
   if (!video) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2.5 backdrop-blur-md sm:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-2.5 backdrop-blur-md sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -80,7 +81,8 @@ export function VideoTheatreModal({ video, onClose }: VideoModalProps) {
           </a>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -225,9 +227,9 @@ export function QuickInspectModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-2 backdrop-blur-md sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -535,7 +537,8 @@ export function QuickInspectModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -554,9 +557,9 @@ export function SourceHealthModal({
 
   const liveCount = sources.filter((s) => s.status === 'live').length;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2.5 backdrop-blur-md sm:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-2.5 backdrop-blur-md sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -625,6 +628,7 @@ export function SourceHealthModal({
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

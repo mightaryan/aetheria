@@ -13,7 +13,7 @@ const DEFAULT_HEADERS = {
 };
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
-const DEFAULT_TIMEOUT_MS = IS_SERVERLESS ? 4800 : 9500;
+const DEFAULT_TIMEOUT_MS = IS_SERVERLESS ? 5000 : 12000;
 
 export async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
   const effectiveTimeout = IS_SERVERLESS ? Math.min(timeoutMs, 5200) : timeoutMs;
@@ -59,7 +59,7 @@ async function fetchWithRetry(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS)
         throw error;
       }
     }
-    await delay(baseDelayMs * (attempt + 1));
+    await delay(baseDelayMs * (attempt + 1) + Math.floor(Math.random() * 140));
   }
 
   throw lastError || new Error('Request failed');

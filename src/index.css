@@ -403,11 +403,6 @@ a.glass-pill:hover {
   animation: subtleTwinkle 3.2s ease-in-out infinite;
 }
 
-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 600px;
-}
-
 /* Hide horizontal scrollbars for touch swipe rails */
 .no-scrollbar {
   scrollbar-width: none;

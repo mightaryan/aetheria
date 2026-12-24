@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Award,
   BookOpen,
@@ -161,9 +162,9 @@ export function AiStoryPlayerModal({
   const isCompleted = completedStoryIds.includes(lesson.id);
   const isQuizSolved = solvedQuizIds.includes(lesson.id);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04020b]/90 p-0 backdrop-blur-xl md:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-[#04020b]/92 p-0 backdrop-blur-xl md:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -171,7 +172,7 @@ export function AiStoryPlayerModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-surface-strong flex h-full w-full max-w-[1440px] flex-col overflow-hidden md:h-[92dvh] md:rounded-3xl"
+        className="glass-surface-strong flex h-[100dvh] w-full max-w-[1440px] flex-col overflow-hidden md:h-[92dvh] md:rounded-3xl"
       >
         {/* Top Studio Bar */}
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 px-3 py-2.5 sm:px-5">
@@ -654,6 +655,7 @@ export function AiStoryPlayerModal({
           </aside>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

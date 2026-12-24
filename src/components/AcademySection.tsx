@@ -126,6 +126,7 @@ export function AcademySection({
 
   const [visualMode, setVisualMode] = useState<AcademyVisualMode>('network');
   const [selectedStageId, setSelectedStageId] = useState<string>('all');
+  const [storyLevelFilter, setStoryLevelFilter] = useState<string>('all');
   const [trackSearch, setTrackSearch] = useState('');
   const [activeStoryId, setActiveStoryId] = useState<string | null>(initialStoryId);
   const [depthMode, setDepthMode] = useState<'eli5' | 'engineer'>('eli5');
@@ -237,6 +238,19 @@ export function AcademySection({
     setChallengeConcept(pick);
     setExpandedQuizId(pick.id);
   };
+
+  const filteredStories = useMemo(() => {
+    const q = trackSearch.trim().toLowerCase();
+    return STORY_LESSONS.filter((st) => {
+      const levelMatch =
+        storyLevelFilter === 'all' ||
+        st.level.toLowerCase() === storyLevelFilter.toLowerCase() ||
+        (storyLevelFilter === 'Advanced' && st.level === 'AI Engineer');
+      const queryMatch =
+        !q || `${st.title} ${st.moduleCode} ${st.level}`.toLowerCase().includes(q);
+      return levelMatch && queryMatch;
+    });
+  }, [storyLevelFilter, trackSearch]);
 
   const visibleConcepts = useMemo(() => {
     if (selectedStageId === 'all') return ACADEMY_CONCEPTS;
@@ -602,16 +616,40 @@ export function AcademySection({
         {/* Interactive Multi-Scene Story Cards Strip */}
         <div className="mt-5 border-t border-purple-400/15 pt-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-white">
-              Interactive Visual Stories (Multi-Scene Diagrams + Audio Narrator)
-            </span>
+            <div>
+              <span className="text-xs font-bold text-white">
+                Interactive Visual Stories (Beginner → Advanced Modules + Audio Narrator)
+              </span>
+              <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+                {(['all', 'Beginner', 'Intermediate', 'Advanced'] as const).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setStoryLevelFilter(lvl)}
+                    className={`shrink-0 rounded-xl px-2.5 py-1 text-[10px] font-bold transition ${
+                      storyLevelFilter === lvl
+                        ? 'purple-accent-btn'
+                        : 'glass-pill text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {lvl === 'all' ? `All (${STORY_LESSONS.length})` : lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
             <span className="font-mono-num text-[11px] text-purple-300">
               {progress.completedStoryIds.length}/{STORY_LESSONS.length} Stories Completed
             </span>
           </div>
           <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
-            {STORY_LESSONS.map((st) => {
+            {filteredStories.map((st) => {
               const done = progress.completedStoryIds.includes(st.id);
+              const lvlBadgeCls =
+                st.level === 'Beginner'
+                  ? 'bg-emerald-500/20 text-emerald-300'
+                  : st.level === 'Intermediate'
+                    ? 'bg-sky-500/20 text-sky-300'
+                    : 'bg-fuchsia-500/20 text-fuchsia-200';
               return (
                 <button
                   key={st.id}
@@ -620,12 +658,15 @@ export function AcademySection({
                   className="flex w-[78vw] max-w-[285px] shrink-0 snap-start items-center justify-between gap-3 rounded-2xl border border-purple-400/25 bg-[#0c071b]/80 p-3 text-left transition hover:border-fuchsia-400/60 hover:bg-purple-500/15 sm:w-auto sm:max-w-none"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                       <span className="font-mono-num text-purple-300">{st.moduleCode}</span>
-                      <span className="text-slate-400">· {st.scenes.length} scenes</span>
+                      <span className={`rounded-md px-1.5 py-0.5 text-[9px] ${lvlBadgeCls}`}>
+                        {st.level}
+                      </span>
+                      <span className="text-slate-400">· {st.scenes.length}s</span>
                       {done && <span className="text-emerald-300">✓ Done</span>}
                     </div>
-                    <div className="mt-0.5 truncate font-display text-xs font-bold text-white">
+                    <div className="mt-1 truncate font-display text-xs font-bold text-white">
                       {st.title}
                     </div>
                   </div>

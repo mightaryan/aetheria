@@ -34,7 +34,7 @@ const STATUS_STYLE: Record<
 > = {
   normal: {
     border: 'border-slate-500/40',
-    bg: 'bg-[#120d26]/90',
+    bg: 'bg-[#120d26]/95',
     glow: 'shadow-lg shadow-black/50',
     dot: 'bg-slate-400',
     text: 'text-slate-300',
@@ -42,35 +42,35 @@ const STATUS_STYLE: Record<
   pulse: {
     border: 'border-purple-400/75',
     bg: 'bg-[#191038]/95',
-    glow: 'shadow-[0_0_26px_rgba(168,85,247,0.45)]',
+    glow: 'shadow-[0_0_24px_rgba(168,85,247,0.45)]',
     dot: 'bg-purple-400 animate-ping',
     text: 'text-purple-200',
   },
   slow: {
     border: 'border-amber-400/75',
-    bg: 'bg-[#261910]/90',
-    glow: 'shadow-[0_0_22px_rgba(245,158,11,0.35)]',
+    bg: 'bg-[#261910]/95',
+    glow: 'shadow-[0_0_20px_rgba(245,158,11,0.35)]',
     dot: 'bg-amber-400 animate-pulse',
     text: 'text-amber-200',
   },
   warn: {
     border: 'border-amber-400/75',
-    bg: 'bg-[#261910]/90',
-    glow: 'shadow-[0_0_22px_rgba(245,158,11,0.35)]',
+    bg: 'bg-[#261910]/95',
+    glow: 'shadow-[0_0_20px_rgba(245,158,11,0.35)]',
     dot: 'bg-amber-400 animate-pulse',
     text: 'text-amber-200',
   },
   error: {
     border: 'border-rose-400/80',
     bg: 'bg-[#2b1020]/95',
-    glow: 'shadow-[0_0_26px_rgba(244,63,94,0.45)]',
+    glow: 'shadow-[0_0_24px_rgba(244,63,94,0.45)]',
     dot: 'bg-rose-400 animate-ping',
     text: 'text-rose-200',
   },
   healthy: {
     border: 'border-emerald-400/70',
-    bg: 'bg-[#0b2321]/92',
-    glow: 'shadow-[0_0_22px_rgba(52,211,153,0.35)]',
+    bg: 'bg-[#0b2321]/95',
+    glow: 'shadow-[0_0_20px_rgba(52,211,153,0.35)]',
     dot: 'bg-emerald-400',
     text: 'text-emerald-200',
   },
@@ -95,33 +95,35 @@ function renderNodeCard(node: StoryDiagramNode) {
         top: `${node.y}%`,
         transform: 'translate(-50%, -50%)',
       }}
-      className="group absolute z-10 flex flex-col items-center text-center transition-all duration-500"
+      className="group absolute z-[15] flex flex-col items-center text-center transition-all duration-500"
     >
       <div
-        className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border backdrop-blur-xl transition-transform duration-300 group-hover:-translate-y-1 sm:h-13 sm:w-13 ${st.border} ${st.bg} ${st.glow}`}
+        className={`relative flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-xl transition-transform duration-300 group-hover:-translate-y-1 sm:h-11 sm:w-11 sm:rounded-2xl ${st.border} ${st.bg} ${st.glow}`}
         style={{
           transformStyle: 'preserve-3d',
-          boxShadow: '0 10px 22px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2)',
+          boxShadow: '0 8px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.2)',
         }}
       >
-        <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${st.text}`} />
+        <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${st.text}`} />
         <span
-          className={`absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full ring-2 ring-[#070511] ${st.dot}`}
+          className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-[#070511] sm:h-2.5 sm:w-2.5 ${st.dot}`}
         />
       </div>
 
-      <div className="mt-1.5 rounded-lg border border-white/10 bg-[#0b0719]/90 px-2 py-0.5 shadow-md backdrop-blur-md">
-        <div className="whitespace-nowrap font-display text-[10px] font-bold text-white sm:text-[11px]">
+      <div className="mt-1 rounded-lg border border-purple-400/20 bg-[#080514]/95 px-2 py-0.5 shadow-md backdrop-blur-md">
+        <div className="whitespace-nowrap font-display text-[10px] font-bold leading-tight text-white sm:text-[11px]">
           {node.label}
         </div>
-        <div className={`whitespace-nowrap text-[9px] font-medium ${st.text}`}>{node.sublabel}</div>
+        <div className={`whitespace-nowrap text-[8px] font-medium leading-tight sm:text-[9px] ${st.text}`}>
+          {node.sublabel}
+        </div>
       </div>
     </div>
   );
 }
 
 export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagramProps) {
-  const [tilt, setTilt] = useState({ rx: 8, ry: -6 });
+  const [tilt, setTilt] = useState({ rx: 6, ry: -4 });
   const [zoom, setZoom] = useState(1);
   const [dragging, setDragging] = useState(false);
   const [lastPt, setLastPt] = useState({ x: 0, y: 0 });
@@ -130,23 +132,23 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
 
   return (
     <div
-      className="glass-inset relative flex min-h-[290px] flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-purple-400/25 p-3 select-none sm:min-h-[360px] sm:p-4"
+      className="glass-inset relative flex min-h-[300px] flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-purple-400/25 p-3 select-none sm:min-h-[370px] sm:p-4"
       style={{
         backgroundImage:
           'radial-gradient(rgba(192,132,252,0.16) 1px, transparent 1px), radial-gradient(circle at 50% 45%, rgba(124,58,237,0.18), rgba(7,5,17,0.92))',
         backgroundSize: '20px 20px, 100% 100%',
       }}
     >
-      {/* Top 4 Live Metric Telemetry Cards (matching AI Atlas clean visual HUD) */}
+      {/* Top 4 Live Metric Telemetry Cards */}
       <div className="relative z-20 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {scene.metrics.map((m) => {
           const toneCls =
             m.tone === 'danger'
-              ? 'border-rose-400/40 bg-rose-950/35 text-rose-200'
+              ? 'border-rose-400/40 bg-rose-950/40 text-rose-200'
               : m.tone === 'warn'
-                ? 'border-amber-400/40 bg-amber-950/35 text-amber-200'
+                ? 'border-amber-400/40 bg-amber-950/40 text-amber-200'
                 : m.tone === 'success'
-                  ? 'border-emerald-400/40 bg-emerald-950/35 text-emerald-200'
+                  ? 'border-emerald-400/40 bg-emerald-950/40 text-emerald-200'
                   : m.tone === 'purple'
                     ? 'border-purple-400/45 bg-purple-950/45 text-purple-100'
                     : 'border-white/15 bg-[#0e0a1e]/85 text-white';
@@ -158,7 +160,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
               <div className="text-[9px] font-bold uppercase tracking-wider opacity-75">
                 {m.label}
               </div>
-              <div className="font-mono-num mt-0.5 truncate text-xs font-extrabold sm:text-sm">
+              <div className="font-mono-num mt-0.5 line-clamp-2 text-[11px] font-extrabold leading-tight sm:text-xs">
                 {m.value}
               </div>
             </div>
@@ -178,22 +180,22 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
           const dx = e.clientX - lastPt.x;
           const dy = e.clientY - lastPt.y;
           setTilt((prev) => ({
-            rx: Math.max(-18, Math.min(22, prev.rx - dy * 0.14)),
-            ry: Math.max(-24, Math.min(24, prev.ry + dx * 0.16)),
+            rx: Math.max(-16, Math.min(20, prev.rx - dy * 0.14)),
+            ry: Math.max(-22, Math.min(22, prev.ry + dx * 0.16)),
           }));
           setLastPt({ x: e.clientX, y: e.clientY });
         }}
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
         onDoubleClick={() => {
-          setTilt({ rx: 8, ry: -6 });
+          setTilt({ rx: 6, ry: -4 });
           setZoom(1);
         }}
         className="relative my-2 flex-1 cursor-grab touch-none active:cursor-grabbing"
         style={{ perspective: '1000px' }}
       >
         <div
-          className="relative h-[220px] w-full transition-transform duration-150 ease-out sm:h-[260px]"
+          className="relative h-[240px] w-full transition-transform duration-150 ease-out sm:h-[280px]"
           style={{
             transform: `scale(${zoom}) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
             transformStyle: 'preserve-3d',
@@ -203,7 +205,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
           <svg
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
+            className="pointer-events-none absolute inset-0 z-[5] h-full w-full"
           >
             {scene.edges.map((edge, idx) => {
               const fromNode = nodeById.get(edge.from);
@@ -224,7 +226,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
                     stroke={stroke}
                     strokeWidth="0.65"
                     strokeDasharray={edge.status === 'active' || isPlaying ? '2 1.5' : undefined}
-                    strokeOpacity={0.85}
+                    strokeOpacity={0.8}
                   />
                   <circle r="1.25" fill={stroke}>
                     <animateMotion
@@ -238,7 +240,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
             })}
           </svg>
 
-          {/* Edge Labels */}
+          {/* Edge Labels — cleanly below nodes at z-[6] so node cards always stay legible */}
           {scene.edges.map((edge, idx) => {
             if (!edge.label) return null;
             const fromNode = nodeById.get(edge.from);
@@ -256,7 +258,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
               <span
                 key={`${edge.from}-${edge.to}-${idx}`}
                 style={{ left: `${lx}%`, top: `${ly}%`, transform: 'translate(-50%, -50%)' }}
-                className={`pointer-events-none absolute z-10 whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono-num text-[9px] font-bold ${badgeTone}`}
+                className={`pointer-events-none absolute z-[6] whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono-num text-[8px] font-bold sm:text-[9px] ${badgeTone}`}
               >
                 {edge.label}
               </span>
@@ -266,7 +268,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
           {/* Interactive 3D Nodes */}
           {scene.nodes.map(renderNodeCard)}
 
-          {/* Optional Callout Inspector Card (like Priya's Phone in Black Friday scene) */}
+          {/* Optional Callout Inspector Card */}
           {scene.callout && (
             <div
               className={`absolute right-2 bottom-2 z-20 hidden max-w-[205px] rounded-xl border p-2.5 text-left shadow-2xl backdrop-blur-xl sm:block ${
@@ -292,7 +294,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
 
       {/* Bottom Subtitle Strip + Camera Controls */}
       <div className="relative z-20 flex flex-col items-center gap-2">
-        <div className="rounded-xl border border-white/10 bg-black/80 px-3.5 py-1.5 text-center text-xs font-medium text-white shadow-lg backdrop-blur-md">
+        <div className="rounded-xl border border-white/10 bg-black/85 px-3.5 py-1.5 text-center text-xs font-medium text-white shadow-lg backdrop-blur-md">
           {scene.subtitleCaption}
         </div>
 
@@ -333,7 +335,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
             <button
               type="button"
               onClick={() => {
-                setTilt({ rx: 8, ry: -6 });
+                setTilt({ rx: 6, ry: -4 });
                 setZoom(1);
               }}
               aria-label="Reset diagram view"

@@ -1,4 +1,5 @@
-import { BookOpen, Globe2, Loader2, Search, X } from 'lucide-react';
+import { BookOpen, Globe2, GraduationCap, Loader2, Play, Search, X } from 'lucide-react';
+import { STORY_LESSONS } from '../data/academyStories';
 import type { SearchResponse } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { GlassCard3D } from './GlassCard3D';
@@ -9,6 +10,7 @@ interface SearchResultsViewProps {
   results: SearchResponse | null;
   isSearching: boolean;
   onSelectInspect?: (item: InspectPayload) => void;
+  onOpenStory?: (storyId: string) => void;
   onClear: () => void;
 }
 
@@ -17,8 +19,13 @@ export function SearchResultsView({
   results,
   isSearching,
   onSelectInspect,
+  onOpenStory,
   onClear,
 }: SearchResultsViewProps) {
+  const qLower = query.trim().toLowerCase();
+  const matchedStories = STORY_LESSONS.filter((st) =>
+    `${st.title} ${st.moduleCode} ${st.level}`.toLowerCase().includes(qLower)
+  );
   const local = results?.localMatches;
   const totalLocal = local
     ? local.tools.length +
@@ -57,6 +64,35 @@ export function SearchResultsView({
             Querying 320+ indexed tools, Hugging Face Spaces &amp; Models, Hacker News, and GitHub live…
           </span>
         </GlassCard3D>
+      )}
+
+      {!isSearching && matchedStories.length > 0 && onOpenStory && (
+        <div className="space-y-2.5">
+          <h3 className="font-display flex items-center gap-2 text-base font-bold text-white">
+            <GraduationCap className="h-4 w-4 text-fuchsia-300" />
+            <span>Interactive 3D Learning Lessons ({matchedStories.length})</span>
+          </h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {matchedStories.map((st) => (
+              <GlassCard3D
+                key={st.id}
+                onClick={() => onOpenStory(st.id)}
+                className="p-4"
+              >
+                <div className="flex items-center justify-between text-[10px] font-bold">
+                  <span className="font-mono-num text-purple-300">{st.moduleCode} · {st.level}</span>
+                  <span className="inline-flex items-center gap-1 text-fuchsia-300">
+                    <Play className="h-3 w-3 fill-current" /> 3D Story
+                  </span>
+                </div>
+                <div className="mt-1.5 font-display text-sm font-bold text-white">{st.title}</div>
+                <div className="mt-1 text-[11px] text-slate-400">
+                  {st.scenes.length} interactive scenes · {st.duration}
+                </div>
+              </GlassCard3D>
+            ))}
+          </div>
+        </div>
       )}
 
       {!isSearching && results && (

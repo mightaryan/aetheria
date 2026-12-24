@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   CURATED_AI_OFFERS,
   CURATED_AI_TRICKS,
@@ -44,6 +47,34 @@ const ogImageCache = new Map();
 const MAX_OG_CACHE_ENTRIES = 500;
 const lastGoodSourceResults = new Map();
 const MAX_SOURCE_CACHE_ENTRIES = 100;
+const SOURCE_DISK_CACHE_PATH = path.join(os.tmpdir(), 'aetheria-pulse-source-cache.json');
+
+try {
+  if (fs.existsSync(SOURCE_DISK_CACHE_PATH)) {
+    const raw = JSON.parse(fs.readFileSync(SOURCE_DISK_CACHE_PATH, 'utf8'));
+    if (raw && typeof raw === 'object') {
+      for (const [key, val] of Object.entries(raw)) {
+        if (val?.items?.length && val?.health) {
+          lastGoodSourceResults.set(key, val);
+        }
+      }
+    }
+  }
+} catch {
+  // Ignore corrupted/missing tmp source cache
+}
+
+function persistSourceDiskCache() {
+  try {
+    const payload = {};
+    for (const [k, v] of lastGoodSourceResults.entries()) {
+      payload[k] = v;
+    }
+    fs.writeFileSync(SOURCE_DISK_CACHE_PATH, JSON.stringify(payload), 'utf8');
+  } catch {
+    // Non-fatal on read-only environments
+  }
+}
 
 const runtimeMetrics = {
   startedAt: Date.now(),
@@ -800,7 +831,7 @@ async function runLiveAggregation() {
       YOUTUBE_CHANNELS,
       fetchYouTubeChannel,
       IS_SERVERLESS ? 3 : 2,
-      IS_SERVERLESS ? 110 : 240
+      IS_SERVERLESS ? 110 : 380
     ),
   ]);
 
@@ -860,6 +891,10 @@ async function runLiveAggregation() {
       }
     }
   });
+
+  if (lastGoodSourceResults.size > 0) {
+    persistSourceDiskCache();
+  }
 
   const sortedNews = deduplicateByKey(
     [...newsItems, ...communityItems].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
@@ -1029,13 +1064,17 @@ function triggerBackgroundRefresh() {
   return inFlightRefresh;
 }
 
-export async function warmCache() {
-  if (!cachedPayload) {
-    try {
+export async function warmCache({ background = false } = {}) {
+  try {
+    if (!cachedPayload) {
       await getAggregatedPulse({ forceRefresh: false });
-    } catch (err) {
-      console.error('Cache warm failed:', err?.message || err);
+      return;
     }
+    if (background && Date.now() - cacheTimestamp >= CACHE_SOFT_TTL_MS) {
+      await triggerBackgroundRefresh();
+    }
+  } catch (err) {
+    console.error('Cache warm failed:', err?.message || err);
   }
 }
 

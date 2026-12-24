@@ -17,6 +17,7 @@ import {
 import { AcademySection } from './components/AcademySection';
 import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
 import { CuteBuddyDock } from './components/CuteBuddyDock';
+import { DailyBriefModal } from './components/DailyBriefModal';
 import { GlassCard3D } from './components/GlassCard3D';
 import { HeaderDock } from './components/HeaderDock';
 import { HeroCrystal3D } from './components/HeroCrystal3D';
@@ -81,6 +82,7 @@ export default function App() {
   const [playingVideo, setPlayingVideo] = useState<AiVideoItem | null>(null);
   const [inspectItem, setInspectItem] = useState<InspectPayload | null>(null);
   const [pendingStoryId, setPendingStoryId] = useState<string | null>(null);
+  const [briefOpen, setBriefOpen] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
   const [kawaiiBoost, setKawaiiBoost] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -92,6 +94,7 @@ export default function App() {
         setInspectItem(null);
         setPlayingVideo(null);
         setHealthOpen(false);
+        setBriefOpen(false);
       } else if (
         e.key === '/' &&
         document.activeElement?.tagName !== 'INPUT' &&
@@ -336,6 +339,11 @@ export default function App() {
                 results={searchResults}
                 isSearching={isSearching}
                 onSelectInspect={setInspectItem}
+                onOpenStory={(storyId) => {
+                  clearSearch();
+                  setPendingStoryId(storyId);
+                  setActiveTab('academy');
+                }}
                 onClear={clearSearch}
               />
             ) : (
@@ -414,6 +422,14 @@ export default function App() {
                           >
                             <GraduationCap className="h-3.5 w-3.5 shrink-0 text-fuchsia-300" />
                             <span className="truncate">Learn AI 3D</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setBriefOpen(true)}
+                            className="glass-pill hidden items-center gap-1.5 rounded-2xl border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 active:scale-95 sm:inline-flex"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                            60s Daily Brief
                           </button>
                           <button
                             type="button"
@@ -771,6 +787,7 @@ export default function App() {
         kawaiiBoost={kawaiiBoost}
         onToggleKawaii={() => setKawaiiBoost((k) => !k)}
         onSurprise={handleSurpriseDiscovery}
+        onOpenBrief={() => setBriefOpen(true)}
         onNavigate={(tab) => {
           clearSearch();
           setActiveTab(tab);
@@ -806,6 +823,16 @@ export default function App() {
         sources={pulse?.sourceHealth ?? []}
         fetchedAt={pulse?.fetchedAt}
         onClose={() => setHealthOpen(false)}
+      />
+      <DailyBriefModal
+        open={briefOpen}
+        pulse={pulse}
+        onClose={() => setBriefOpen(false)}
+        onNavigateTab={(tab) => {
+          clearSearch();
+          setActiveTab(tab);
+        }}
+        onSelectInspect={setInspectItem}
       />
     </div>
   );
