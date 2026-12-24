@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight,
+  BookOpen,
   Box,
   Cpu,
   Gift,
@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
+import { CuteBuddyDock } from './components/CuteBuddyDock';
 import { GlassCard3D } from './components/GlassCard3D';
 import { HeaderDock } from './components/HeaderDock';
 import { HeroCrystal3D } from './components/HeroCrystal3D';
@@ -29,6 +30,7 @@ import {
 } from './components/Modals';
 import { NewsSection } from './components/NewsSection';
 import { OffersSection } from './components/OffersSection';
+import { OneStopAiToolkit } from './components/OneStopAiToolkit';
 import { SavedSection } from './components/SavedSection';
 import { SearchResultsView } from './components/SearchResultsView';
 import { SkepticSection } from './components/SkepticSection';
@@ -74,6 +76,28 @@ export default function App() {
   const [playingVideo, setPlayingVideo] = useState<AiVideoItem | null>(null);
   const [inspectItem, setInspectItem] = useState<InspectPayload | null>(null);
   const [healthOpen, setHealthOpen] = useState(false);
+  const [kawaiiBoost, setKawaiiBoost] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Reflexive keyboard shortcuts: "/" focuses search, "Escape" closes modals
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setInspectItem(null);
+        setPlayingVideo(null);
+        setHealthOpen(false);
+      } else if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const [bookmarks, setBookmarks] = useState<SavedBookmark[]>(() => {
     try {
@@ -237,8 +261,8 @@ export default function App() {
   const xSearchTopics = pulse?.tricksAndSocial?.xSearchTopics ?? [];
 
   return (
-    <div className="relative min-h-screen pb-16">
-      <AmbientPrismCanvas />
+    <div className={`relative min-h-screen pb-16 ${kawaiiBoost ? 'kawaii-mode' : ''}`}>
+      <AmbientPrismCanvas kawaiiBoost={kawaiiBoost} />
 
       <HeaderDock
         activeTab={activeTab}
@@ -248,12 +272,13 @@ export default function App() {
         }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchInputRef={searchInputRef}
         onSubmitSearch={handleSubmitSearch}
         onClearSearch={clearSearch}
         onRefresh={() => loadPulse(true)}
         isRefreshing={isRefreshing}
         liveSources={pulse?.stats.liveSources ?? 0}
-        totalSources={pulse?.stats.totalSources ?? 33}
+        totalSources={pulse?.stats.totalSources ?? 43}
         toolsCount={pulse?.stats.toolsCount ?? 0}
         savedCount={bookmarks.length}
         autopilotEnabled={autopilotEnabled}
@@ -262,7 +287,7 @@ export default function App() {
         onOpenHealth={() => setHealthOpen(true)}
       />
 
-      {pulse?.ticker && <MarketTicker items={pulse.ticker} />}
+      {pulse?.ticker && <MarketTicker items={pulse.ticker} onSelectInspect={setInspectItem} />}
 
       <main className="mx-auto mt-6 max-w-7xl space-y-12 px-4 sm:px-6">
         {/* Loading Skeleton */}
@@ -304,6 +329,7 @@ export default function App() {
                 query={activeSearchQuery}
                 results={searchResults}
                 isSearching={isSearching}
+                onSelectInspect={setInspectItem}
                 onClear={clearSearch}
               />
             ) : (
@@ -343,9 +369,27 @@ export default function App() {
                           critical reality checks, developer offers, and YouTube AI drops.
                         </p>
 
-                        {/* Top Breaking Spotlight */}
+                        {/* Top Breaking Spotlight (Opens in In-App Reader) */}
                         {leadHeadline && (
-                          <div className="glass-inset rounded-2xl p-4">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setInspectItem({
+                                id: leadHeadline.id,
+                                title: leadHeadline.title,
+                                summary: leadHeadline.summary,
+                                url: leadHeadline.url,
+                                discussionUrl: leadHeadline.discussionUrl,
+                                source: leadHeadline.source,
+                                author: leadHeadline.author,
+                                publishedAt: leadHeadline.publishedAt,
+                                tags: leadHeadline.tags,
+                                imageUrl: leadHeadline.imageUrl,
+                                kind: 'news',
+                              })
+                            }
+                            className="glass-inset block w-full rounded-2xl p-4 text-left transition hover:border-purple-400/50 active:scale-[0.99]"
+                          >
                             <div className="flex items-center justify-between gap-2 text-[11px]">
                               <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wide text-purple-300">
                                 <Zap className="h-3.5 w-3.5 text-fuchsia-400" />
@@ -355,16 +399,11 @@ export default function App() {
                                 {formatRelativeTime(leadHeadline.publishedAt)}
                               </span>
                             </div>
-                            <a
-                              href={leadHeadline.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="mt-1.5 flex items-center justify-between gap-3 font-display text-sm font-bold text-white transition hover:text-purple-300 sm:text-base"
-                            >
+                            <div className="mt-1.5 flex items-center justify-between gap-3 font-display text-sm font-bold text-white transition hover:text-purple-300 sm:text-base">
                               <span className="line-clamp-2">{leadHeadline.title}</span>
-                              <ArrowUpRight className="h-4 w-4 shrink-0 text-purple-300" />
-                            </a>
-                          </div>
+                              <BookOpen className="h-4 w-4 shrink-0 text-purple-300" />
+                            </div>
+                          </button>
                         )}
 
                         {/* Compact 5-Tile Bento KPI Jump Row */}
@@ -462,6 +501,31 @@ export default function App() {
                       onNavigate={setActiveTab}
                     />
 
+                    <OneStopAiToolkit
+                      compact
+                      onSeeAll={() => setActiveTab('toolkit')}
+                      onSearchTopic={(q) => void handleSubmitSearch(q)}
+                    />
+
+                    <NewsSection
+                      news={pulse.news}
+                      compact
+                      onSelectInspect={setInspectItem}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('news')}
+                    />
+
+                    <VideosSection
+                      videos={pulse.videos.items}
+                      channels={pulse.videos.channels}
+                      compact
+                      onPlayVideo={setPlayingVideo}
+                      isSaved={isSaved}
+                      onToggleSave={toggleSave}
+                      onSeeAll={() => setActiveTab('videos')}
+                    />
+
                     <HuggingFaceHubSection
                       spaces={hfSpaces}
                       models={hfModels}
@@ -486,6 +550,7 @@ export default function App() {
                       liveSocialPosts={liveSocialPosts}
                       xSearchTopics={xSearchTopics}
                       compact
+                      onSelectInspect={setInspectItem}
                       isSaved={isSaved}
                       onToggleSave={toggleSave}
                       onSeeAll={() => setActiveTab('tricks')}
@@ -506,6 +571,7 @@ export default function App() {
                     <SkepticSection
                       signals={skepticSignals}
                       compact
+                      onSelectInspect={setInspectItem}
                       onSeeAll={() => setActiveTab('skeptic')}
                     />
 
@@ -516,26 +582,11 @@ export default function App() {
                       onToggleSave={toggleSave}
                       onSeeAll={() => setActiveTab('offers')}
                     />
-
-                    <VideosSection
-                      videos={pulse.videos.items}
-                      channels={pulse.videos.channels}
-                      compact
-                      onPlayVideo={setPlayingVideo}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('videos')}
-                    />
-
-                    <NewsSection
-                      news={pulse.news}
-                      compact
-                      onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('news')}
-                    />
                   </>
+                )}
+
+                {activeTab === 'toolkit' && (
+                  <OneStopAiToolkit onSearchTopic={(q) => void handleSubmitSearch(q)} />
                 )}
 
                 {activeTab === 'tools' && (
@@ -562,6 +613,7 @@ export default function App() {
                     curatedTricks={curatedTricks}
                     liveSocialPosts={liveSocialPosts}
                     xSearchTopics={xSearchTopics}
+                    onSelectInspect={setInspectItem}
                     isSaved={isSaved}
                     onToggleSave={toggleSave}
                   />
@@ -579,7 +631,9 @@ export default function App() {
                   />
                 )}
 
-                {activeTab === 'skeptic' && <SkepticSection signals={skepticSignals} />}
+                {activeTab === 'skeptic' && (
+                  <SkepticSection signals={skepticSignals} onSelectInspect={setInspectItem} />
+                )}
 
                 {activeTab === 'news' && (
                   <NewsSection
@@ -646,14 +700,31 @@ export default function App() {
               onClick={() => setHealthOpen(true)}
               className="font-semibold text-purple-300 hover:underline"
             >
-              Feed Health ({pulse?.stats.liveSources ?? 0}/{pulse?.stats.totalSources ?? 33} Live)
+              Feed Health ({pulse?.stats.liveSources ?? 0}/{pulse?.stats.totalSources ?? 43} Live)
             </button>
           </div>
         </div>
       </footer>
 
+      <CuteBuddyDock
+        toolsCount={pulse?.stats.toolsCount ?? 320}
+        newsCount={pulse?.stats.newsCount ?? 75}
+        kawaiiBoost={kawaiiBoost}
+        onToggleKawaii={() => setKawaiiBoost((k) => !k)}
+        onSurprise={handleSurpriseDiscovery}
+        onNavigate={(tab) => {
+          clearSearch();
+          setActiveTab(tab);
+        }}
+      />
+
       <VideoTheatreModal video={playingVideo} onClose={() => setPlayingVideo(null)} />
-      <QuickInspectModal item={inspectItem} onClose={() => setInspectItem(null)} />
+      <QuickInspectModal
+        item={inspectItem}
+        onClose={() => setInspectItem(null)}
+        isSaved={isSaved}
+        onToggleSave={toggleSave}
+      />
       <SourceHealthModal
         open={healthOpen}
         sources={pulse?.sourceHealth ?? []}

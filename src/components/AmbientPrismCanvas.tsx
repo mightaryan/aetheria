@@ -1,16 +1,28 @@
 import { useEffect, useRef } from 'react';
 
-interface Particle {
+interface Star {
   x: number;
   y: number;
   z: number;
   r: number;
+  phase: number;
+  speed: number;
   vx: number;
   vy: number;
-  hue: string;
+  isSparkle: boolean;
+  color: string;
 }
 
-export function AmbientPrismCanvas() {
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+}
+
+export function AmbientPrismCanvas({ kawaiiBoost = false }: { kawaiiBoost?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -39,24 +51,25 @@ export function AmbientPrismCanvas() {
 
     resize();
 
-    const hues = [
-      'rgba(167, 139, 250, 0.55)',
-      'rgba(192, 132, 252, 0.45)',
-      'rgba(129, 140, 248, 0.42)',
-      'rgba(56, 189, 248, 0.35)',
-    ];
+    const palette = kawaiiBoost
+      ? ['#F9A8D4', '#E9D5FF', '#C084FC', '#FFFFFF', '#A5F3FC']
+      : ['#DDD6FE', '#C084FC', '#A78BFA', '#FFFFFF', '#93C5FD'];
 
-    const particles: Particle[] = Array.from({ length: 44 }, (_, i) => ({
+    const stars: Star[] = Array.from({ length: 58 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      z: 0.35 + Math.random() * 0.95,
-      r: 1.5 + Math.random() * 3.2,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: (Math.random() - 0.5) * 0.28,
-      hue: hues[i % hues.length],
+      z: 0.25 + Math.random() * 0.9,
+      r: i % 5 === 0 ? 2.4 + Math.random() * 1.4 : 1.0 + Math.random() * 1.3,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.018 + Math.random() * 0.03,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: -0.06 - Math.random() * 0.12,
+      isSparkle: i % 5 === 0,
+      color: palette[i % palette.length],
     }));
 
-    // 3D Octahedron + nested diamond wireframe floating in right cosmos
+    const shootingStars: ShootingStar[] = [];
+
     const vertices: [number, number, number][] = [
       [0, 1.45, 0],
       [1.15, 0, 0],
@@ -81,6 +94,7 @@ export function AmbientPrismCanvas() {
     ];
 
     let angle = 0;
+    let tick = 0;
 
     const onPointerMove = (e: MouseEvent) => {
       mouseX = e.clientX / Math.max(width, 1);
@@ -91,74 +105,115 @@ export function AmbientPrismCanvas() {
     window.addEventListener('mousemove', onPointerMove, { passive: true });
 
     const drawFrame = () => {
+      tick += 1;
       ctx.clearRect(0, 0, width, height);
 
-      const parallaxX = (mouseX - 0.5) * 34;
-      const parallaxY = (mouseY - 0.5) * 26;
+      const parallaxX = (mouseX - 0.5) * 28;
+      const parallaxY = (mouseY - 0.5) * 20;
 
-      // Subtle 3D perspective depth grid along bottom edge
-      ctx.strokeStyle = 'rgba(139, 92, 246, 0.08)';
+      // Subtle 3D perspective floor grid
+      ctx.strokeStyle = 'rgba(139, 92, 246, 0.07)';
       ctx.lineWidth = 1;
-      const horizonY = height * 0.68;
-      const vanishX = width * 0.5 - parallaxX * 0.7;
-      for (let i = -8; i <= 8; i += 1) {
+      const horizonY = height * 0.7;
+      const vanishX = width * 0.5 - parallaxX * 0.6;
+      for (let i = -7; i <= 7; i += 1) {
         ctx.beginPath();
         ctx.moveTo(vanishX + i * 28, horizonY);
         ctx.lineTo(vanishX + i * 210, height + 20);
         ctx.stroke();
       }
-      for (let r = 0; r < 6; r += 1) {
-        const y = horizonY + Math.pow(r / 5, 1.8) * (height - horizonY);
+      for (let r = 0; r < 5; r += 1) {
+        const y = horizonY + Math.pow(r / 4, 1.8) * (height - horizonY);
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
         ctx.stroke();
       }
 
-      // Floating dark-sky crystal particles & constellations
-      for (let i = 0; i < particles.length; i += 1) {
-        const p = particles[i];
+      // Twinkling glowing stars
+      for (let i = 0; i < stars.length; i += 1) {
+        const s = stars[i];
         if (!prefersReducedMotion) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < -30) p.x = width + 30;
-          if (p.x > width + 30) p.x = -30;
-          if (p.y < -30) p.y = height + 30;
-          if (p.y > height + 30) p.y = -30;
+          s.phase += s.speed;
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.x < -20) s.x = width + 20;
+          if (s.x > width + 20) s.x = -20;
+          if (s.y < -20) s.y = height + 20;
         }
 
-        const px = p.x + parallaxX * p.z;
-        const py = p.y + parallaxY * p.z;
+        const px = s.x + parallaxX * s.z;
+        const py = s.y + parallaxY * s.z;
+        const alpha = 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(s.phase));
 
+        // Soft outer star halo
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.45;
         ctx.beginPath();
-        ctx.arc(px, py, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.hue;
+        ctx.arc(px, py, s.r * 3.1, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
         ctx.fill();
 
-        for (let j = i + 1; j < particles.length; j += 1) {
-          const q = particles[j];
-          const qx = q.x + parallaxX * q.z;
-          const qy = q.y + parallaxY * q.z;
-          const dist = Math.hypot(px - qx, py - qy);
-          if (dist < 140) {
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(qx, qy);
-            ctx.strokeStyle = `rgba(167, 139, 250, ${(1 - dist / 140) * 0.14})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
+        // Bright star core
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+
+        // Cute 4-point star flare on key sparkle stars
+        if (s.isSparkle) {
+          const arm = s.r * 3.6;
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px - arm, py);
+          ctx.lineTo(px + arm, py);
+          ctx.moveTo(px, py - arm);
+          ctx.lineTo(px, py + arm);
+          ctx.stroke();
         }
+        ctx.restore();
+      }
+
+      // Occasional glowing shooting star
+      if (!prefersReducedMotion && tick % 210 === 45 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * width * 0.7,
+          y: Math.random() * height * 0.35,
+          vx: 6.5 + Math.random() * 3,
+          vy: 2.6 + Math.random() * 1.6,
+          life: 0,
+          maxLife: 46,
+        });
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i -= 1) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life += 1;
+        const fade = Math.sin((st.life / st.maxLife) * Math.PI);
+        const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 11, st.y - st.vy * 11);
+        grad.addColorStop(0, `rgba(243, 232, 255, ${0.9 * fade})`);
+        grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 11, st.y - st.vy * 11);
+        ctx.stroke();
+        if (st.life >= st.maxLife) shootingStars.splice(i, 1);
       }
 
       // Floating 3D polyhedron wireframe
-      if (!prefersReducedMotion) angle += 0.005;
-      const cx = width * 0.85 - parallaxX * 0.65;
-      const cy = height * 0.34 - parallaxY * 0.65;
-      const scale = Math.min(width, height) * 0.16;
+      if (!prefersReducedMotion) angle += 0.0045;
+      const cx = width * 0.85 - parallaxX * 0.6;
+      const cy = height * 0.34 - parallaxY * 0.6;
+      const scale = Math.min(width, height) * 0.15;
 
-      const rotY = angle + (mouseX - 0.5) * 0.5;
-      const rotX = 0.45 + (mouseY - 0.5) * 0.4;
+      const rotY = angle + (mouseX - 0.5) * 0.45;
+      const rotX = 0.44 + (mouseY - 0.5) * 0.35;
 
       const projected = vertices.map(([vx, vy, vz]) => {
         const x1 = vx * Math.cos(rotY) - vz * Math.sin(rotY);
@@ -169,8 +224,8 @@ export function AmbientPrismCanvas() {
         return [cx + x1 * scale * perspective, cy + y2 * scale * perspective] as [number, number];
       });
 
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.24)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = kawaiiBoost ? 'rgba(244, 114, 182, 0.24)' : 'rgba(192, 132, 252, 0.22)';
+      ctx.lineWidth = 1.3;
       for (const [a, b] of edges) {
         ctx.beginPath();
         ctx.moveTo(projected[a][0], projected[a][1]);
@@ -190,21 +245,25 @@ export function AmbientPrismCanvas() {
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onPointerMove);
     };
-  }, []);
+  }, [kawaiiBoost]);
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
       <div
-        className="orb-float-1 absolute -top-28 -left-24 h-[500px] w-[500px] rounded-full blur-[120px]"
-        style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.34) 0%, rgba(15,10,34,0) 72%)' }}
+        className="orb-float-1 absolute -top-28 -left-24 h-[480px] w-[480px] rounded-full blur-[115px]"
+        style={{
+          background: kawaiiBoost
+            ? 'radial-gradient(circle, rgba(236,72,153,0.28) 0%, rgba(15,10,34,0) 72%)'
+            : 'radial-gradient(circle, rgba(124,58,237,0.32) 0%, rgba(15,10,34,0) 72%)',
+        }}
       />
       <div
-        className="orb-float-2 absolute top-[18%] right-[-8%] h-[460px] w-[460px] rounded-full blur-[120px]"
-        style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.28) 0%, rgba(15,10,34,0) 72%)' }}
+        className="orb-float-2 absolute top-[18%] right-[-8%] h-[440px] w-[440px] rounded-full blur-[115px]"
+        style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.26) 0%, rgba(15,10,34,0) 72%)' }}
       />
       <div
-        className="orb-float-1 absolute bottom-[-14%] left-[26%] h-[520px] w-[520px] rounded-full blur-[130px]"
-        style={{ background: 'radial-gradient(circle, rgba(79,70,229,0.26) 0%, rgba(15,10,34,0) 72%)' }}
+        className="orb-float-1 absolute bottom-[-14%] left-[26%] h-[500px] w-[500px] rounded-full blur-[125px]"
+        style={{ background: 'radial-gradient(circle, rgba(79,70,229,0.24) 0%, rgba(15,10,34,0) 72%)' }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>

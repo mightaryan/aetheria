@@ -1,5 +1,6 @@
 export type NavTab =
   | 'all'
+  | 'toolkit'
   | 'tools'
   | 'huggingface'
   | 'tricks'
@@ -138,6 +139,7 @@ export interface YouTubeChannel {
   handle: string;
   focus: string;
   accent: string;
+  isExplainer?: boolean;
 }
 
 export interface AiVideoItem {
@@ -154,6 +156,8 @@ export interface AiVideoItem {
   publishedAt: string;
   views: number;
   likes?: number;
+  isShort?: boolean;
+  isExplainer?: boolean;
   summary: string;
   tags?: string[];
   isFallback?: boolean;

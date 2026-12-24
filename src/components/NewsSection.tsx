@@ -1,22 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Bookmark, MessageSquare, Newspaper, Sparkles } from 'lucide-react';
+import { BookOpen, Bookmark, MessageSquare, Newspaper, Sparkles } from 'lucide-react';
 import type { AiNewsItem, SavedBookmark } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 interface NewsSectionProps {
   news: AiNewsItem[];
   compact?: boolean;
-  onSelectInspect?: (item: {
-    title: string;
-    summary: string;
-    url: string;
-    source: string;
-    author?: string;
-    publishedAt?: string;
-    tags?: string[];
-  }) => void;
+  onSelectInspect?: (item: InspectPayload) => void;
   isSaved: (id: string) => boolean;
   onToggleSave: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
   onSeeAll?: () => void;
@@ -106,13 +99,29 @@ export function NewsSection({
 
   const visible = compact ? filtered.slice(0, 6) : filtered;
 
+  const openInReader = (item: AiNewsItem) => {
+    onSelectInspect?.({
+      id: item.id,
+      title: item.title,
+      summary: item.summary,
+      url: item.url,
+      discussionUrl: item.discussionUrl,
+      source: item.source,
+      author: item.author,
+      publishedAt: item.publishedAt,
+      tags: item.tags,
+      imageUrl: item.imageUrl,
+      kind: 'news',
+    });
+  };
+
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
             <Newspaper className="h-3.5 w-3.5 text-purple-300" />
-            <span>AI News &amp; Research Wire</span>
+            <span>In-App AI News &amp; Paper Reader</span>
           </div>
           <h2 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
             Breaking <span className="purple-text-gradient">AI News</span> &amp; Frontier Papers
@@ -123,7 +132,7 @@ export function NewsSection({
           <button
             type="button"
             onClick={onSeeAll}
-            className="glass-pill rounded-2xl px-4 py-2 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white"
+            className="glass-pill rounded-2xl px-4 py-2 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white active:scale-95"
           >
             Read All {news.length} Stories →
           </button>
@@ -138,7 +147,7 @@ export function NewsSection({
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-2xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                 active
                   ? 'purple-accent-btn'
                   : 'glass-pill text-slate-300 hover:border-purple-400/45 hover:text-white'
@@ -155,16 +164,15 @@ export function NewsSection({
           const saved = isSaved(item.id);
           const showCover = item.imageUrl && !failedImages[item.id];
           return (
-            <GlassCard3D key={item.id} className="overflow-hidden p-5">
+            <GlassCard3D
+              key={item.id}
+              className="overflow-hidden p-5"
+              onClick={() => openInReader(item)}
+            >
               <div className="flex h-full flex-col justify-between">
                 <div>
                   {showCover ? (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-inset relative mb-4 block aspect-[16/7] w-full overflow-hidden rounded-2xl"
-                    >
+                    <div className="glass-inset relative mb-4 block aspect-[16/7] w-full overflow-hidden rounded-2xl">
                       <img
                         src={item.imageUrl!}
                         alt={item.title}
@@ -179,7 +187,7 @@ export function NewsSection({
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                    </a>
+                    </div>
                   ) : (
                     <FallbackNewsArtwork item={item} />
                   )}
@@ -201,21 +209,19 @@ export function NewsSection({
                     </span>
                   </div>
 
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 block font-display text-base font-bold leading-snug text-white transition hover:text-purple-300"
-                  >
+                  <h3 className="mt-3 block font-display text-base font-bold leading-snug text-white transition group-hover:text-purple-300">
                     {item.title}
-                  </a>
+                  </h3>
 
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300">
                     {item.summary}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-purple-400/15 pt-3">
+                <div
+                  className="mt-4 flex items-center justify-between border-t border-purple-400/15 pt-3"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex flex-wrap gap-1.5">
                     {(item.tags || []).slice(0, 2).map((tag) => (
                       <span
@@ -229,33 +235,15 @@ export function NewsSection({
 
                   <div className="flex items-center gap-1.5">
                     {item.discussionUrl && (
-                      <a
-                        href={item.discussionUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Open community thread"
+                      <button
+                        type="button"
+                        onClick={() => openInReader(item)}
+                        title="Read comments inside app"
                         className="glass-inset rounded-xl p-1.5 text-slate-400 hover:text-purple-200"
                       >
                         <MessageSquare className="h-3.5 w-3.5" />
-                      </a>
+                      </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectInspect?.({
-                          title: item.title,
-                          summary: item.summary,
-                          url: item.url,
-                          source: item.source,
-                          author: item.author,
-                          publishedAt: item.publishedAt,
-                          tags: item.tags,
-                        })
-                      }
-                      className="glass-inset rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-purple-200"
-                    >
-                      Reader
-                    </button>
                     <button
                       type="button"
                       onClick={() =>
@@ -269,7 +257,7 @@ export function NewsSection({
                           tags: item.tags,
                         })
                       }
-                      className={`rounded-xl p-1.5 transition ${
+                      className={`rounded-xl p-1.5 transition active:scale-90 ${
                         saved
                           ? 'bg-purple-600 text-white'
                           : 'glass-inset text-slate-400 hover:text-purple-200'
@@ -278,15 +266,13 @@ export function NewsSection({
                     >
                       <Bookmark className="h-3.5 w-3.5" />
                     </button>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-inset rounded-xl p-1.5 text-purple-300 hover:text-white"
-                      aria-label="Read full article"
+                    <button
+                      type="button"
+                      onClick={() => openInReader(item)}
+                      className="purple-accent-btn inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
                     >
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
+                      <BookOpen className="h-3 w-3" /> Read Inside App
+                    </button>
                   </div>
                 </div>
               </div>

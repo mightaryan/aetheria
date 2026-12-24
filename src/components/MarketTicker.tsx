@@ -1,11 +1,13 @@
-import { ArrowUpRight, Radio } from 'lucide-react';
+import { BookOpen, Radio } from 'lucide-react';
 import type { TickerItem } from '../types/pulse';
+import type { InspectPayload } from './Modals';
 
 interface MarketTickerProps {
   items: TickerItem[];
+  onSelectInspect?: (item: InspectPayload) => void;
 }
 
-export function MarketTicker({ items }: MarketTickerProps) {
+export function MarketTicker({ items, onSelectInspect }: MarketTickerProps) {
   if (!items || items.length === 0) return null;
   const doubled = [...items, ...items];
 
@@ -20,20 +22,28 @@ export function MarketTicker({ items }: MarketTickerProps) {
         <div className="relative flex-1 overflow-hidden">
           <div className="ticker-track items-center gap-6">
             {doubled.map((item, idx) => (
-              <a
+              <button
                 key={`${item.id}-${idx}`}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                type="button"
+                onClick={() =>
+                  onSelectInspect?.({
+                    id: item.id,
+                    title: item.text,
+                    summary: `${item.label} live market signal`,
+                    url: item.url,
+                    source: item.label,
+                    kind: 'news',
+                  })
+                }
                 className="group flex shrink-0 items-center gap-2 text-xs text-slate-300 transition hover:text-purple-200"
               >
                 <span className="rounded-md border border-purple-400/25 bg-purple-950/70 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-purple-300">
                   {item.label}
                 </span>
                 <span className="max-w-[340px] truncate font-medium">{item.text}</span>
-                <ArrowUpRight className="h-3 w-3 text-slate-500 transition group-hover:text-purple-300" />
+                <BookOpen className="h-3 w-3 text-slate-500 transition group-hover:text-purple-300" />
                 <span className="ml-2 text-purple-500/60">•</span>
-              </a>
+              </button>
             ))}
           </div>
         </div>

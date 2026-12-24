@@ -1,20 +1,42 @@
 import { useState } from 'react';
-import { ArrowUpRight, ShieldAlert, Sparkles } from 'lucide-react';
+import { BookOpen, ShieldAlert, Sparkles } from 'lucide-react';
 import type { SkepticSignalItem } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 interface SkepticSectionProps {
   signals: SkepticSignalItem[];
   compact?: boolean;
+  onSelectInspect?: (item: InspectPayload) => void;
   onSeeAll?: () => void;
 }
 
-export function SkepticSection({ signals, compact = false, onSeeAll }: SkepticSectionProps) {
+export function SkepticSection({
+  signals,
+  compact = false,
+  onSelectInspect,
+  onSeeAll,
+}: SkepticSectionProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   if (!signals || signals.length === 0) return null;
   const visible = compact ? signals.slice(0, 4) : signals;
+
+  const openSignal = (item: SkepticSignalItem) => {
+    onSelectInspect?.({
+      id: item.id,
+      title: item.title,
+      summary: item.summary,
+      url: item.url,
+      discussionUrl: item.discussionUrl,
+      source: item.source,
+      publishedAt: item.publishedAt,
+      tags: item.tags,
+      imageUrl: item.imageUrl,
+      kind: 'news',
+    });
+  };
 
   return (
     <section className="space-y-5">
@@ -42,7 +64,7 @@ export function SkepticSection({ signals, compact = false, onSeeAll }: SkepticSe
           <button
             type="button"
             onClick={onSeeAll}
-            className="glass-pill rounded-2xl px-4 py-2 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white"
+            className="glass-pill rounded-2xl px-4 py-2 text-xs font-semibold text-purple-200 transition hover:border-purple-400/50 hover:text-white active:scale-95"
           >
             View All {signals.length} Reality Signals →
           </button>
@@ -53,24 +75,24 @@ export function SkepticSection({ signals, compact = false, onSeeAll }: SkepticSe
         {visible.map((item) => {
           const showCover = item.imageUrl && !failedImages[item.id];
           return (
-            <GlassCard3D key={item.id} className="overflow-hidden p-5">
+            <GlassCard3D key={item.id} className="overflow-hidden p-5" onClick={() => openSignal(item)}>
               <div className="flex h-full flex-col justify-between">
                 <div>
                   {showCover && (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-inset mb-3.5 block aspect-[16/7] w-full overflow-hidden rounded-2xl"
-                    >
+                    <div className="glass-inset mb-3.5 block aspect-[16/7] w-full overflow-hidden rounded-2xl">
                       <img
                         src={item.imageUrl!}
                         alt={item.title}
                         loading="lazy"
+                        onLoad={(e) => {
+                          if (e.currentTarget.naturalWidth < 60 || e.currentTarget.naturalHeight < 60) {
+                            setFailedImages((prev) => ({ ...prev, [item.id]: true }));
+                          }
+                        }}
                         onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
-                    </a>
+                    </div>
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -86,14 +108,9 @@ export function SkepticSection({ signals, compact = false, onSeeAll }: SkepticSe
                     </span>
                   </div>
 
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 block font-display text-base font-bold leading-snug text-white transition hover:text-purple-300"
-                  >
+                  <h3 className="mt-3 block font-display text-base font-bold leading-snug text-white transition group-hover:text-purple-300">
                     {item.title}
-                  </a>
+                  </h3>
 
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300">
                     {item.summary}
@@ -111,14 +128,16 @@ export function SkepticSection({ signals, compact = false, onSeeAll }: SkepticSe
                       </span>
                     ))}
                   </div>
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openSignal(item);
+                    }}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-purple-300 hover:text-white"
                   >
-                    Verify <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
+                    <BookOpen className="h-3.5 w-3.5" /> Read In-App
+                  </button>
                 </div>
               </div>
             </GlassCard3D>

@@ -327,10 +327,20 @@ async function fetchArxivPapers() {
 
 async function fetchRssSource(sourceMeta) {
   const { parsed, latencyMs } = await fetchXml(sourceMeta.url);
-  const items = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 14);
+  let items = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 18);
+  if (
+    sourceMeta.id === 'simon-willison' ||
+    sourceMeta.id === 'nvidia-ai' ||
+    sourceMeta.id === 'microsoft-research'
+  ) {
+    const aiPattern =
+      /(ai|llm|gpt|claude|gemini|model|agent|neural|diffusion|transformer|mcp|cuda|gpu|inference|copilot|machine learning|reasoning)/i;
+    const filtered = items.filter((item) => aiPattern.test(`${item.title} ${item.summary}`));
+    if (filtered.length > 0) items = filtered;
+  }
   return {
-    items,
-    health: makeHealth(sourceMeta.id, sourceMeta.name, 'news', 'live', latencyMs, items.length),
+    items: items.slice(0, 12),
+    health: makeHealth(sourceMeta.id, sourceMeta.name, 'news', 'live', latencyMs, Math.min(12, items.length)),
   };
 }
 
@@ -367,6 +377,18 @@ async function fetchYouTubeChannel(channel) {
       const likesRaw = mediaGroup['media:community']?.['media:starRating']?.['@_count'];
       const likes = Number(likesRaw) || 0;
 
+      const isShort =
+        watchUrl.includes('/shorts/') ||
+        /(#short|shorts|in 100 seconds|60 seconds|in 2 minutes|quick)/i.test(`${title} ${description}`);
+      const isExplainer =
+        Boolean(channel.isExplainer) ||
+        channel.id === 'UCbfYPyITQ-7l4upoX8nvctg' ||
+        channel.id === 'UCsBjURrPoezykLs9EqgamOA' ||
+        channel.id === 'UCXUPKJO5MZQN11PqgIvyuvQ' ||
+        /(visual|animat|explain|how .* works|100 seconds|two minute|neural|attention|transformer|intuitive)/i.test(
+          `${title} ${description}`
+        );
+
       return {
         id: `yt-${videoId || hashCode(title)}`,
         videoId,
@@ -381,6 +403,8 @@ async function fetchYouTubeChannel(channel) {
         publishedAt: safeIsoDate(entry.published || entry.updated),
         views,
         likes,
+        isShort,
+        isExplainer,
         summary: description || `${channel.name} — ${channel.focus}`,
         tags: classifyAiDomains(`${title} ${description}`),
       };
@@ -790,7 +814,7 @@ async function runLiveAggregation() {
   const sortedVideos = deduplicateByKey(
     videoItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (v) => v.videoId
-  ).slice(0, 42);
+  ).slice(0, 72);
 
   const finalNews = sortedNews.length > 0 ? sortedNews : FALLBACK_NEWS;
   const finalTools = combinedTools.length > 0 ? combinedTools : FALLBACK_TOOLS;

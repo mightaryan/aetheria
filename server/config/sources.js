@@ -48,6 +48,46 @@ export const YOUTUBE_CHANNELS = [
     focus: 'ML Papers & AI Market',
     accent: '#C084FC',
   },
+  {
+    id: 'UCYO_jab_esuFRV4b17AJtAw',
+    name: '3Blue1Brown',
+    handle: '@3blue1brown',
+    focus: 'Animated Neural Nets & Math',
+    accent: '#60A5FA',
+    isExplainer: true,
+  },
+  {
+    id: 'UCtYLUTtgS3k1Fg4y5tAhLbw',
+    name: 'StatQuest',
+    handle: '@statquest',
+    focus: 'Simple Visual AI Explainers',
+    accent: '#34D399',
+    isExplainer: true,
+  },
+  {
+    id: 'UCP7jMXSY2xbc3KCAE0MHQ-A',
+    name: 'Google DeepMind',
+    handle: '@googledeepmind',
+    focus: 'AI Shorts & Frontier Labs',
+    accent: '#A78BFA',
+    isExplainer: true,
+  },
+  {
+    id: 'UCcIXc5mJsHVYTZR1maL5l9w',
+    name: 'DeepLearning.AI',
+    handle: '@Deeplearningai',
+    focus: 'AI Engineering & Guides',
+    accent: '#F472B6',
+    isExplainer: true,
+  },
+  {
+    id: 'UCtatfZMf-8EkIwASXM4ts0A',
+    name: 'AssemblyAI',
+    handle: '@AssemblyAI',
+    focus: 'Voice AI & Dev Explainers',
+    accent: '#38BDF8',
+    isExplainer: true,
+  },
 ];
 
 export const RSS_NEWS_SOURCES = [
@@ -92,6 +132,36 @@ export const RSS_NEWS_SOURCES = [
     name: 'WIRED AI',
     url: 'https://www.wired.com/feed/tag/ai/latest/rss',
     category: 'Tech & Culture',
+  },
+  {
+    id: 'marktechpost',
+    name: 'MarkTechPost AI',
+    url: 'https://www.marktechpost.com/feed/',
+    category: 'AI Research & Tools',
+  },
+  {
+    id: 'bair-berkeley',
+    name: 'BAIR Berkeley AI',
+    url: 'https://bair.berkeley.edu/blog/feed.xml',
+    category: 'Academic AI',
+  },
+  {
+    id: 'simon-willison',
+    name: 'Simon Willison AI',
+    url: 'https://simonwillison.net/atom/everything/',
+    category: 'LLM Engineering',
+  },
+  {
+    id: 'nvidia-ai',
+    name: 'NVIDIA Developer AI',
+    url: 'https://developer.nvidia.com/blog/feed/',
+    category: 'AI Infra & GPUs',
+  },
+  {
+    id: 'microsoft-research',
+    name: 'Microsoft Research AI',
+    url: 'https://www.microsoft.com/en-us/research/feed/',
+    category: 'Frontier Research',
   },
 ];
 

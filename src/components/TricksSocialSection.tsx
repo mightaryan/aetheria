@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   Bookmark,
   Check,
   Copy,
@@ -18,12 +19,14 @@ import type {
 import { formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 interface TricksSocialSectionProps {
   curatedTricks: AiTrickItem[];
   liveSocialPosts: LiveSocialPostItem[];
   xSearchTopics: XSearchTopic[];
   compact?: boolean;
+  onSelectInspect?: (item: InspectPayload) => void;
   isSaved: (id: string) => boolean;
   onToggleSave: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
   onSeeAll?: () => void;
@@ -42,6 +45,7 @@ export function TricksSocialSection({
   liveSocialPosts,
   xSearchTopics,
   compact = false,
+  onSelectInspect,
   isSaved,
   onToggleSave,
   onSeeAll,
@@ -257,7 +261,25 @@ export function TricksSocialSection({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {visibleSocial.map((post) => (
-              <GlassCard3D key={post.id} className="p-4">
+              <GlassCard3D
+                key={post.id}
+                className="p-4"
+                onClick={() =>
+                  onSelectInspect?.({
+                    id: post.id,
+                    title: post.title,
+                    summary: post.summary,
+                    url: post.url,
+                    discussionUrl: post.discussionUrl,
+                    source: post.source,
+                    author: post.author,
+                    publishedAt: post.publishedAt,
+                    tags: post.tags,
+                    imageUrl: post.imageUrl,
+                    kind: 'news',
+                  })
+                }
+              >
                 <div className="flex h-full flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -272,27 +294,17 @@ export function TricksSocialSection({
                       </span>
                     </div>
 
-                    <a
-                      href={post.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2.5 block line-clamp-2 font-display text-sm font-bold leading-snug text-white transition hover:text-purple-300"
-                    >
+                    <h4 className="mt-2.5 block line-clamp-2 font-display text-sm font-bold leading-snug text-white transition group-hover:text-purple-300">
                       {post.title}
-                    </a>
+                    </h4>
                     <p className="mt-1.5 line-clamp-2 text-xs text-slate-300">{post.summary}</p>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-purple-400/15 pt-2.5 text-[11px]">
                     <span className="text-slate-400">{post.source}</span>
-                    <a
-                      href={post.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-purple-300 hover:text-white"
-                    >
-                      Open Post <ArrowUpRight className="h-3 w-3" />
-                    </a>
+                    <span className="inline-flex items-center gap-1 font-semibold text-purple-300 group-hover:text-white">
+                      <BookOpen className="h-3 w-3" /> Read In-App
+                    </span>
                   </div>
                 </div>
               </GlassCard3D>

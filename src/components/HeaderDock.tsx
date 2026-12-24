@@ -1,7 +1,9 @@
+import { type RefObject } from 'react';
 import {
   Activity,
   Bookmark,
   Box,
+  Compass,
   Cpu,
   Gift,
   Layers,
@@ -21,6 +23,7 @@ interface HeaderDockProps {
   onTabChange: (tab: NavTab) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  searchInputRef?: RefObject<HTMLInputElement | null>;
   onSubmitSearch: () => void;
   onClearSearch: () => void;
   onRefresh: () => void;
@@ -37,6 +40,7 @@ interface HeaderDockProps {
 
 const TABS: { id: NavTab; label: string; icon: typeof Layers }[] = [
   { id: 'all', label: 'All Pulse', icon: Layers },
+  { id: 'toolkit', label: 'AI Finder', icon: Compass },
   { id: 'tools', label: 'AI Tools', icon: Cpu },
   { id: 'huggingface', label: 'Hugging Face', icon: Box },
   { id: 'tricks', label: 'X & Tricks', icon: Wand2 },
@@ -44,7 +48,7 @@ const TABS: { id: NavTab; label: string; icon: typeof Layers }[] = [
   { id: 'skeptic', label: 'Reality Check', icon: ShieldAlert },
   { id: 'news', label: 'AI News', icon: Newspaper },
   { id: 'offers', label: 'AI Offers', icon: Gift },
-  { id: 'videos', label: 'YouTube AI', icon: Video },
+  { id: 'videos', label: 'Shorts & Video', icon: Video },
   { id: 'saved', label: 'Saved', icon: Bookmark },
 ];
 
@@ -53,6 +57,7 @@ export function HeaderDock({
   onTabChange,
   searchQuery,
   onSearchChange,
+  searchInputRef,
   onSubmitSearch,
   onClearSearch,
   onRefresh,
@@ -114,10 +119,11 @@ export function HeaderDock({
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-purple-300" />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search AI tools, models, news..."
+                placeholder="Search AI tools, news, videos... ( / )"
                 className="glass-inset w-full rounded-2xl py-2.5 pr-9 pl-10 text-sm text-white placeholder-slate-400 outline-none transition focus:border-purple-400 focus:ring-4 focus:ring-purple-500/20"
               />
               {searchQuery && (

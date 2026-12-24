@@ -1,6 +1,6 @@
 # Aetheria AI Pulse
 
-A live AI ecosystem intelligence hub featuring a **dark 3D obsidian-purple glassmorphism UI**, real-time aggregation across **33 live sources**, **320+ AI tools**, **Hugging Face Spaces / Models / Datasets**, **AI Market & Reality Watch**, **Free Developer Offers**, **YouTube AI Creator Drops**, and an **X / Twitter & AI Tricks Hub** (Google Antigravity, Claude Code, Cursor, MCP, Gemini).
+A live one-stop AI intelligence hub featuring a **dark 3D obsidian-purple glassmorphism UI**, **glowing animated starfield**, **zero-click Autopilot sync**, real-time aggregation across **43 live sources**, **320+ AI tools**, **Hugging Face Spaces / Models / Datasets**, **Full In-App Article & Discussion Reader**, **One-Stop AI Workbench**, **AI Shorts & Animated Explainers**, **AI Market & Reality Watch**, **Free Developer Offers**, and an **X / Twitter & AI Tricks Hub** (Google Antigravity, Claude Code, Cursor, MCP, Gemini).
 
 ## Features
 

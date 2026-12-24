@@ -326,6 +326,40 @@ h4,
   background: rgba(168, 85, 247, 0.7);
 }
 
+/* Kawaii Sparkle Mode & Smooth Reflexive Containment */
+.kawaii-mode .purple-accent-btn {
+  background: linear-gradient(135deg, #9333ea 0%, #ec4899 52%, #a855f7 100%);
+  box-shadow:
+    0 12px 28px -8px rgba(236, 72, 153, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.kawaii-mode .glass-surface,
+.kawaii-mode .glass-surface-strong {
+  border-color: rgba(244, 114, 182, 0.34);
+}
+
+@keyframes subtleTwinkle {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.star-twinkle {
+  animation: subtleTwinkle 3.2s ease-in-out infinite;
+}
+
+section {
+  content-visibility: auto;
+  contain-intrinsic-size: 600px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orb-float-1,
   .orb-float-2,
@@ -333,6 +367,7 @@ h4,
   .prism-inner-cube,
   .prism-float,
   .orbit-ring,
+  .star-twinkle,
   .ticker-track {
     animation: none !important;
   }

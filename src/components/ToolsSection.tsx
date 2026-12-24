@@ -1,22 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Bookmark, Cpu, Search, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Bookmark, Cpu, Search, Sparkles } from 'lucide-react';
 import type { AiToolItem, SavedBookmark } from '../types/pulse';
 import { formatCompactNumber, formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 interface ToolsSectionProps {
   tools: AiToolItem[];
   compact?: boolean;
-  onSelectInspect?: (item: {
-    title: string;
-    summary: string;
-    url: string;
-    source: string;
-    author?: string;
-    publishedAt?: string;
-    tags?: string[];
-  }) => void;
+  onSelectInspect?: (item: InspectPayload) => void;
   isSaved: (id: string) => boolean;
   onToggleSave: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
   onSeeAll?: () => void;
@@ -195,14 +188,27 @@ export function ToolsSection({
                         </span>
                       </div>
 
-                      <a
-                        href={tool.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 block break-words font-display text-base font-bold leading-snug text-white transition hover:text-purple-300"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectInspect?.({
+                            id: tool.id,
+                            title: tool.title,
+                            summary: tool.summary,
+                            url: tool.url,
+                            discussionUrl: tool.discussionUrl,
+                            source: tool.source,
+                            author: tool.author,
+                            publishedAt: tool.publishedAt,
+                            tags: tool.tags,
+                            imageUrl: tool.imageUrl,
+                            kind: 'tool',
+                          })
+                        }
+                        className="mt-3 block text-left break-words font-display text-base font-bold leading-snug text-white transition hover:text-purple-300"
                       >
                         {tool.title}
-                      </a>
+                      </button>
 
                       <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-300">
                         {tool.summary}
@@ -246,18 +252,22 @@ export function ToolsSection({
                           type="button"
                           onClick={() =>
                             onSelectInspect?.({
+                              id: tool.id,
                               title: tool.title,
                               summary: tool.summary,
                               url: tool.url,
+                              discussionUrl: tool.discussionUrl,
                               source: tool.source,
                               author: tool.author,
                               publishedAt: tool.publishedAt,
                               tags: tool.tags,
+                              imageUrl: tool.imageUrl,
+                              kind: 'tool',
                             })
                           }
-                          className="glass-inset rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-purple-200"
+                          className="glass-inset inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:text-purple-200"
                         >
-                          Details
+                          <BookOpen className="h-3 w-3" /> Inspect
                         </button>
                         <button
                           type="button"

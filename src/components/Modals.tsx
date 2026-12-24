@@ -1,6 +1,22 @@
-import { Activity, ArrowUpRight, CheckCircle2, ExternalLink, X, XCircle } from 'lucide-react';
-import type { AiVideoItem, SourceHealthItem } from '../types/pulse';
+import { useEffect, useState } from 'react';
+import {
+  Activity,
+  Bookmark,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  ExternalLink,
+  Loader2,
+  MessageSquare,
+  Sparkles,
+  Type,
+  X,
+  XCircle,
+} from 'lucide-react';
+import type { AiVideoItem, SavedBookmark, SourceHealthItem } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
+import { BrandBadge } from './BrandLogos';
 
 interface VideoModalProps {
   video: AiVideoItem | null;
@@ -12,7 +28,7 @@ export function VideoTheatreModal({ video, onClose }: VideoModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -59,7 +75,7 @@ export function VideoTheatreModal({ video, onClose }: VideoModalProps) {
             rel="noopener noreferrer"
             className="purple-accent-btn inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 font-semibold"
           >
-            Watch on YouTube <ExternalLink className="h-3.5 w-3.5" />
+            Open on YouTube <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>
@@ -68,96 +84,421 @@ export function VideoTheatreModal({ video, onClose }: VideoModalProps) {
 }
 
 export interface InspectPayload {
+  id?: string;
   title: string;
   summary: string;
   url: string;
+  discussionUrl?: string | null;
   source: string;
   author?: string;
   publishedAt?: string;
   tags?: string[];
+  imageUrl?: string | null;
+  kind?: SavedBookmark['kind'];
+}
+
+interface ReadableBlock {
+  type: 'heading' | 'paragraph' | 'quote' | 'list' | 'code';
+  text?: string;
+  items?: string[];
+}
+
+interface HnComment {
+  id: string;
+  author: string;
+  createdAt: string;
+  text: string;
+}
+
+interface LoadedArticle {
+  url: string;
+  title: string;
+  siteName: string;
+  author: string | null;
+  publishedAt: string | null;
+  leadImage: string | null;
+  readMinutes: number;
+  blocks: ReadableBlock[];
+  hnComments: HnComment[];
+  partialFallback: boolean;
 }
 
 export function QuickInspectModal({
   item,
   onClose,
+  isSaved,
+  onToggleSave,
 }: {
   item: InspectPayload | null;
   onClose: () => void;
+  isSaved?: (id: string) => boolean;
+  onToggleSave?: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
 }) {
+  const [loading, setLoading] = useState(false);
+  const [article, setArticle] = useState<LoadedArticle | null>(null);
+  const [activePane, setActivePane] = useState<'article' | 'comments'>('article');
+  const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>('md');
+  const [scrollPct, setScrollPct] = useState(0);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [imgHidden, setImgHidden] = useState(false);
+
+  useEffect(() => {
+    if (!item) {
+      setArticle(null);
+      return;
+    }
+    setActivePane('article');
+    setScrollPct(0);
+    setImgHidden(false);
+
+    let cancelled = false;
+    setLoading(true);
+    setArticle(null);
+
+    const params = new URLSearchParams({
+      url: item.url,
+      title: item.title.slice(0, 220),
+      summary: (item.summary || '').slice(0, 500),
+    });
+    if (item.discussionUrl) params.set('discussionUrl', item.discussionUrl);
+
+    fetch(`/api/article?${params.toString()}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Reader fetch failed');
+        return res.json() as Promise<LoadedArticle>;
+      })
+      .then((data) => {
+        if (!cancelled) setArticle(data);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setArticle({
+            url: item.url,
+            title: item.title,
+            siteName: item.source,
+            author: item.author || null,
+            publishedAt: item.publishedAt || null,
+            leadImage: item.imageUrl || null,
+            readMinutes: 1,
+            blocks: [
+              {
+                type: 'paragraph',
+                text: item.summary || 'Synced overview shown inside the in-app reader.',
+              },
+            ],
+            hnComments: [],
+            partialFallback: true,
+          });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [item]);
+
   if (!item) return null;
+
+  const displayTitle = article?.title || item.title;
+  const displayImg = !imgHidden ? article?.leadImage || item.imageUrl || null : null;
+  const hnComments = article?.hnComments || [];
+  const itemId = item.id || `reader-${item.url}`;
+  const saved = isSaved ? isSaved(itemId) : false;
+
+  const textSizeCls =
+    fontScale === 'sm' ? 'text-xs leading-relaxed' : fontScale === 'lg' ? 'text-base leading-relaxed' : 'text-sm leading-relaxed';
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(item.url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-5"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
+      aria-label={displayTitle}
     >
       <div
-        className="glass-surface-strong w-full max-w-xl rounded-3xl p-6"
+        className="glass-surface-strong relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Reading Progress Bar */}
+        <div className="h-1 w-full bg-purple-950/60">
+          <div
+            className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-400 to-purple-400 transition-all duration-150"
+            style={{ width: `${scrollPct}%` }}
+          />
+        </div>
+
+        {/* Top Reader Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-400/20 px-5 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <BrandBadge hint={`${item.source} ${displayTitle}`} size="sm" />
             <span className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1 text-xs font-bold text-purple-200">
               {item.source}
             </span>
+            {article && (
+              <span className="inline-flex items-center gap-1 font-mono-num text-[11px] text-slate-300">
+                <Clock className="h-3 w-3 text-purple-300" />
+                {article.readMinutes} min read
+              </span>
+            )}
             {item.publishedAt && (
-              <span className="font-mono-num text-xs text-slate-400">
-                {formatRelativeTime(item.publishedAt)}
+              <span className="hidden font-mono-num text-[11px] text-slate-400 sm:inline">
+                · {formatRelativeTime(item.publishedAt)}
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="glass-pill rounded-xl p-1.5 text-slate-300 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                setFontScale((f) => (f === 'sm' ? 'md' : f === 'md' ? 'lg' : 'sm'))
+              }
+              className="glass-pill inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 hover:text-white"
+              title="Cycle reader text size"
+            >
+              <Type className="h-3.5 w-3.5 text-purple-300" />
+              <span className="uppercase">{fontScale}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="glass-pill rounded-xl p-1.5 text-slate-300 hover:text-white"
+              title="Copy link"
+            >
+              {copiedLink ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
+            </button>
+
+            {onToggleSave && (
+              <button
+                type="button"
+                onClick={() =>
+                  onToggleSave({
+                    id: itemId,
+                    kind: item.kind || 'news',
+                    title: displayTitle,
+                    subtitle: item.summary,
+                    url: item.url,
+                    source: item.source,
+                    tags: item.tags || [],
+                  })
+                }
+                className={`rounded-xl p-1.5 transition ${
+                  saved ? 'bg-purple-600 text-white' : 'glass-pill text-slate-300 hover:text-white'
+                }`}
+                title="Save to Watchlist"
+              >
+                <Bookmark className="h-4 w-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close reader"
+              className="glass-pill rounded-xl p-1.5 text-slate-300 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <h3 className="mt-4 font-display text-xl font-extrabold leading-snug text-white">
-          {item.title}
-        </h3>
-        {item.author && (
-          <p className="mt-1 text-xs font-medium text-purple-300">By {item.author}</p>
-        )}
-
-        <p className="glass-inset mt-4 rounded-2xl p-4 text-sm leading-relaxed text-slate-200">
-          {item.summary || 'Open the source link below for full documentation and live details.'}
-        </p>
-
-        {item.tags && item.tags.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {item.tags.map((t) => (
-              <span
-                key={t}
-                className="rounded-lg border border-purple-400/25 bg-purple-500/15 px-2.5 py-1 text-[11px] font-semibold text-purple-200"
-              >
-                #{t}
-              </span>
-            ))}
+        {/* Scrollable Reader Body */}
+        <div
+          className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const max = el.scrollHeight - el.clientHeight;
+            setScrollPct(max > 0 ? Math.min(100, Math.round((el.scrollTop / max) * 100)) : 100);
+          }}
+        >
+          <div>
+            <h2 className="font-display text-xl font-extrabold leading-snug text-white sm:text-2xl">
+              {displayTitle}
+            </h2>
+            {(article?.author || item.author) && (
+              <p className="mt-1.5 text-xs font-medium text-purple-300">
+                By {article?.author || item.author} · Reading inside Aetheria AI Reader
+              </p>
+            )}
           </div>
-        )}
 
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="glass-pill rounded-2xl px-4 py-2 text-xs font-semibold text-slate-200"
-          >
-            Close
-          </button>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="purple-accent-btn inline-flex items-center gap-1.5 rounded-2xl px-5 py-2 text-xs font-semibold"
-          >
-            Open Source Page <ArrowUpRight className="h-4 w-4" />
-          </a>
+          {displayImg && (
+            <div className="glass-inset overflow-hidden rounded-2xl">
+              <img
+                src={displayImg}
+                alt={displayTitle}
+                onLoad={(e) => {
+                  if (e.currentTarget.naturalWidth < 80 || e.currentTarget.naturalHeight < 60) {
+                    setImgHidden(true);
+                  }
+                }}
+                onError={() => setImgHidden(true)}
+                className="max-h-72 w-full object-cover"
+              />
+            </div>
+          )}
+
+          {/* Reader Tabs if HN Discussion is available */}
+          {hnComments.length > 0 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActivePane('article')}
+                className={`rounded-2xl px-4 py-1.5 text-xs font-semibold transition ${
+                  activePane === 'article'
+                    ? 'purple-accent-btn'
+                    : 'glass-pill text-slate-300 hover:text-white'
+                }`}
+              >
+                Full Article
+              </button>
+              <button
+                type="button"
+                onClick={() => setActivePane('comments')}
+                className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-1.5 text-xs font-semibold transition ${
+                  activePane === 'comments'
+                    ? 'purple-accent-btn'
+                    : 'glass-pill text-slate-300 hover:text-white'
+                }`}
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                Discussion ({hnComments.length})
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="glass-inset flex items-center justify-center gap-3 rounded-2xl p-8">
+              <Loader2 className="h-5 w-5 animate-spin text-purple-300" />
+              <span className="text-xs font-semibold text-slate-200">
+                Extracting clean readable article inside Aetheria…
+              </span>
+            </div>
+          ) : activePane === 'comments' ? (
+            <div className="space-y-3">
+              {hnComments.map((c) => (
+                <div key={c.id} className="glass-inset rounded-2xl p-4">
+                  <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-purple-300">@{c.author}</span>
+                    <span className="font-mono-num text-slate-400">
+                      {formatRelativeTime(c.createdAt)}
+                    </span>
+                  </div>
+                  <p className={`${textSizeCls} text-slate-200`}>{c.text}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {article?.partialFallback && (
+                <div className="flex items-center gap-2 rounded-2xl border border-purple-400/25 bg-purple-500/10 px-4 py-2.5 text-xs text-purple-200">
+                  <Sparkles className="h-4 w-4 shrink-0 text-purple-300" />
+                  <span>
+                    Showing the complete synced digest inside Aetheria (the remote host limits full-page extraction).
+                  </span>
+                </div>
+              )}
+
+              {(article?.blocks || [{ type: 'paragraph', text: item.summary }]).map((block, idx) => {
+                if (block.type === 'heading') {
+                  return (
+                    <h3
+                      key={idx}
+                      className="font-display pt-2 text-base font-bold text-purple-200 sm:text-lg"
+                    >
+                      {block.text}
+                    </h3>
+                  );
+                }
+                if (block.type === 'quote') {
+                  return (
+                    <blockquote
+                      key={idx}
+                      className={`glass-inset rounded-2xl border-l-4 border-l-purple-400 p-4 italic text-purple-100 ${textSizeCls}`}
+                    >
+                      {block.text}
+                    </blockquote>
+                  );
+                }
+                if (block.type === 'code') {
+                  return (
+                    <pre
+                      key={idx}
+                      className="glass-inset overflow-x-auto rounded-2xl p-4 font-mono-num text-xs text-purple-200"
+                    >
+                      <code>{block.text}</code>
+                    </pre>
+                  );
+                }
+                if (block.type === 'list' && block.items) {
+                  return (
+                    <ul key={idx} className={`list-disc space-y-1.5 pl-5 text-slate-200 ${textSizeCls}`}>
+                      {block.items.map((li, liIdx) => (
+                        <li key={liIdx}>{li}</li>
+                      ))}
+                    </ul>
+                  );
+                }
+                return (
+                  <p key={idx} className={`${textSizeCls} text-slate-200`}>
+                    {block.text}
+                  </p>
+                );
+              })}
+            </div>
+          )}
+
+          {item.tags && item.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {item.tags.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-lg border border-purple-400/25 bg-purple-500/15 px-2.5 py-1 text-[11px] font-semibold text-purple-200"
+                >
+                  #{t}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-purple-400/20 px-5 py-3.5 sm:px-6">
+          <span className="text-[11px] text-slate-400">
+            In-App Reader · Stay focused inside Aetheria
+          </span>
+          <div className="flex items-center gap-2">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass-pill inline-flex items-center gap-1 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+            >
+              Original Source <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={onClose}
+              className="purple-accent-btn rounded-2xl px-5 py-2 text-xs font-semibold"
+            >
+              Done Reading
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,8 +1,9 @@
-import { ArrowUpRight, Bookmark, Cpu, Flame, GitFork, Heart, Layers, Star, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Bookmark, Cpu, Flame, GitFork, Heart, Layers, Star, TrendingUp } from 'lucide-react';
 import type { AiModelItem, AiNewsItem, AiToolItem, SavedBookmark, SectorPulseItem } from '../types/pulse';
 import { formatCompactNumber, formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
+import type { InspectPayload } from './Modals';
 
 interface MarketSectionProps {
   topModels: AiModelItem[];
@@ -10,15 +11,7 @@ interface MarketSectionProps {
   marketNews: AiNewsItem[];
   sectorPulse: SectorPulseItem[];
   compact?: boolean;
-  onSelectInspect?: (item: {
-    title: string;
-    summary: string;
-    url: string;
-    source: string;
-    author?: string;
-    publishedAt?: string;
-    tags?: string[];
-  }) => void;
+  onSelectInspect?: (item: InspectPayload) => void;
   isSaved: (id: string) => boolean;
   onToggleSave: (bookmark: Omit<SavedBookmark, 'savedAt'>) => void;
   onSeeAll?: () => void;
@@ -144,14 +137,27 @@ export function MarketSection({
                         {formatRelativeTime(story.publishedAt)}
                       </span>
                     </div>
-                    <a
-                      href={story.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="line-clamp-2 text-sm font-bold leading-snug text-white transition hover:text-purple-300"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSelectInspect?.({
+                          id: story.id,
+                          title: story.title,
+                          summary: story.summary,
+                          url: story.url,
+                          discussionUrl: story.discussionUrl,
+                          source: story.source,
+                          author: story.author,
+                          publishedAt: story.publishedAt,
+                          tags: story.tags,
+                          imageUrl: story.imageUrl,
+                          kind: 'news',
+                        })
+                      }
+                      className="line-clamp-2 text-left text-sm font-bold leading-snug text-white transition hover:text-purple-300"
                     >
                       {story.title}
-                    </a>
+                    </button>
                     <p className="mt-1.5 line-clamp-2 text-xs text-slate-400">{story.summary}</p>
                   </div>
 
@@ -160,18 +166,22 @@ export function MarketSection({
                       type="button"
                       onClick={() =>
                         onSelectInspect?.({
+                          id: story.id,
                           title: story.title,
                           summary: story.summary,
                           url: story.url,
+                          discussionUrl: story.discussionUrl,
                           source: story.source,
                           author: story.author,
                           publishedAt: story.publishedAt,
                           tags: story.tags,
+                          imageUrl: story.imageUrl,
+                          kind: 'news',
                         })
                       }
-                      className="text-[11px] font-semibold text-purple-300 hover:text-white"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-300 hover:text-white"
                     >
-                      Quick View
+                      <BookOpen className="h-3 w-3" /> Read In-App
                     </button>
                     <div className="flex items-center gap-1.5">
                       <button

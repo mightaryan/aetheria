@@ -9,6 +9,7 @@ import {
   recordHttpRequest,
   searchAllSources,
 } from './lib/aggregator.js';
+import { readArticleInApp } from './lib/reader.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -236,6 +237,28 @@ export function createApp({ serveStatic = false } = {}) {
       res.json(results);
     } catch (err) {
       res.status(500).json({ error: err?.message || 'Search failed' });
+    }
+  });
+
+  app.get('/api/article', searchLimiter, async (req, res) => {
+    const url = String(req.query.url || '').trim();
+    const fallbackTitle = String(req.query.title || '').slice(0, 220);
+    const fallbackSummary = String(req.query.summary || '').slice(0, 600);
+    const discussionUrl = String(req.query.discussionUrl || '').slice(0, 300);
+    if (!url) {
+      return res.status(400).json({ error: 'Missing article url parameter' });
+    }
+    try {
+      const article = await readArticleInApp({
+        url,
+        fallbackTitle,
+        fallbackSummary,
+        discussionUrl,
+      });
+      setPublicCacheHeaders(res, 120, 600, 1800);
+      return res.json(article);
+    } catch (err) {
+      return res.status(400).json({ error: err?.message || 'Could not load article in reader' });
     }
   });
 
