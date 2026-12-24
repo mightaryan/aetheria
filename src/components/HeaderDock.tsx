@@ -79,9 +79,9 @@ export function HeaderDock({
   const showSearchForm = mobileSearchOpen || Boolean(searchQuery);
 
   return (
-    <header className="sticky top-0 z-40 mx-auto max-w-7xl px-0 sm:px-6 md:top-2.5">
-      <div className="glass-surface-strong rounded-b-2xl border-t-0 px-3 py-2 md:rounded-[26px] md:border-t md:px-5 md:py-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-40 mx-auto max-w-[1720px] px-0 sm:px-5 lg:px-6 md:top-2">
+      <div className="glass-surface-strong rounded-b-2xl border-t-0 px-3 py-2 md:rounded-2xl md:border-t md:px-4 md:py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:gap-2.5">
           {/* Brand */}
           <button
             type="button"
@@ -89,9 +89,9 @@ export function HeaderDock({
               onClearSearch();
               onTabChange('all');
             }}
-            className="flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-90 sm:gap-3"
+            className="flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-90 sm:gap-2.5"
           >
-            <div className="h-8 w-8 shrink-0 overflow-hidden rounded-xl border border-purple-400/55 bg-[#090616] shadow-lg shadow-purple-600/40 sm:h-10 sm:w-10 sm:rounded-2xl">
+            <div className="h-8 w-8 shrink-0 overflow-hidden rounded-xl border border-purple-400/55 bg-[#090616] shadow-lg shadow-purple-600/40 sm:h-9 sm:w-9">
               <img
                 src="/images/mascot-fox.jpg"
                 alt="Aetheria Mascot"
@@ -100,7 +100,7 @@ export function HeaderDock({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="font-display text-sm font-extrabold tracking-tight text-white sm:text-lg">
+                <span className="font-display text-sm font-extrabold tracking-tight text-white sm:text-base xl:text-lg">
                   Aetheria
                 </span>
                 <span className="hidden rounded-full border border-purple-400/35 bg-purple-500/20 px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase tracking-wider text-purple-200 sm:inline-block">
@@ -111,38 +111,38 @@ export function HeaderDock({
                   {liveSources}
                 </span>
               </div>
-              <p className="hidden text-[11px] font-medium text-slate-400 md:block">
+              <p className="hidden truncate text-[10px] font-medium text-slate-400 2xl:block">
                 {toolsCount}+ Tools · Hugging Face · Market · News · Offers · YouTube
               </p>
             </div>
           </button>
 
-          {/* Search Input — always visible on lg+, toggleable compact drawer on mobile */}
+          {/* Search Input — always inline on md+, toggleable compact drawer on mobile */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               onSubmitSearch();
             }}
-            className={`order-3 w-full items-center gap-1.5 sm:gap-2 lg:order-2 lg:flex lg:w-auto lg:min-w-[330px] lg:flex-1 lg:max-w-md ${
+            className={`order-3 w-full items-center gap-1.5 md:order-2 md:flex md:w-auto md:min-w-[240px] md:flex-1 md:max-w-sm xl:max-w-md ${
               showSearchForm ? 'flex pt-1 md:pt-0' : 'hidden md:flex'
             }`}
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-purple-300 sm:left-3.5" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-purple-300 sm:left-3.5" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search tools, 3D academy, news..."
-                className="glass-inset w-full rounded-xl py-2 pr-8 pl-9 text-base text-white placeholder-slate-400 outline-none transition focus:border-purple-400 focus:ring-4 focus:ring-purple-500/20 sm:rounded-2xl sm:py-2.5 sm:pr-9 sm:pl-10 sm:text-sm"
+                className="glass-inset w-full rounded-xl py-2 pr-8 pl-9 text-base text-white placeholder-slate-400 outline-none transition focus:border-purple-400 focus:ring-4 focus:ring-purple-500/20 sm:py-1.5 sm:pr-8 sm:pl-9 sm:text-xs"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={onClearSearch}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-purple-500/20 hover:text-purple-200 sm:right-2.5"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-purple-500/20 hover:text-purple-200"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -150,14 +150,14 @@ export function HeaderDock({
             </div>
             <button
               type="submit"
-              className="purple-accent-btn shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold sm:rounded-2xl sm:px-4 sm:py-2.5"
+              className="purple-accent-btn shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold sm:py-1.5"
             >
               <span className="hidden sm:inline">Live </span>Search
             </button>
           </form>
 
-          {/* Actions: minimalist icons on mobile, full status pills on md+ */}
-          <div className="order-2 flex shrink-0 items-center gap-1.5 sm:gap-2 lg:order-3">
+          {/* Actions: minimalist icons on mobile, compact single-line status pills on md+ */}
+          <div className="order-2 flex shrink-0 items-center gap-1.5 md:order-3">
             <button
               type="button"
               onClick={() => {
@@ -184,12 +184,12 @@ export function HeaderDock({
             <button
               type="button"
               onClick={onOpenHealth}
-              className="glass-pill hidden items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-purple-400/50 hover:text-white md:flex"
+              className="glass-pill hidden items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-purple-400/50 hover:text-white md:flex"
               title="Inspect live feed status and latency"
             >
-              <span className="relative flex h-2.5 w-2.5">
+              <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
               <Activity className="h-3.5 w-3.5 text-purple-300" />
               <span className="font-mono-num">
@@ -201,7 +201,7 @@ export function HeaderDock({
               type="button"
               onClick={onToggleAutopilot}
               title={autopilotEnabled ? 'Autopilot ON: auto-syncs every 2 min, on focus & reconnect' : 'Autopilot paused — click to resume'}
-              className={`glass-pill hidden items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold transition md:flex ${
+              className={`glass-pill hidden items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition md:flex ${
                 autopilotEnabled
                   ? 'border-emerald-400/35 text-emerald-200 hover:border-emerald-400/60'
                   : 'text-slate-400 hover:text-white'
@@ -221,7 +221,7 @@ export function HeaderDock({
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="glass-pill flex h-8 w-8 items-center justify-center rounded-xl text-purple-200 transition hover:border-purple-400/50 hover:text-white disabled:opacity-60 md:h-auto md:w-auto md:gap-1.5 md:rounded-2xl md:px-3 md:py-2 md:text-xs md:font-semibold"
+              className="glass-pill flex h-8 w-8 items-center justify-center rounded-xl text-purple-200 transition hover:border-purple-400/50 hover:text-white disabled:opacity-60 md:h-auto md:w-auto md:gap-1.5 md:px-2.5 md:py-1.5 md:text-[11px] md:font-semibold"
               title="Manual sync now"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -230,10 +230,10 @@ export function HeaderDock({
           </div>
         </div>
 
-        {/* Navigation Pills — hidden on mobile (MobileBottomNav handles nav natively), visible on md+ */}
+        {/* Navigation Pills — single compact desktop rail, hidden on mobile */}
         <nav
           aria-label="Primary sections"
-          className="no-scrollbar mt-2.5 hidden flex-wrap items-center gap-1.5 pb-0.5 md:flex"
+          className="no-scrollbar mt-2 hidden flex-nowrap items-center gap-1 overflow-x-auto pb-0.5 md:flex"
         >
           {TABS.map(({ id, label, icon: Icon }) => {
             const active = activeTab === id;
@@ -242,13 +242,13 @@ export function HeaderDock({
                 key={id}
                 type="button"
                 onClick={() => onTabChange(id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-2xl px-3 py-1.5 text-[11px] font-semibold transition active:scale-95 xl:px-3.5 xl:text-xs ${
+                className={`flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 xl:gap-1.5 xl:px-3 xl:text-xs ${
                   active
                     ? 'purple-accent-btn'
                     : 'border border-purple-400/20 bg-white/5 text-slate-300 hover:border-purple-300/60 hover:bg-purple-500/20 hover:text-white hover:shadow-[0_0_18px_rgba(168,85,247,0.35)]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3 w-3 xl:h-3.5 xl:w-3.5" />
                 <span>{label}</span>
                 {id === 'tools' && toolsCount > 0 && (
                   <span

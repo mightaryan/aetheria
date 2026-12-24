@@ -97,7 +97,7 @@ export function NewsSection({
     );
   }, [news, filter]);
 
-  const visible = compact ? filtered.slice(0, 4) : filtered;
+  const visible = compact ? filtered.slice(0, 6) : filtered;
 
   const openInReader = (item: AiNewsItem) => {
     onSelectInspect?.({
@@ -162,8 +162,8 @@ export function NewsSection({
       <div
         className={
           compact
-            ? 'no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-1 sm:gap-4 sm:overflow-visible sm:pb-0 md:grid-cols-2'
-            : 'grid grid-cols-1 gap-4 md:grid-cols-2'
+            ? 'no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 xl:grid-cols-3'
+            : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'
         }
       >
         {visible.map((item) => {

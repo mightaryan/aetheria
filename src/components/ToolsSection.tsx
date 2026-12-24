@@ -64,7 +64,7 @@ export function ToolsSection({
     return list;
   }, [tools, filter, localQuery]);
 
-  const visible = compact ? filtered.slice(0, 6) : filtered.slice(0, visibleLimit);
+  const visible = compact ? filtered.slice(0, 8) : filtered.slice(0, visibleLimit);
 
   return (
     <section className="space-y-5">
@@ -143,8 +143,8 @@ export function ToolsSection({
           <div
             className={
               compact
-                ? 'no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3'
-                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'
+                ? 'no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-4'
+                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
             }
           >
             {visible.map((tool) => {

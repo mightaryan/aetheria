@@ -170,7 +170,7 @@ export function AnimatedAiShorts({ onOpenStory }: { onOpenStory?: (storyId: stri
         </span>
       </div>
 
-      <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+      <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1.5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 xl:grid-cols-4">
         {CONCEPT_SHORTS.map((item) => {
           const stepIdx = activeStepMap[item.id] ?? 0;
           return (

@@ -71,7 +71,7 @@ export function SkepticSection({
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((item) => {
           const showCover = item.imageUrl && !failedImages[item.id];
           return (

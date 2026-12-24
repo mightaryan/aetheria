@@ -309,7 +309,7 @@ export default function App() {
 
       {pulse?.ticker && <MarketTicker items={pulse.ticker} onSelectInspect={setInspectItem} />}
 
-      <main className="mx-auto mt-3 max-w-7xl space-y-6 px-3 sm:mt-6 sm:space-y-12 sm:px-6">
+      <main className="mx-auto mt-2.5 max-w-[1720px] space-y-5 px-3 sm:mt-4 sm:space-y-8 sm:px-5 lg:px-6">
         {/* Loading Skeleton */}
         {loading && !pulse && (
           <GlassCard3D className="p-8" strong>
@@ -367,11 +367,11 @@ export default function App() {
               </Suspense>
             ) : (
               <>
-                {/* Redesigned Hero Command Center */}
+                {/* Compact Full-Width Hero Command Center */}
                 {activeTab === 'all' && (
-                  <GlassCard3D className="p-4 sm:p-7 lg:p-9" strong tiltMax={2.2}>
-                    <div className="grid grid-cols-1 items-center gap-5 sm:gap-6 md:grid-cols-12">
-                      <div className="space-y-3.5 sm:space-y-5 md:col-span-7">
+                  <GlassCard3D className="p-4 sm:p-5 lg:p-6" strong tiltMax={2.0}>
+                    <div className="grid grid-cols-1 items-center gap-4 sm:gap-5 md:grid-cols-12">
+                      <div className="space-y-3 md:col-span-7 xl:col-span-8">
                         <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
                           <div className="flex items-center gap-1.5">
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-200 sm:px-3 sm:py-1 sm:text-[11px]">
@@ -393,7 +393,7 @@ export default function App() {
                           </button>
                         </div>
 
-                        <h1 className="font-display text-2xl font-extrabold leading-[1.12] text-white sm:text-4xl lg:text-[2.85rem]">
+                        <h1 className="font-display text-2xl font-extrabold leading-[1.1] text-white sm:text-3xl xl:text-[2.45rem]">
                           Everything Moving in{' '}
                           <span className="purple-text-gradient">AI Right Now</span>
                         </h1>
@@ -401,7 +401,7 @@ export default function App() {
                         <p className="text-xs leading-relaxed text-slate-300 sm:hidden">
                           {pulse.stats.toolsCount}+ AI tools, 3D AI academy, live news, offers &amp; shorts in one dark-glass app.
                         </p>
-                        <p className="hidden max-w-2xl text-base leading-relaxed text-slate-300 sm:block">
+                        <p className="hidden max-w-3xl text-sm leading-relaxed text-slate-300 sm:block">
                           Your one-stop AI intelligence desk — explore{' '}
                           <strong className="text-white">{pulse.stats.toolsCount}+ live AI tools</strong>,
                           read breaking articles inside the app, grab free developer credits, and
@@ -409,7 +409,7 @@ export default function App() {
                         </p>
 
                         {/* Primary Reader Action CTAs */}
-                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
                           {leadHeadline && (
                             <button
                               type="button"
@@ -428,7 +428,7 @@ export default function App() {
                                   kind: 'news',
                                 })
                               }
-                              className="purple-accent-btn inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-xs font-bold active:scale-95 sm:px-4"
+                              className="purple-accent-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold active:scale-95 sm:px-3.5"
                             >
                               <BookOpen className="h-3.5 w-3.5 shrink-0" />
                               <span className="truncate">Read Top Story</span>
@@ -437,7 +437,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setActiveTab('academy')}
-                            className="glass-pill inline-flex items-center justify-center gap-1.5 rounded-2xl border-purple-400/50 bg-purple-500/20 px-3 py-2.5 text-xs font-bold text-purple-100 active:scale-95 sm:px-4"
+                            className="glass-pill inline-flex items-center justify-center gap-1.5 rounded-xl border-purple-400/50 bg-purple-500/20 px-3 py-2 text-xs font-bold text-purple-100 active:scale-95 sm:px-3.5"
                           >
                             <GraduationCap className="h-3.5 w-3.5 shrink-0 text-fuchsia-300" />
                             <span className="truncate">Learn AI 3D</span>
@@ -445,7 +445,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setBriefOpen(true)}
-                            className="glass-pill hidden items-center gap-1.5 rounded-2xl border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 active:scale-95 sm:inline-flex"
+                            className="glass-pill hidden items-center gap-1.5 rounded-xl border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 active:scale-95 sm:inline-flex"
                           >
                             <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
                             60s Daily Brief
@@ -453,7 +453,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setActiveTab('toolkit')}
-                            className="glass-pill hidden items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-purple-100 active:scale-95 sm:inline-flex"
+                            className="glass-pill hidden items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-purple-100 active:scale-95 sm:inline-flex"
                           >
                             <Compass className="h-3.5 w-3.5 text-purple-300" />
                             Find Best AI Tool
@@ -461,7 +461,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setActiveTab('videos')}
-                            className="glass-pill hidden items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 active:scale-95 sm:inline-flex"
+                            className="glass-pill hidden items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 active:scale-95 sm:inline-flex"
                           >
                             <Video className="h-3.5 w-3.5 text-fuchsia-300" />
                             60s AI Shorts
@@ -487,7 +487,7 @@ export default function App() {
                                 kind: 'news',
                               })
                             }
-                            className="glass-inset block w-full rounded-2xl p-3 text-left transition hover:border-purple-400/50 active:scale-[0.99] sm:p-4"
+                            className="glass-inset block w-full rounded-2xl p-2.5 text-left transition hover:border-purple-400/50 active:scale-[0.99] sm:p-3"
                           >
                             <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
                               <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wide text-purple-300">
@@ -498,25 +498,25 @@ export default function App() {
                                 {formatRelativeTime(leadHeadline.publishedAt)}
                               </span>
                             </div>
-                            <div className="mt-1 flex items-center justify-between gap-2.5 font-display text-xs font-bold text-white transition hover:text-purple-300 sm:mt-1.5 sm:text-base">
-                              <span className="line-clamp-2">{leadHeadline.title}</span>
+                            <div className="mt-1 flex items-center justify-between gap-2.5 font-display text-xs font-bold text-white transition hover:text-purple-300 sm:text-sm">
+                              <span className="line-clamp-1">{leadHeadline.title}</span>
                               <BookOpen className="h-4 w-4 shrink-0 text-purple-300" />
                             </div>
                           </button>
                         )}
 
                         {/* Compact Bento KPI Row: horizontal 1-line rail on mobile, 5-column grid on sm+ */}
-                        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-0.5 sm:grid sm:grid-cols-5 sm:gap-2.5 sm:overflow-visible sm:pb-0">
+                        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-0.5 sm:grid sm:grid-cols-5 sm:gap-2 sm:overflow-visible sm:pb-0">
                           <button
                             type="button"
                             onClick={() => setActiveTab('tools')}
-                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
+                            className="glass-inset min-w-[100px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-2.5"
                           >
-                            <Cpu className="h-4 w-4 text-purple-300" />
-                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
+                            <Cpu className="h-3.5 w-3.5 text-purple-300" />
+                            <div className="font-mono-num mt-0.5 text-base font-extrabold text-white">
                               {pulse.stats.toolsCount}
                             </div>
-                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">AI Tools</div>
+                            <div className="text-[10px] font-semibold text-slate-400">AI Tools</div>
                           </button>
 
                           <button
@@ -570,7 +570,7 @@ export default function App() {
                       </div>
 
                       {/* 3D Holographic Crystal Core — desktop showcase */}
-                      <div className="hidden md:col-span-5 md:block">
+                      <div className="hidden md:col-span-5 xl:col-span-4 md:block">
                         <HeroCrystal3D
                           liveSources={pulse.stats.liveSources}
                           totalSources={pulse.stats.totalSources}
@@ -774,7 +774,7 @@ export default function App() {
       </main>
 
       {/* Dark Glass Footer */}
-      <footer className="mx-auto mt-10 max-w-7xl px-3 pb-24 sm:mt-16 sm:px-6 md:pb-8">
+      <footer className="mx-auto mt-8 max-w-[1720px] px-3 pb-24 sm:mt-12 sm:px-5 lg:px-6 md:pb-6">
         <div className="glass-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-xs text-slate-300 sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-4">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-purple-300" />

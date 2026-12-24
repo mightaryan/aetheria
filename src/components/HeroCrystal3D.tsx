@@ -20,7 +20,7 @@ export function HeroCrystal3D({
   topSpace,
 }: HeroCrystal3DProps) {
   return (
-    <div className="relative flex min-h-[245px] w-full flex-col justify-between gap-2.5 py-1 sm:min-h-[350px] sm:gap-4">
+    <div className="relative flex min-h-[240px] w-full flex-col justify-between gap-2 py-0.5 sm:min-h-[268px] sm:gap-2.5">
       {/* Volumetric violet plasma glow behind 3D prism */}
       <div
         className="pointer-events-none absolute top-1/2 left-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl sm:h-64 sm:w-64"

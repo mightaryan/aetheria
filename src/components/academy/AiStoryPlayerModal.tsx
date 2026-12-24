@@ -189,7 +189,7 @@ export function AiStoryPlayerModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="glass-surface-strong flex h-[100dvh] w-full max-w-[1440px] flex-col overflow-hidden md:h-[92dvh] md:rounded-3xl"
+        className="glass-surface-strong flex h-[100dvh] w-full max-w-[1640px] flex-col overflow-hidden md:h-[94dvh] md:rounded-3xl"
       >
         {/* Top Studio Bar */}
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 px-3 py-2.5 sm:px-5">

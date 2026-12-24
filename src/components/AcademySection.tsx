@@ -65,7 +65,7 @@ interface AcademySectionProps {
   onClearInitialStory?: () => void;
 }
 
-const DEFAULT_VISIBLE_MODULES = 15;
+const DEFAULT_VISIBLE_MODULES = 16;
 const DEFAULT_VISIBLE_CAPSTONES = 6;
 
 const CAPSTONE_TIER_STYLES: Record<CareerProjectMilestone['tier'], string> = {
@@ -654,7 +654,7 @@ export function AcademySection({
             </div>
           </div>
 
-          <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+          <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
             {visibleStories.map((st) => {
               const done = progress.completedStoryIds.includes(st.id);
               const lvlBadgeCls =
@@ -761,7 +761,7 @@ export function AcademySection({
             )}
           </div>
 
-          <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+          <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
             {crossPlatformLearningFeed.map((item) => (
               <button
                 key={item.id}
@@ -948,7 +948,7 @@ export function AcademySection({
         )}
 
         {/* Interactive Concept Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {visibleConcepts.map((concept) => {
             const isDone = progress.completedIds.includes(concept.id);
             const isQuizSolved = progress.solvedQuizIds.includes(concept.id);
@@ -1154,7 +1154,7 @@ export function AcademySection({
           })}
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           {visibleCapstones.map((proj) => {
             const built = progress.builtProjects.includes(proj.id);
             const tierBadgeCls = CAPSTONE_TIER_STYLES[proj.tier];

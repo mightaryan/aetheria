@@ -124,7 +124,7 @@ export function HuggingFaceHubSection({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {subTab === 'spaces' &&
           (visibleItems as AiToolItem[]).map((space) => {
             const saved = isSaved(space.id);

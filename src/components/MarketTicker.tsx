@@ -12,8 +12,8 @@ export function MarketTicker({ items, onSelectInspect }: MarketTickerProps) {
   const doubled = [...items, ...items];
 
   return (
-    <div className="mx-auto mt-3 hidden max-w-7xl px-4 sm:px-6 md:block">
-      <div className="glass-surface ticker-wrapper relative flex items-center overflow-hidden rounded-2xl py-2 pr-4 pl-3">
+    <div className="mx-auto mt-2 hidden max-w-[1720px] px-4 sm:px-5 lg:px-6 md:block">
+      <div className="glass-surface ticker-wrapper relative flex items-center overflow-hidden rounded-2xl py-1.5 pr-4 pl-2.5">
         <div className="z-10 mr-3 flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1 text-[11px] font-bold tracking-wide text-purple-200">
           <Radio className="h-3.5 w-3.5 animate-pulse text-purple-300" />
           <span>MARKET PULSE</span>

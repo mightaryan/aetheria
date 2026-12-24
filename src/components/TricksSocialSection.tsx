@@ -163,7 +163,7 @@ export function TricksSocialSection({
       </div>
 
       {/* Power-User Tricks & Workflows */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {visibleTricks.map((trick) => {
           const saved = isSaved(trick.id);
           const copied = copiedId === trick.id;
@@ -279,7 +279,7 @@ export function TricksSocialSection({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleSocial.map((post) => (
               <GlassCard3D
                 key={post.id}
