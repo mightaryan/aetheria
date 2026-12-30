@@ -52,7 +52,7 @@ export function CuteBuddyDock({
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="clay-art-frame h-11 w-11 overflow-hidden">
-                <img src="/images/mascot-fox.jpg" alt="Kitsune AI Buddy" className="h-full w-full object-cover" />
+                <img src="/images/mascot-fox-clay.jpg" alt="Kitsune AI Buddy" className="h-full w-full object-cover" />
               </div>
               <div>
                 <div className="font-display text-sm font-bold text-white">Kitsune Buddy</div>
@@ -178,7 +178,7 @@ export function CuteBuddyDock({
         >
           <span className="h-9 w-9 overflow-hidden rounded-full border border-white/15 bg-[#0c0c10] shadow-inner">
             <img
-              src={kawaiiBoost ? '/images/mascot-shiba.jpg' : '/images/mascot-fox.jpg'}
+              src={kawaiiBoost ? '/images/mascot-shiba-clay.jpg' : '/images/mascot-fox-clay.jpg'}
               alt="AI Companion"
               className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
             />

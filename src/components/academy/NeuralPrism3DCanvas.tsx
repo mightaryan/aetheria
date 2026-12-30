@@ -42,7 +42,7 @@ const MODE_META: {
     label: 'Neural Net & Backprop',
     shortLabel: 'Neural Net',
     icon: Network,
-    caption: 'Violet signal propagates forward (predictions); amber gradients flow backward (learning weights).',
+    caption: 'Brushed silver pulses propagate forward (predictions); Signal Red gradients flow backward (learning weights).',
   },
   {
     id: 'transformer',
@@ -283,14 +283,14 @@ export function NeuralPrism3DCanvas({
       ctx.restore();
     };
 
-    const drawLabelPill = (sx: number, sy: number, text: string, accent = 'rgba(192,132,252,0.5)') => {
+    const drawLabelPill = (sx: number, sy: number, text: string, accent = 'rgba(218,222,232,0.45)') => {
       ctx.save();
       ctx.font = '600 10px Inter, sans-serif';
       const w = ctx.measureText(text).width + 12;
       const h = 18;
       const px = sx - w / 2;
       const py = sy - h / 2;
-      ctx.fillStyle = 'rgba(11, 7, 25, 0.86)';
+      ctx.fillStyle = 'rgba(18, 19, 25, 0.92)';
       ctx.strokeStyle = accent;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -353,11 +353,11 @@ export function NeuralPrism3DCanvas({
             ctx.lineWidth = 0.7;
           } else if (pulseBoost > 0.08) {
             ctx.strokeStyle = isBack
-              ? `rgba(251, 146, 60, ${0.28 + pulseBoost * 0.65})`
-              : `rgba(192, 132, 252, ${0.25 + pulseBoost * 0.7})`;
+              ? `rgba(239, 35, 60, ${0.28 + pulseBoost * 0.65})`
+              : `rgba(220, 224, 232, ${0.24 + pulseBoost * 0.68})`;
             ctx.lineWidth = 1.1 + pulseBoost * 2.2;
           } else {
-            ctx.strokeStyle = 'rgba(139, 92, 246, 0.22)';
+            ctx.strokeStyle = 'rgba(212, 216, 224, 0.16)';
             ctx.lineWidth = 0.9;
           }
           ctx.stroke();
@@ -430,7 +430,7 @@ export function NeuralPrism3DCanvas({
         const midY = (focusNode.p.sy + n.p.sy) / 2 - 42 * weight;
         ctx.moveTo(n.p.sx, n.p.sy);
         ctx.quadraticCurveTo(midX, midY, focusNode.p.sx, focusNode.p.sy);
-        ctx.strokeStyle = `rgba(216, 180, 254, ${0.22 + weight * 0.72})`;
+        ctx.strokeStyle = `rgba(228, 231, 236, ${0.18 + weight * 0.68})`;
         ctx.lineWidth = 1.2 + weight * 3.4;
         ctx.stroke();
 
@@ -494,7 +494,7 @@ export function NeuralPrism3DCanvas({
         ctx.beginPath();
         ctx.moveTo(origin.sx, origin.sy);
         ctx.lineTo(end.sx, end.sy);
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.25)';
+        ctx.strokeStyle = 'rgba(212, 216, 224, 0.2)';
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.stroke();
@@ -566,7 +566,7 @@ export function NeuralPrism3DCanvas({
             ctx.beginPath();
             ctx.moveTo(cur.sx, cur.sy);
             ctx.lineTo(nxt.sx, nxt.sy);
-            ctx.strokeStyle = 'rgba(167, 139, 250, 0.34)';
+            ctx.strokeStyle = 'rgba(212, 216, 224, 0.28)';
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -575,7 +575,7 @@ export function NeuralPrism3DCanvas({
             ctx.beginPath();
             ctx.moveTo(cur.sx, cur.sy);
             ctx.lineTo(nxt.sx, nxt.sy);
-            ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)';
+            ctx.strokeStyle = 'rgba(220, 224, 232, 0.24)';
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -712,16 +712,16 @@ export function NeuralPrism3DCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle violet radial core glow
+      // Subtle obsidian-crimson radial core glow
       const cx = width / 2;
       const cy = height / 2;
       const fov = Math.min(width, height) * 1.15;
       const scaleUnit = Math.min(width, height) * 0.27;
 
       const bgGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(width, height) * 0.45);
-      bgGlow.addColorStop(0, 'rgba(139, 92, 246, 0.22)');
-      bgGlow.addColorStop(0.55, 'rgba(88, 28, 135, 0.08)');
-      bgGlow.addColorStop(1, 'rgba(7, 5, 17, 0)');
+      bgGlow.addColorStop(0, 'rgba(239, 35, 60, 0.14)');
+      bgGlow.addColorStop(0.55, 'rgba(212, 216, 224, 0.04)');
+      bgGlow.addColorStop(1, 'rgba(10, 10, 14, 0)');
       ctx.fillStyle = bgGlow;
       ctx.fillRect(0, 0, width, height);
 

@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Bookmark, Cpu, Search, Sparkles } from 'lucide-
 import type { AiToolItem, SavedBookmark } from '../types/pulse';
 import { formatCompactNumber, formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
+import { ClayCoverFallback } from './ClayCoverFallback';
 import { GlassCard3D } from './GlassCard3D';
 import type { InspectPayload } from './Modals';
 
@@ -159,12 +160,12 @@ export function ToolsSection({
                 >
                   <div className="flex h-full flex-col justify-between">
                     <div>
-                      {showCover && (
+                      {showCover ? (
                         <a
                           href={tool.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="glass-inset mb-3.5 block aspect-[16/7] w-full overflow-hidden rounded-2xl"
+                          className="clay-art-frame mb-3.5 block aspect-[16/7] w-full overflow-hidden"
                         >
                           <img
                             src={tool.imageUrl!}
@@ -180,6 +181,14 @@ export function ToolsSection({
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                           />
                         </a>
+                      ) : (
+                        <ClayCoverFallback
+                          title={tool.title}
+                          source={tool.source}
+                          badgeText={tool.category}
+                          variant={tool.sourceId === 'hf-spaces' ? 'shiba' : 'fox'}
+                          compact
+                        />
                       )}
 
                       <div className="flex items-center justify-between gap-2">

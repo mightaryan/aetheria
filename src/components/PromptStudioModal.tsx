@@ -305,7 +305,7 @@ export function CreatePromptModal({
       recommendedModel,
       summary: summary.trim() || 'Saved personal prompt inside Aetheria Prompt Vault.',
       exampleOutput: 'Ready for instant customization & 1-click launching.',
-      imageUrl: '/images/mascot-fox.jpg',
+      imageUrl: '/images/mascot-fox-clay.jpg',
       source: 'Personal Vault',
       author: 'You',
       url: 'https://antigravity.google/',

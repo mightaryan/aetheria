@@ -72,7 +72,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Multi-Agent IDE',
       why: 'Full-repo autonomous refactors, parallel terminal + browser QA verification, and MCP tool integration.',
       highlights: ['Parallel agent orchestration', 'Live browser visual QA', 'MCP & custom skills'],
-      imageUrl: '/images/mascot-fox.jpg',
+      imageUrl: '/images/mascot-fox-clay.jpg',
       url: 'https://antigravity.google/',
     },
     freeOpenAlternative: {
@@ -81,7 +81,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Zero API Cost',
       why: 'Run open coding models locally or prototype frontier LLMs free using your GitHub account.',
       highlights: ['Runs offline & private', 'Zero per-token billing', 'OpenAI-compatible API'],
-      imageUrl: '/images/mascot-shiba.jpg',
+      imageUrl: '/images/mascot-shiba-clay.jpg',
       url: 'https://github.com/marketplace/models',
     },
     proPrompt:
@@ -97,7 +97,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: '4K & Typography',
       why: 'Studio photorealism, crisp text-in-image rendering, real-time canvas upscaling, and style consistency.',
       highlights: ['Sharp typography fidelity', 'Real-time canvas brush', 'Consistent character seeds'],
-      imageUrl: '/images/mascot-shiba.jpg',
+      imageUrl: '/images/mascot-shiba-clay.jpg',
       url: 'https://www.krea.ai',
     },
     freeOpenAlternative: {
@@ -106,7 +106,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Node Studio',
       why: 'Build reproducible open-weight diffusion & LoRA pipelines locally or free in HF Spaces.',
       highlights: ['ControlNet & LoRA nodes', 'Unlimited free HF runs', 'Zero cloud censorship'],
-      imageUrl: '/images/mascot-gift.jpg',
+      imageUrl: '/images/mascot-gift-clay.jpg',
       url: 'https://huggingface.co/spaces',
     },
     proPrompt:
@@ -122,7 +122,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Cinema Motion',
       why: 'Physics-aware camera sweeps, consistent recurring characters, and keyframe-to-video control.',
       highlights: ['Camera pan/zoom lock', 'Character reference lock', 'High temporal coherence'],
-      imageUrl: '/images/mascot-fox.jpg',
+      imageUrl: '/images/mascot-fox-clay.jpg',
       url: 'https://runwayml.com',
     },
     freeOpenAlternative: {
@@ -131,7 +131,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Open Video',
       why: 'Test cutting-edge open-weight video synthesis directly in Hugging Face Spaces without GPU setup.',
       highlights: ['Image-to-video open weights', 'Free community ZeroGPU', 'Exportable MP4 workflows'],
-      imageUrl: '/images/mascot-owl.jpg',
+      imageUrl: '/images/mascot-owl-clay.jpg',
       url: 'https://huggingface.co/spaces?search=video',
     },
     proPrompt:
@@ -147,7 +147,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: '<100ms Voice',
       why: 'Lifelike multilingual voice dubbing, real-time conversational agents, and full-song stem production.',
       highlights: ['29+ languages & dubbing', 'Custom voice cloning', 'Studio music stems'],
-      imageUrl: '/images/mascot-shiba.jpg',
+      imageUrl: '/images/mascot-shiba-clay.jpg',
       url: 'https://elevenlabs.io',
     },
     freeOpenAlternative: {
@@ -156,7 +156,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Fast Local',
       why: 'Ultra-lightweight open TTS and Whisper speech-to-text running free on Hugging Face or local CPU.',
       highlights: ['Runs fast on laptop CPU', 'Private transcription', 'Commercial MIT/Apache'],
-      imageUrl: '/images/mascot-gift.jpg',
+      imageUrl: '/images/mascot-gift-clay.jpg',
       url: 'https://huggingface.co/spaces?search=tts',
     },
     proPrompt:
@@ -172,7 +172,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Cited Answers',
       why: 'Live web citations plus multi-document Audio Overviews grounded strictly in your uploaded sources.',
       highlights: ['Inline clickable citations', '50+ PDF source notebooks', 'Podcast Audio Overviews'],
-      imageUrl: '/images/mascot-owl.jpg',
+      imageUrl: '/images/mascot-owl-clay.jpg',
       url: 'https://notebooklm.google.com',
     },
     freeOpenAlternative: {
@@ -181,7 +181,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: '1M+ Tokens',
       why: 'Drop entire textbooks, legal docs, or codebases free into Gemini 1M+ token context windows.',
       highlights: ['Zero hallucination grounding', 'Free API key prototyping', 'Multimodal video/PDF input'],
-      imageUrl: '/images/mascot-fox.jpg',
+      imageUrl: '/images/mascot-fox-clay.jpg',
       url: 'https://aistudio.google.com/',
     },
     proPrompt:
@@ -197,7 +197,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Visual Agents',
       why: 'Connect LLMs visually to Slack, Postgres, GitHub, Notion, and webhooks with human-in-the-loop gates.',
       highlights: ['400+ app connectors', 'RAG + evaluation studio', 'Self-hostable Docker stack'],
-      imageUrl: '/images/mascot-gift.jpg',
+      imageUrl: '/images/mascot-gift-clay.jpg',
       url: 'https://dify.ai',
     },
     freeOpenAlternative: {
@@ -206,7 +206,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Edge Serverless',
       why: 'Run daily free edge inference on Cloudflare and route open models zero-cost via OpenRouter `:free`.',
       highlights: ['No credit card starter', 'Global edge latency', 'OpenAI SDK compatible'],
-      imageUrl: '/images/mascot-shiba.jpg',
+      imageUrl: '/images/mascot-shiba-clay.jpg',
       url: 'https://developers.cloudflare.com/workers-ai/',
     },
     proPrompt:
@@ -222,7 +222,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Charts & SQL',
       why: 'Upload CSVs, generate verified Python/SQL transforms, detect anomalies, and build interactive charts.',
       highlights: ['Clean SQL & Python code', 'Automated anomaly checks', 'Instant chart narratives'],
-      imageUrl: '/images/mascot-owl.jpg',
+      imageUrl: '/images/mascot-owl-clay.jpg',
       url: 'https://julius.ai',
     },
     freeOpenAlternative: {
@@ -231,7 +231,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Local Fast SQL',
       why: 'Combine local DuckDB analytical speed with 30 hours/week of free Kaggle cloud GPU notebooks.',
       highlights: ['Zero data leaves laptop', 'Instant Parquet queries', 'Free T4/P100 GPUs'],
-      imageUrl: '/images/mascot-fox.jpg',
+      imageUrl: '/images/mascot-fox-clay.jpg',
       url: 'https://www.kaggle.com/code',
     },
     proPrompt:
@@ -247,7 +247,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'Editorial Craft',
       why: 'Natural human-sounding prose, inline side-by-side editing, and strict tone-of-voice matching.',
       highlights: ['Zero robotic fluff style', 'Inline section rewrites', 'Multi-format repurposing'],
-      imageUrl: '/images/mascot-shiba.jpg',
+      imageUrl: '/images/mascot-shiba-clay.jpg',
       url: 'https://claude.ai',
     },
     freeOpenAlternative: {
@@ -256,7 +256,7 @@ const GOAL_BLUEPRINTS: GoalBlueprint[] = [
       speedTag: 'No Paywall',
       why: 'Draft, translate, and refine articles free using open-weight Llama, Qwen, and Mistral models.',
       highlights: ['Custom system personas', 'Web search toggle', 'Zero monthly fees'],
-      imageUrl: '/images/mascot-gift.jpg',
+      imageUrl: '/images/mascot-gift-clay.jpg',
       url: 'https://huggingface.co/chat/',
     },
     proPrompt:
@@ -388,7 +388,7 @@ export function OneStopAiToolkit({
         <div className="flex items-center gap-3.5">
           <div className="clay-art-frame hidden h-14 w-14 shrink-0 overflow-hidden sm:block">
             <img
-              src="/images/mascot-shiba.jpg"
+              src="/images/mascot-shiba-clay.jpg"
               alt="One-Stop AI Studio Companion"
               className="h-full w-full object-cover"
             />

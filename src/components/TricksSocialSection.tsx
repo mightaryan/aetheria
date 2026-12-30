@@ -18,6 +18,7 @@ import type {
 } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
+import { ClayCoverFallback } from './ClayCoverFallback';
 import { GlassCard3D } from './GlassCard3D';
 import type { InspectPayload } from './Modals';
 
@@ -69,6 +70,7 @@ export function TricksSocialSection({
     });
   }, [liveSocialPosts, filter]);
 
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const visibleTricks = compact ? filteredTricks.slice(0, 6) : filteredTricks;
   const visibleSocial = compact ? filteredSocial.slice(0, 6) : filteredSocial;
 
@@ -88,7 +90,7 @@ export function TricksSocialSection({
         <div className="flex items-center gap-3.5">
           <div className="clay-art-frame hidden h-14 w-14 shrink-0 overflow-hidden sm:block">
             <img
-              src="/images/mascot-fox.jpg"
+              src="/images/mascot-fox-clay.jpg"
               alt="AI Tricks & X Pulse Mascot"
               className="h-full w-full object-cover"
             />
@@ -302,6 +304,31 @@ export function TricksSocialSection({
               >
                 <div className="flex h-full flex-col justify-between">
                   <div>
+                    {post.imageUrl && !failedImages[post.id] ? (
+                      <div className="clay-art-frame mb-3 block aspect-[16/6.5] w-full overflow-hidden">
+                        <img
+                          src={post.imageUrl}
+                          alt={post.title}
+                          loading="lazy"
+                          onLoad={(e) => {
+                            if (e.currentTarget.naturalWidth < 60 || e.currentTarget.naturalHeight < 60) {
+                              setFailedImages((prev) => ({ ...prev, [post.id]: true }));
+                            }
+                          }}
+                          onError={() => setFailedImages((prev) => ({ ...prev, [post.id]: true }))}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </div>
+                    ) : (
+                      <ClayCoverFallback
+                        title={post.title}
+                        source={post.source}
+                        badgeText={post.toolTag || 'Social Wire'}
+                        variant={/claude|agent|rag|mcp/i.test(post.title) ? 'fox' : 'shiba'}
+                        compact
+                      />
+                    )}
+
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <BrandBadge hint={`${post.source} ${post.toolTag || ''} ${post.title}`} size="sm" />

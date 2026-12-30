@@ -3,6 +3,7 @@ import { BookOpen, ShieldAlert, Sparkles } from 'lucide-react';
 import type { SkepticSignalItem } from '../types/pulse';
 import { formatRelativeTime } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
+import { ClayCoverFallback } from './ClayCoverFallback';
 import { GlassCard3D } from './GlassCard3D';
 import type { InspectPayload } from './Modals';
 
@@ -44,7 +45,7 @@ export function SkepticSection({
         <div className="flex items-center gap-3.5">
           <div className="clay-art-frame hidden h-14 w-14 shrink-0 overflow-hidden sm:block">
             <img
-              src="/images/mascot-owl.jpg"
+              src="/images/mascot-owl-clay.jpg"
               alt="Reality Watch Cyber Owl Mascot"
               className="h-full w-full object-cover"
             />
@@ -78,8 +79,8 @@ export function SkepticSection({
             <GlassCard3D key={item.id} className="overflow-hidden p-5" onClick={() => openSignal(item)}>
               <div className="flex h-full flex-col justify-between">
                 <div>
-                  {showCover && (
-                    <div className="glass-inset mb-3.5 block aspect-[16/7] w-full overflow-hidden rounded-2xl">
+                  {showCover ? (
+                    <div className="clay-art-frame mb-3.5 block aspect-[16/7] w-full overflow-hidden">
                       <img
                         src={item.imageUrl!}
                         alt={item.title}
@@ -93,6 +94,14 @@ export function SkepticSection({
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     </div>
+                  ) : (
+                    <ClayCoverFallback
+                      title={item.title}
+                      source={item.source}
+                      badgeText={item.lens}
+                      variant="owl"
+                      accentRed
+                    />
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2">

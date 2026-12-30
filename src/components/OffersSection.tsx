@@ -44,7 +44,7 @@ export function OffersSection({
         <div className="flex items-center gap-3.5">
           <div className="clay-art-frame hidden h-14 w-14 shrink-0 overflow-hidden sm:block">
             <img
-              src="/images/mascot-gift.jpg"
+              src="/images/mascot-gift-clay.jpg"
               alt="AI Offers Crystal Gift Mascot"
               className="h-full w-full object-cover"
             />

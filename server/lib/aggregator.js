@@ -679,11 +679,40 @@ async function fetchOptionalOfficialXApi() {
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-async function enrichMissingNewsImages(newsList) {
-  const maxItems = IS_SERVERLESS ? 12 : 26;
-  const ogTimeout = IS_SERVERLESS ? 1500 : 2600;
-  const deadlineMs = IS_SERVERLESS ? 1850 : 3500;
-  const targets = newsList.filter((n) => !n.imageUrl).slice(0, maxItems);
+function getGithubOgImage(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const match = rawUrl.match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:[/?#]|$)/i);
+  if (!match) return null;
+  const owner = match[1];
+  const repo = match[2].replace(/\.git$/i, '');
+  if (!owner || !repo) return null;
+  const reserved = new Set(['topics', 'features', 'explore', 'trending', 'sponsors', 'pricing', 'settings', 'marketplace']);
+  if (reserved.has(owner.toLowerCase())) return null;
+  return `https://opengraph.githubassets.com/1/${owner}/${repo}`;
+}
+
+function isScrapableOgUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string' || !/^https?:\/\//i.test(rawUrl)) return false;
+  if (/(^|\/\/)(?:www\.)?(twitter\.com|x\.com|t\.co|news\.ycombinator\.com|arxiv\.org\/abs\/|github\.com\/)/i.test(rawUrl)) {
+    return false;
+  }
+  return true;
+}
+
+function applyGithubCovers(items) {
+  for (const item of items) {
+    if (!item.imageUrl) {
+      const ghImg = getGithubOgImage(item.url);
+      if (ghImg) item.imageUrl = ghImg;
+    }
+  }
+}
+
+async function enrichMissingOgImages(items, { maxItems = 24, ogTimeout = 2600, deadlineMs = 3500 } = {}) {
+  const targets = items
+    .filter((n) => !n.imageUrl && isScrapableOgUrl(n.url))
+    .slice(0, maxItems);
+  if (targets.length === 0) return;
 
   const work = Promise.allSettled(
     targets.map(async (item) => {
@@ -923,13 +952,38 @@ async function runLiveAggregation() {
     (item) => item.url
   ).slice(0, 95);
 
-  // Pull real og:image cover artwork for top news items lacking RSS images
-  await enrichMissingNewsImages(sortedNews);
-
   const sortedSocial = deduplicateByKey(
     socialItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (item) => item.url
   ).slice(0, 60);
+
+  // Instant deterministic OpenGraph banners for GitHub repos across news/social/tools
+  applyGithubCovers(sortedNews);
+  applyGithubCovers(sortedSocial);
+  applyGithubCovers(toolItems);
+  applyGithubCovers(newsItems);
+  applyGithubCovers(communityItems);
+
+  const preSkeptic = extractSkepticSignals([...sortedNews, ...newsItems, ...communityItems, ...toolItems]);
+
+  // Fetch real og:image cover artwork concurrently for Reality Checks, News, and Social posts
+  await Promise.all([
+    enrichMissingOgImages(preSkeptic, {
+      maxItems: IS_SERVERLESS ? 12 : 20,
+      ogTimeout: IS_SERVERLESS ? 1600 : 2800,
+      deadlineMs: IS_SERVERLESS ? 2100 : 4200,
+    }),
+    enrichMissingOgImages(sortedNews, {
+      maxItems: IS_SERVERLESS ? 16 : 44,
+      ogTimeout: IS_SERVERLESS ? 1500 : 2600,
+      deadlineMs: IS_SERVERLESS ? 2000 : 4600,
+    }),
+    enrichMissingOgImages(sortedSocial, {
+      maxItems: IS_SERVERLESS ? 8 : 20,
+      ogTimeout: IS_SERVERLESS ? 1500 : 2400,
+      deadlineMs: IS_SERVERLESS ? 1800 : 3500,
+    }),
+  ]);
 
   const curatedToolsFormatted = CURATED_ECOSYSTEM_TOOLS.map((t) => ({
     id: `curated-${hashCode(t.url)}`,
@@ -984,7 +1038,10 @@ async function runLiveAggregation() {
     publishedAt: new Date().toISOString(),
   }));
 
-  const skepticSignals = extractSkepticSignals([...newsItems, ...communityItems, ...dedupedLiveTools]);
+  const skepticByUrl = new Map(preSkeptic.filter((s) => s.imageUrl).map((s) => [s.url, s.imageUrl]));
+  const skepticSignals = extractSkepticSignals([...sortedNews, ...newsItems, ...communityItems, ...dedupedLiveTools]).map(
+    (s) => (s.imageUrl ? s : { ...s, imageUrl: skepticByUrl.get(s.url) || getGithubOgImage(s.url) || null })
+  );
 
   const marketBuzz = finalNews
     .filter(

@@ -27,10 +27,10 @@ function FallbackNewsArtwork({ item }: { item: AiNewsItem }) {
   const isPaper = /(arxiv|research|paper)/i.test(lower);
   const isMarket = /(market|vc|techcrunch|wired)/i.test(lower);
   const mascotSrc = isPaper
-    ? '/images/mascot-owl.jpg'
+    ? '/images/mascot-owl-clay.jpg'
     : isMarket
-      ? '/images/mascot-fox.jpg'
-      : '/images/mascot-shiba.jpg';
+      ? '/images/mascot-fox-clay.jpg'
+      : '/images/mascot-shiba-clay.jpg';
 
   return (
     <div className="glass-inset relative mb-4 flex aspect-[16/7] w-full items-center justify-between overflow-hidden rounded-2xl px-5">

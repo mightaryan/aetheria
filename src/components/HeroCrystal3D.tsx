@@ -74,7 +74,7 @@ export function HeroCrystal3D({
               <div className="prism-face prism-face-front overflow-hidden p-1.5">
                 <div className="relative h-full w-full overflow-hidden rounded-[20px]">
                   <img
-                    src="/images/mascot-fox.jpg"
+                    src="/images/mascot-fox-clay.jpg"
                     alt="Aetheria Crystal Fox"
                     className="h-full w-full object-cover"
                   />

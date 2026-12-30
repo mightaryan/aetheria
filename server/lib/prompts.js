@@ -76,11 +76,11 @@ function classifyPromptCategory(act = '', promptText = '', forDevs = false) {
 
 function pickVisualForCategory(category, idx) {
   if (category === 'Image & 3D Visuals') {
-    return idx % 2 === 0 ? '/images/mascot-shiba.jpg' : '/images/mascot-fox.jpg';
+    return idx % 2 === 0 ? '/images/mascot-shiba-clay.jpg' : '/images/mascot-fox-clay.jpg';
   }
-  if (category === 'Coding & Dev') return '/images/mascot-fox.jpg';
-  if (category === 'Research & Learning') return '/images/mascot-owl.jpg';
-  if (category === 'Business & Strategy') return '/images/mascot-gift.jpg';
+  if (category === 'Coding & Dev') return '/images/mascot-fox-clay.jpg';
+  if (category === 'Research & Learning') return '/images/mascot-owl-clay.jpg';
+  if (category === 'Business & Strategy') return '/images/mascot-gift-clay.jpg';
   return null;
 }
 
