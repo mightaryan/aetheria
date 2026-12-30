@@ -182,7 +182,7 @@ export function MobileBottomNav({
       {/* Fixed Native Bottom Tab Bar */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-purple-400/25 bg-[#080515]/92 px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-white/14 bg-[#060609]/95 px-2 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(0,0,0,0.88)] backdrop-blur-2xl"
       >
         <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1">
           {PRIMARY_DOCK_TABS.map(({ id, label, icon: Icon }) => {
@@ -192,16 +192,14 @@ export function MobileBottomNav({
                 key={id}
                 type="button"
                 onClick={() => selectTab(id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition active:scale-95 ${
-                  active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 transition active:scale-95 ${
+                  active ? 'text-white' : 'text-zinc-500 hover:text-zinc-200'
                 }`}
               >
                 {active && (
-                  <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400 shadow-[0_0_10px_rgba(192,132,252,0.9)]" />
+                  <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-[#ef233c] shadow-[0_0_10px_rgba(239,35,60,0.75)]" />
                 )}
-                <Icon
-                  className={`h-4 w-4 ${active ? 'text-purple-300 drop-shadow-[0_0_8px_rgba(168,85,247,0.7)]' : ''}`}
-                />
+                <Icon className={`h-4 w-4 ${active ? 'text-[#ef233c]' : ''}`} />
                 <span className="text-[10px] font-semibold tracking-tight">{label}</span>
               </button>
             );
@@ -210,17 +208,17 @@ export function MobileBottomNav({
           <button
             type="button"
             onClick={() => setDrawerOpen((v) => !v)}
-            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition active:scale-95 ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 transition active:scale-95 ${
               drawerOpen || isDrawerTabActive
                 ? 'text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-zinc-500 hover:text-zinc-200'
             }`}
           >
             {isDrawerTabActive && (
-              <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-400" />
+              <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-[#ef233c]" />
             )}
             <LayoutGrid
-              className={`h-4 w-4 ${drawerOpen || isDrawerTabActive ? 'text-fuchsia-300' : ''}`}
+              className={`h-4 w-4 ${drawerOpen || isDrawerTabActive ? 'text-[#ef233c]' : ''}`}
             />
             <span className="text-[10px] font-semibold tracking-tight">Explore</span>
           </button>

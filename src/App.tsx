@@ -1,26 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import {
-  BookOpen,
-  Box,
-  Compass,
-  Cpu,
-  Gift,
-  GraduationCap,
-  Newspaper,
-  ShieldAlert,
-  Shuffle,
-  Sparkles,
-  TrendingUp,
-  Video,
-  Zap,
-} from 'lucide-react';
+import { Newspaper, ShieldAlert } from 'lucide-react';
 import { AcademyCompactBanner } from './components/AcademyCompactBanner';
 import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
 import { CuteBuddyDock } from './components/CuteBuddyDock';
 import { DailyBriefModal } from './components/DailyBriefModal';
 import { GlassCard3D } from './components/GlassCard3D';
 import { HeaderDock } from './components/HeaderDock';
-import { HeroCrystal3D } from './components/HeroCrystal3D';
+import { LandingHero } from './components/hero/LandingHero';
 import { HomeHighlightHub } from './components/HomeHighlightHub';
 import { HuggingFaceHubSection } from './components/HuggingFaceHubSection';
 import { LogoEcosystemStrip } from './components/LogoEcosystemStrip';
@@ -34,6 +20,7 @@ import {
   SourceHealthModal,
   VideoTheatreModal,
 } from './components/Modals';
+import { Reveal, ScrollBand } from './components/motion/Reveal';
 import { NewsSection } from './components/NewsSection';
 import { OffersSection } from './components/OffersSection';
 import { OneStopAiToolkit } from './components/OneStopAiToolkit';
@@ -42,6 +29,7 @@ import { SkepticSection } from './components/SkepticSection';
 import { ToolsSection } from './components/ToolsSection';
 import { TricksSocialSection } from './components/TricksSocialSection';
 import { VideosSection } from './components/VideosSection';
+import { useGlobalScrollProgress, usePrefersReducedMotion } from './hooks/useMotion';
 
 const AcademySection = lazy(() =>
   import('./components/AcademySection').then((m) => ({ default: m.AcademySection }))
@@ -56,13 +44,15 @@ import type {
   SavedBookmark,
   SearchResponse,
 } from './types/pulse';
-import { formatRelativeTime } from './utils/format';
 
 const BOOKMARKS_KEY = 'aetheria-ai-pulse-bookmarks-v1';
 const PULSE_CACHE_KEY = 'aetheria-ai-pulse-snapshot-v2';
 const AUTOPILOT_INTERVAL_SEC = 120;
 
 export default function App() {
+  const reducedMotion = usePrefersReducedMotion();
+  useGlobalScrollProgress(reducedMotion);
+
   const [pulse, setPulse] = useState<PulseOverview | null>(() => {
     try {
       const raw = localStorage.getItem(PULSE_CACHE_KEY);
@@ -367,290 +357,135 @@ export default function App() {
               </Suspense>
             ) : (
               <>
-                {/* Compact Full-Width Hero Command Center */}
+                {/* 12-Column Lightweight WebGL Hero */}
                 {activeTab === 'all' && (
-                  <GlassCard3D className="p-4 sm:p-5 lg:p-6" strong tiltMax={2.0}>
-                    <div className="grid grid-cols-1 items-center gap-4 sm:gap-5 md:grid-cols-12">
-                      <div className="space-y-3 md:col-span-7 xl:col-span-8">
-                        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-                          <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-200 sm:px-3 sm:py-1 sm:text-[11px]">
-                              <Sparkles className="h-3 w-3 text-purple-300 sm:h-3.5 sm:w-3.5" />
-                              <span className="sm:hidden">Live Pulse</span>
-                              <span className="hidden sm:inline">Live AI Command Center</span>
-                            </span>
-                            <span className="glass-inset font-mono-num rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-slate-300 sm:px-3 sm:py-1 sm:text-[11px]">
-                              {formatRelativeTime(pulse.fetchedAt)}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleSurpriseDiscovery}
-                            className="inline-flex items-center gap-1 rounded-full border border-fuchsia-400/40 bg-fuchsia-500/20 px-2.5 py-0.5 text-[10px] font-bold text-fuchsia-200 transition hover:bg-fuchsia-500/35 sm:px-3 sm:py-1 sm:text-[11px]"
-                          >
-                            <Shuffle className="h-3 w-3" />
-                            Surprise
-                          </button>
-                        </div>
-
-                        <h1 className="font-display text-2xl font-extrabold leading-[1.1] text-white sm:text-3xl xl:text-[2.45rem]">
-                          Everything Moving in{' '}
-                          <span className="purple-text-gradient">AI Right Now</span>
-                        </h1>
-
-                        <p className="text-xs leading-relaxed text-slate-300 sm:hidden">
-                          {pulse.stats.toolsCount}+ AI tools, 3D AI academy, live news, offers &amp; shorts in one dark-glass app.
-                        </p>
-                        <p className="hidden max-w-3xl text-sm leading-relaxed text-slate-300 sm:block">
-                          Your one-stop AI intelligence desk — explore{' '}
-                          <strong className="text-white">{pulse.stats.toolsCount}+ live AI tools</strong>,
-                          read breaking articles inside the app, grab free developer credits, and
-                          learn with 60-second visual explainers.
-                        </p>
-
-                        {/* Primary Reader Action CTAs */}
-                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-                          {leadHeadline && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setInspectItem({
-                                  id: leadHeadline.id,
-                                  title: leadHeadline.title,
-                                  summary: leadHeadline.summary,
-                                  url: leadHeadline.url,
-                                  discussionUrl: leadHeadline.discussionUrl,
-                                  source: leadHeadline.source,
-                                  author: leadHeadline.author,
-                                  publishedAt: leadHeadline.publishedAt,
-                                  tags: leadHeadline.tags,
-                                  imageUrl: leadHeadline.imageUrl,
-                                  kind: 'news',
-                                })
-                              }
-                              className="purple-accent-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold active:scale-95 sm:px-3.5"
-                            >
-                              <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                              <span className="truncate">Read Top Story</span>
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('academy')}
-                            className="glass-pill inline-flex items-center justify-center gap-1.5 rounded-xl border-purple-400/50 bg-purple-500/20 px-3 py-2 text-xs font-bold text-purple-100 active:scale-95 sm:px-3.5"
-                          >
-                            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-fuchsia-300" />
-                            <span className="truncate">Learn AI 3D</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setBriefOpen(true)}
-                            className="glass-pill hidden items-center gap-1.5 rounded-xl border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 active:scale-95 sm:inline-flex"
-                          >
-                            <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
-                            60s Daily Brief
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('toolkit')}
-                            className="glass-pill hidden items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-purple-100 active:scale-95 sm:inline-flex"
-                          >
-                            <Compass className="h-3.5 w-3.5 text-purple-300" />
-                            Find Best AI Tool
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('videos')}
-                            className="glass-pill hidden items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 active:scale-95 sm:inline-flex"
-                          >
-                            <Video className="h-3.5 w-3.5 text-fuchsia-300" />
-                            60s AI Shorts
-                          </button>
-                        </div>
-
-                        {/* Top Breaking Spotlight (Opens in In-App Reader) */}
-                        {leadHeadline && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setInspectItem({
-                                id: leadHeadline.id,
-                                title: leadHeadline.title,
-                                summary: leadHeadline.summary,
-                                url: leadHeadline.url,
-                                discussionUrl: leadHeadline.discussionUrl,
-                                source: leadHeadline.source,
-                                author: leadHeadline.author,
-                                publishedAt: leadHeadline.publishedAt,
-                                tags: leadHeadline.tags,
-                                imageUrl: leadHeadline.imageUrl,
-                                kind: 'news',
-                              })
-                            }
-                            className="glass-inset block w-full rounded-2xl p-2.5 text-left transition hover:border-purple-400/50 active:scale-[0.99] sm:p-3"
-                          >
-                            <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
-                              <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wide text-purple-300">
-                                <Zap className="h-3 w-3 text-fuchsia-400 sm:h-3.5 sm:w-3.5" />
-                                Top Signal · {leadHeadline.source}
-                              </span>
-                              <span className="font-mono-num text-slate-400">
-                                {formatRelativeTime(leadHeadline.publishedAt)}
-                              </span>
-                            </div>
-                            <div className="mt-1 flex items-center justify-between gap-2.5 font-display text-xs font-bold text-white transition hover:text-purple-300 sm:text-sm">
-                              <span className="line-clamp-1">{leadHeadline.title}</span>
-                              <BookOpen className="h-4 w-4 shrink-0 text-purple-300" />
-                            </div>
-                          </button>
-                        )}
-
-                        {/* Compact Bento KPI Row: horizontal 1-line rail on mobile, 5-column grid on sm+ */}
-                        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-0.5 sm:grid sm:grid-cols-5 sm:gap-2 sm:overflow-visible sm:pb-0">
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('tools')}
-                            className="glass-inset min-w-[100px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-2.5"
-                          >
-                            <Cpu className="h-3.5 w-3.5 text-purple-300" />
-                            <div className="font-mono-num mt-0.5 text-base font-extrabold text-white">
-                              {pulse.stats.toolsCount}
-                            </div>
-                            <div className="text-[10px] font-semibold text-slate-400">AI Tools</div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('huggingface')}
-                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
-                          >
-                            <Box className="h-4 w-4 text-indigo-300" />
-                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
-                              {pulse.stats.hfSpacesCount ?? hfSpaces.length}
-                            </div>
-                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">HF Spaces</div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('market')}
-                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
-                          >
-                            <TrendingUp className="h-4 w-4 text-violet-300" />
-                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
-                              {pulse.stats.modelsCount}
-                            </div>
-                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">HF Models</div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('offers')}
-                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
-                          >
-                            <Gift className="h-4 w-4 text-fuchsia-300" />
-                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
-                              {pulse.stats.offersCount}
-                            </div>
-                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">AI Offers</div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('videos')}
-                            className="glass-inset min-w-[104px] shrink-0 rounded-2xl p-2.5 text-left transition hover:-translate-y-0.5 hover:border-purple-400/50 sm:min-w-0 sm:p-3"
-                          >
-                            <Video className="h-4 w-4 text-purple-300" />
-                            <div className="font-mono-num mt-1 text-base font-extrabold text-white sm:mt-1.5 sm:text-lg">
-                              {pulse.stats.videosCount}
-                            </div>
-                            <div className="text-[10px] font-semibold text-slate-400 sm:text-[11px]">AI Videos</div>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* 3D Holographic Crystal Core — desktop showcase */}
-                      <div className="hidden md:col-span-5 xl:col-span-4 md:block">
-                        <HeroCrystal3D
-                          liveSources={pulse.stats.liveSources}
-                          totalSources={pulse.stats.totalSources}
-                          toolsCount={pulse.stats.toolsCount}
-                          hfSpacesCount={pulse.stats.hfSpacesCount ?? hfSpaces.length}
-                          topModel={hfModels[0]}
-                          topSpace={hfSpaces[0]}
-                        />
-                      </div>
-                    </div>
-                  </GlassCard3D>
+                  <LandingHero
+                    pulse={pulse}
+                    leadHeadline={leadHeadline}
+                    topModel={hfModels[0]}
+                    topSpace={hfSpaces[0]}
+                    hfSpacesCount={pulse.stats.hfSpacesCount ?? hfSpaces.length}
+                    onNavigate={setActiveTab}
+                    onOpenLeadHeadline={() => {
+                      if (!leadHeadline) return;
+                      setInspectItem({
+                        id: leadHeadline.id,
+                        title: leadHeadline.title,
+                        summary: leadHeadline.summary,
+                        url: leadHeadline.url,
+                        discussionUrl: leadHeadline.discussionUrl,
+                        source: leadHeadline.source,
+                        author: leadHeadline.author,
+                        publishedAt: leadHeadline.publishedAt,
+                        tags: leadHeadline.tags,
+                        imageUrl: leadHeadline.imageUrl,
+                        kind: 'news',
+                      });
+                    }}
+                    onOpenBrief={() => setBriefOpen(true)}
+                    onSurprise={handleSurpriseDiscovery}
+                    onOpenHealth={() => setHealthOpen(true)}
+                  />
                 )}
 
                 {activeTab === 'all' && (
                   <>
-                    <LogoEcosystemStrip onSelectBrand={(q) => void handleSubmitSearch(q)} />
+                    <ScrollBand index="01" eyebrow="Ecosystem & Companions">
+                      <div className="space-y-4">
+                        <Reveal delayMs={0}>
+                          <LogoEcosystemStrip onSelectBrand={(q) => void handleSubmitSearch(q)} />
+                        </Reveal>
+                        <Reveal delayMs={90}>
+                          <MascotShowcaseStrip
+                            toolsCount={pulse.stats.toolsCount}
+                            hfAssetsCount={
+                              (pulse.stats.hfSpacesCount ?? hfSpaces.length) +
+                              hfModels.length +
+                              hfDatasets.length
+                            }
+                            offersCount={pulse.stats.offersCount}
+                            skepticCount={pulse.stats.skepticCount ?? skepticSignals.length}
+                            onNavigate={setActiveTab}
+                          />
+                        </Reveal>
+                      </div>
+                    </ScrollBand>
 
-                    <MascotShowcaseStrip
-                      toolsCount={pulse.stats.toolsCount}
-                      hfAssetsCount={
-                        (pulse.stats.hfSpacesCount ?? hfSpaces.length) +
-                        hfModels.length +
-                        hfDatasets.length
-                      }
-                      offersCount={pulse.stats.offersCount}
-                      skepticCount={pulse.stats.skepticCount ?? skepticSignals.length}
-                      onNavigate={setActiveTab}
-                    />
+                    <ScrollBand index="02" eyebrow="Interactive 3D AI Academy" shift>
+                      <Reveal delayMs={40}>
+                        <AcademyCompactBanner onOpenFullAcademy={() => setActiveTab('academy')} />
+                      </Reveal>
+                    </ScrollBand>
 
-                    <AcademyCompactBanner onOpenFullAcademy={() => setActiveTab('academy')} />
+                    <ScrollBand index="03" eyebrow="AI Finder & Prompt Vault">
+                      <Reveal delayMs={40}>
+                        <OneStopAiToolkit
+                          compact
+                          onSeeAll={() => setActiveTab('toolkit')}
+                          onSearchTopic={(q) => void handleSubmitSearch(q)}
+                          onSelectInspect={setInspectItem}
+                          isSaved={isSaved}
+                          onToggleSave={toggleSave}
+                        />
+                      </Reveal>
+                    </ScrollBand>
 
-                    <OneStopAiToolkit
-                      compact
-                      onSeeAll={() => setActiveTab('toolkit')}
-                      onSearchTopic={(q) => void handleSubmitSearch(q)}
-                      onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                    />
+                    <ScrollBand index="04" eyebrow="Breaking AI News & Papers">
+                      <Reveal delayMs={40}>
+                        <NewsSection
+                          news={pulse.news}
+                          compact
+                          onSelectInspect={setInspectItem}
+                          isSaved={isSaved}
+                          onToggleSave={toggleSave}
+                          onSeeAll={() => setActiveTab('news')}
+                        />
+                      </Reveal>
+                    </ScrollBand>
 
-                    <NewsSection
-                      news={pulse.news}
-                      compact
-                      onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('news')}
-                    />
+                    <ScrollBand index="05" eyebrow="Tools & Open Releases">
+                      <Reveal delayMs={40}>
+                        <ToolsSection
+                          tools={pulse.tools}
+                          compact
+                          onSelectInspect={setInspectItem}
+                          isSaved={isSaved}
+                          onToggleSave={toggleSave}
+                          onSeeAll={() => setActiveTab('tools')}
+                        />
+                      </Reveal>
+                    </ScrollBand>
 
-                    <ToolsSection
-                      tools={pulse.tools}
-                      compact
-                      onSelectInspect={setInspectItem}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('tools')}
-                    />
+                    <ScrollBand index="06" eyebrow="Shorts & Creator Video">
+                      <Reveal delayMs={40}>
+                        <VideosSection
+                          videos={pulse.videos.items}
+                          channels={pulse.videos.channels}
+                          compact
+                          onPlayVideo={setPlayingVideo}
+                          isSaved={isSaved}
+                          onToggleSave={toggleSave}
+                          onSeeAll={() => setActiveTab('videos')}
+                          onOpenStory={(storyId) => {
+                            setPendingStoryId(storyId);
+                            setActiveTab('academy');
+                          }}
+                        />
+                      </Reveal>
+                    </ScrollBand>
 
-                    <VideosSection
-                      videos={pulse.videos.items}
-                      channels={pulse.videos.channels}
-                      compact
-                      onPlayVideo={setPlayingVideo}
-                      isSaved={isSaved}
-                      onToggleSave={toggleSave}
-                      onSeeAll={() => setActiveTab('videos')}
-                      onOpenStory={(storyId) => {
-                        setPendingStoryId(storyId);
-                        setActiveTab('academy');
-                      }}
-                    />
-
-                    <HomeHighlightHub
-                      topModels={hfModels}
-                      topTricks={curatedTricks}
-                      skepticSignals={skepticSignals}
-                      topOffers={pulse.offers.all}
-                      onNavigate={setActiveTab}
-                      onSelectInspect={setInspectItem}
-                    />
+                    <ScrollBand index="07" eyebrow="Quick-Digest Command Deck" shift>
+                      <Reveal delayMs={40}>
+                        <HomeHighlightHub
+                          topModels={hfModels}
+                          topTricks={curatedTricks}
+                          skepticSignals={skepticSignals}
+                          topOffers={pulse.offers.all}
+                          onNavigate={setActiveTab}
+                          onSelectInspect={setInspectItem}
+                        />
+                      </Reveal>
+                    </ScrollBand>
                   </>
                 )}
 
@@ -773,31 +608,31 @@ export default function App() {
         )}
       </main>
 
-      {/* Dark Glass Footer */}
-      <footer className="mx-auto mt-8 max-w-[1720px] px-3 pb-24 sm:mt-12 sm:px-5 lg:px-6 md:pb-6">
-        <div className="glass-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-xs text-slate-300 sm:gap-4 sm:rounded-3xl sm:px-6 sm:py-4">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-purple-300" />
+      {/* Obsidian & Silver Footer */}
+      <footer className="mx-auto mt-10 max-w-[1720px] px-3 pb-24 sm:mt-14 sm:px-5 lg:px-6 md:pb-6">
+        <div className="glass-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-xs text-zinc-400 sm:gap-4 sm:px-6 sm:py-4">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#ef233c]" aria-hidden="true" />
             <span>
-              <strong className="text-white">Aetheria AI Pulse</strong> — Aggregating{' '}
+              <strong className="font-semibold text-white">Aetheria AI Pulse</strong> — Live index of{' '}
               {pulse?.stats.toolsCount ?? 200}+ AI tools, Hugging Face Spaces/Models/Datasets,
-              GitHub, Hacker News, arXiv, OpenAI, DeepMind, TechCrunch, MIT Tech Review, The Verge,
-              WIRED, Dev.to, Lobste.rs &amp; YouTube AI creators.
+              GitHub, Hacker News, arXiv, labs, media &amp; YouTube AI creators.
             </span>
           </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setActiveTab('skeptic')}
-              className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:underline"
+              className="inline-flex items-center gap-1.5 font-medium text-zinc-300 transition hover:text-white"
             >
-              <Newspaper className="h-3.5 w-3.5" /> Reality Watch
+              <Newspaper className="h-3.5 w-3.5 text-[#ef233c]" /> Reality Watch
             </button>
             <button
               type="button"
               onClick={() => setHealthOpen(true)}
-              className="font-semibold text-purple-300 hover:underline"
+              className="inline-flex items-center gap-1.5 font-medium text-zinc-300 transition hover:text-white"
             >
+              <ShieldAlert className="h-3.5 w-3.5 text-zinc-400" />
               Feed Health ({pulse?.stats.liveSources ?? 0}/{pulse?.stats.totalSources ?? 43} Live)
             </button>
           </div>

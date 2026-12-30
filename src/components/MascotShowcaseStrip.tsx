@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { NavTab } from '../types/pulse';
 import { GlassCard3D } from './GlassCard3D';
 
@@ -30,7 +30,7 @@ export function MascotShowcaseStrip({
       id: 'fox',
       name: 'Kitsune Core',
       role: 'AI Tools Scout',
-      quip: `${toolsCount}+ live AI tools, IDEs, agents & GitHub launches indexed!`,
+      quip: `${toolsCount}+ live AI tools, IDEs, agents & GitHub launches indexed.`,
       image: '/images/mascot-fox.jpg',
       badge: `${toolsCount}+ Tools`,
       tab: 'tools',
@@ -39,7 +39,7 @@ export function MascotShowcaseStrip({
       id: 'shiba',
       name: 'Huggle Pup',
       role: 'Hugging Face Guide',
-      quip: `${hfAssetsCount}+ trending HF Spaces, open weights & datasets ready to test!`,
+      quip: `${hfAssetsCount}+ trending HF Spaces, open weights & datasets ready to test.`,
       image: '/images/mascot-shiba.jpg',
       badge: 'HF Ecosystem',
       tab: 'huggingface',
@@ -48,7 +48,7 @@ export function MascotShowcaseStrip({
       id: 'gift',
       name: 'Lumi Spirit',
       role: 'Perks & Free Credits',
-      quip: `${offersCount} active free API tiers, cloud GPU grants & live promo scans!`,
+      quip: `${offersCount} active free API tiers, cloud GPU grants & live promo scans.`,
       image: '/images/mascot-gift.jpg',
       badge: `${offersCount} Offers`,
       tab: 'offers',
@@ -57,7 +57,7 @@ export function MascotShowcaseStrip({
       id: 'owl',
       name: 'Vesper Owl',
       role: 'Reality & Hype Inspector',
-      quip: `${skepticCount} critical safety, benchmark & valuation checks flagged live!`,
+      quip: `${skepticCount} critical safety, benchmark & valuation checks flagged live.`,
       image: '/images/mascot-owl.jpg',
       badge: 'Reality Watch',
       tab: 'skeptic',
@@ -65,47 +65,39 @@ export function MascotShowcaseStrip({
   ];
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-200">
-          <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" />
-          <span>Meet Your Cute AI Companions</span>
-        </div>
-        <span className="text-xs text-slate-400">Click any companion to jump into their hub</span>
-      </div>
-
-      <div className="no-scrollbar flex flex-nowrap snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
+    <section className="space-y-3">
+      <div className="no-scrollbar grid grid-cols-12 gap-3 sm:gap-4">
         {companions.map((c) => (
           <GlassCard3D
             key={c.id}
             onClick={() => onNavigate(c.tab)}
-            className="w-[74vw] max-w-[260px] shrink-0 snap-start p-3.5 sm:w-auto sm:max-w-none"
-            tiltMax={6}
+            className="col-span-12 p-3.5 sm:col-span-6 lg:col-span-3"
+            tiltMax={3}
           >
-            <div className="flex items-center gap-3">
-              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-purple-400/40 bg-[#090616] shadow-lg shadow-purple-900/40 xl:h-20 xl:w-20">
+            <div className="flex items-start gap-3">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black">
                 <img
                   src={c.image}
                   alt={c.name}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                  className="h-full w-full object-cover grayscale-[0.45] contrast-[1.08] transition duration-300 group-hover:scale-105 group-hover:grayscale-0"
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="font-display text-[13px] font-extrabold text-white">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-display text-sm font-semibold text-white">
                     {c.name}
                   </span>
-                  <span className="shrink-0 rounded-lg border border-purple-400/30 bg-purple-500/20 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-purple-200">
+                  <ArrowUpRight className="arrow-nudge h-3.5 w-3.5 shrink-0 text-zinc-500 transition group-hover:text-[#ef233c]" />
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-medium text-zinc-400">{c.role}</span>
+                  <span className="rounded border border-white/12 bg-white/[0.05] px-1.5 py-0.5 font-mono-num text-[9px] font-semibold text-zinc-200">
                     {c.badge}
                   </span>
                 </div>
-                <div className="text-[11px] font-semibold text-purple-300">{c.role}</div>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-300">
+                <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-zinc-400">
                   {c.quip}
                 </p>
-                <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-purple-200 group-hover:text-white">
-                  Explore <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                </div>
               </div>
             </div>
           </GlassCard3D>

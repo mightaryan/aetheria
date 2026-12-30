@@ -51,12 +51,12 @@ export function CuteBuddyDock({
         <div className="glass-surface-strong w-72 max-w-[calc(100vw-24px)] rounded-2xl p-3.5 shadow-2xl sm:w-80 sm:rounded-3xl sm:p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="h-11 w-11 overflow-hidden rounded-2xl border border-purple-400/50 bg-[#090616]">
-                <img src="/images/mascot-fox.jpg" alt="Kitsune AI Buddy" className="h-full w-full object-cover" />
+              <div className="h-11 w-11 overflow-hidden rounded-xl border border-white/20 bg-black">
+                <img src="/images/mascot-fox.jpg" alt="Kitsune AI Buddy" className="h-full w-full object-cover grayscale-[0.3]" />
               </div>
               <div>
-                <div className="font-display text-sm font-extrabold text-white">Kitsune Buddy</div>
-                <div className="text-[11px] font-semibold text-purple-300">
+                <div className="font-display text-sm font-bold text-white">Kitsune Buddy</div>
+                <div className="font-mono-num text-[10px] font-semibold text-zinc-400">
                   {toolsCount}+ Tools · {newsCount} News
                 </div>
               </div>
@@ -64,15 +64,15 @@ export function CuteBuddyDock({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="glass-pill rounded-xl p-1 text-slate-300 hover:text-white"
+              className="glass-pill rounded-xl p-1 text-zinc-400 hover:text-white"
               aria-label="Close cute companion"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="glass-inset mt-3 rounded-2xl p-3 text-xs leading-relaxed text-purple-100">
-            <Sparkles className="mr-1 inline h-3.5 w-3.5 text-fuchsia-300" />
+          <div className="glass-inset mt-3 rounded-xl p-3 text-xs leading-relaxed text-zinc-200">
+            <Sparkles className="mr-1 inline h-3.5 w-3.5 text-[#ef233c]" />
             {CUTE_QUIPS[quipIdx]}
           </div>
 
@@ -146,14 +146,14 @@ export function CuteBuddyDock({
           <button
             type="button"
             onClick={onToggleKawaii}
-            className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-2xl border px-3 py-2 text-[11px] font-bold transition active:scale-95 ${
+            className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition active:scale-95 ${
               kawaiiBoost
-                ? 'border-pink-400/50 bg-pink-500/20 text-pink-200'
-                : 'glass-inset text-purple-200 hover:border-purple-400/50'
+                ? 'border-[#ef233c]/55 bg-[#ef233c]/15 text-white'
+                : 'glass-inset text-zinc-300 hover:border-white/30'
             }`}
           >
-            <Heart className={`h-3.5 w-3.5 ${kawaiiBoost ? 'fill-pink-400 text-pink-300' : ''}`} />
-            <span>{kawaiiBoost ? 'Kawaii Sparkle Mode: ON ✨' : 'Enable Kawaii Sparkle Mode ✨'}</span>
+            <Heart className={`h-3.5 w-3.5 ${kawaiiBoost ? 'fill-[#ef233c] text-[#ef233c]' : 'text-zinc-400'}`} />
+            <span>{kawaiiBoost ? 'Signal Sparkle Mode: ON' : 'Enable Signal Sparkle Mode'}</span>
           </button>
         </div>
       )}
@@ -164,7 +164,7 @@ export function CuteBuddyDock({
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Scroll back to top"
-            className="glass-pill flex h-11 w-11 items-center justify-center rounded-2xl text-purple-200 shadow-xl transition hover:-translate-y-0.5 hover:text-white active:scale-95"
+            className="glass-pill flex h-11 w-11 items-center justify-center rounded-xl text-zinc-200 shadow-xl hover:text-white"
           >
             <ArrowUp className="h-4 w-4" />
           </button>
@@ -173,20 +173,20 @@ export function CuteBuddyDock({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle cute AI buddy"
-          className="group relative flex items-center gap-2 rounded-full border border-purple-400/55 bg-gradient-to-r from-violet-900/90 via-purple-900/90 to-indigo-900/90 p-1 shadow-2xl shadow-purple-700/40 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-fuchsia-300 active:scale-95 sm:gap-2.5 sm:p-1.5 sm:pr-3.5"
+          aria-label="Toggle AI buddy"
+          className="group relative flex items-center gap-2 rounded-full border border-white/20 bg-[#0b0b0f]/95 p-1 shadow-[0_14px_36px_rgba(0,0,0,0.85)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-[#ef233c]/65 active:scale-95 sm:gap-2.5 sm:p-1.5 sm:pr-3.5"
         >
-          <span className="h-10 w-10 overflow-hidden rounded-full border border-purple-300/60 bg-[#090616]">
+          <span className="h-9 w-9 overflow-hidden rounded-full border border-white/20 bg-black">
             <img
               src={kawaiiBoost ? '/images/mascot-shiba.jpg' : '/images/mascot-fox.jpg'}
-              alt="Cute AI Companion"
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+              alt="AI Companion"
+              className="h-full w-full object-cover grayscale-[0.35] transition duration-300 group-hover:scale-110 group-hover:grayscale-0"
             />
           </span>
           <span className="hidden text-left sm:block">
-            <span className="block font-display text-xs font-extrabold text-white">AI Buddy</span>
-            <span className="block text-[10px] font-semibold text-purple-200">
-              {kawaiiBoost ? 'Sparkle ✨' : '1-Stop Help'}
+            <span className="block font-display text-xs font-bold text-white">AI Buddy</span>
+            <span className="block font-mono-num text-[9px] uppercase tracking-wider text-zinc-400">
+              {kawaiiBoost ? 'Signal On' : 'Quick Help'}
             </span>
           </span>
         </button>

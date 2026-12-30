@@ -12,7 +12,7 @@ export function GlassCard3D({
   children,
   className = '',
   strong = false,
-  tiltMax = 4.5,
+  tiltMax = 3.2,
   onClick,
 }: GlassCard3DProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -41,8 +41,8 @@ export function GlassCard3D({
       const py = (clientY - rect.top) / rect.height;
       const rotateY = (px - 0.5) * (tiltMax * 2);
       const rotateX = (0.5 - py) * (tiltMax * 2);
-      card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(0, -2px, 0)`;
-      glare.style.background = `radial-gradient(circle 300px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(216,180,254,0.28), rgba(168,85,247,0.12) 48%, transparent 76%)`;
+      card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(0, -2px, 0)`;
+      glare.style.background = `radial-gradient(circle 280px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(232,235,242,0.16), rgba(239,35,60,0.06) 46%, transparent 74%)`;
       glare.style.opacity = '1';
     });
   };
@@ -68,23 +68,21 @@ export function GlassCard3D({
       onMouseLeave={handleMouseLeave}
       style={{
         transition:
-          'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms ease, border-color 220ms ease',
+          'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease',
       }}
-      className={`group relative overflow-hidden rounded-3xl ${
+      className={`group relative overflow-hidden rounded-2xl ${
         strong ? 'glass-surface-strong' : 'glass-surface'
-      } hover:border-purple-300/75 hover:shadow-[0_0_36px_-6px_rgba(168,85,247,0.48),0_22px_52px_-16px_rgba(0,0,0,0.82)] ${
-        onClick ? 'cursor-pointer active:scale-[0.99]' : ''
-      } ${className}`}
+      } ${onClick ? 'cursor-pointer active:scale-[0.99]' : ''} ${className}`}
     >
-      {/* Dynamic specular purple-crystal glass sheen */}
+      {/* Dynamic brushed-silver specular glare with subtle crimson whisper */}
       <div
         ref={glareRef}
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
         aria-hidden="true"
       />
-      {/* Top specular crystal rim highlight */}
+      {/* Top machined silver hairline highlight -> illuminates crimson on hover */}
       <div
-        className="pointer-events-none absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-200/50 to-transparent transition duration-300 group-hover:via-fuchsia-300/95"
+        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-zinc-300/35 to-transparent transition duration-300 group-hover:via-[#ef233c]/80"
         aria-hidden="true"
       />
       <div className="relative z-10 h-full">{children}</div>
