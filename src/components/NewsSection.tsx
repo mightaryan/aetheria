@@ -38,32 +38,38 @@ function FallbackNewsArtwork({ item }: { item: AiNewsItem }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background: isPaper
-            ? 'radial-gradient(circle at 80% 30%, rgba(99,102,241,0.34), rgba(15,10,36,0.92) 72%)'
+            ? 'radial-gradient(circle at 82% 28%, rgba(212,216,224,0.16), rgba(10,10,14,0.96) 72%)'
             : isMarket
-              ? 'radial-gradient(circle at 80% 30%, rgba(168,85,247,0.34), rgba(15,10,36,0.92) 72%)'
-              : 'radial-gradient(circle at 80% 30%, rgba(139,92,246,0.34), rgba(15,10,36,0.92) 72%)',
+              ? 'radial-gradient(circle at 82% 28%, rgba(239,35,60,0.18), rgba(10,10,14,0.96) 72%)'
+              : 'radial-gradient(circle at 82% 28%, rgba(196,200,210,0.14), rgba(10,10,14,0.96) 72%)',
         }}
       />
       <div
-        className="pointer-events-none absolute inset-0 opacity-25"
+        className="pointer-events-none absolute inset-0 opacity-20"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(167,139,250,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(167,139,250,0.22) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(218,222,232,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(218,222,232,0.18) 1px, transparent 1px)',
           backgroundSize: '26px 26px',
         }}
       />
       <div className="relative z-10 flex items-center gap-3">
-        <BrandBadge hint={`${item.source} ${item.title}`} size="lg" />
+        <div className="logo-mono-chip">
+          <BrandBadge hint={`${item.source} ${item.title}`} size="lg" />
+        </div>
         <div>
-          <div className="inline-flex items-center gap-1 rounded-lg border border-purple-400/30 bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-200">
-            <Sparkles className="h-2.5 w-2.5" /> {item.category}
+          <div className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+            <Sparkles className="h-2.5 w-2.5 text-[#ef233c]" /> {item.category}
           </div>
           <div className="mt-1 font-display text-sm font-bold text-white">{item.source}</div>
         </div>
       </div>
 
-      <div className="relative z-10 h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-purple-300/35 shadow-lg shadow-purple-900/50">
-        <img src={mascotSrc} alt={item.source} className="h-full w-full object-cover" />
+      <div className="relative z-10 h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black shadow-lg">
+        <img
+          src={mascotSrc}
+          alt={item.source}
+          className="h-full w-full object-cover grayscale-[0.65] contrast-[1.1] transition duration-300 group-hover:grayscale-0"
+        />
       </div>
     </div>
   );
