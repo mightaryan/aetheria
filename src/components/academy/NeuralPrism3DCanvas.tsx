@@ -104,19 +104,19 @@ const EMBEDDING_POINTS = [
 ];
 
 const CLUSTER_META = [
-  { name: 'AI Architectures', color: '#c084fc' },
-  { name: 'Code & Systems', color: '#38bdf8' },
-  { name: 'Math & Optim', color: '#f472b6' },
-  { name: 'Vision & Mascots', color: '#34d399' },
+  { name: 'AI Architectures', color: '#ef233c' },
+  { name: 'Code & Systems', color: '#e4e7ec' },
+  { name: 'Math & Optim', color: '#aeb4c0' },
+  { name: 'Vision & Mascots', color: '#d5d9e2' },
 ];
 
 const AGENT_PIPELINE_NODES = [
-  { label: '1. Query', short: 'User Goal', color: '#e9d5ff' },
-  { label: '2. Embed', short: 'Vector Enc', color: '#a78bfa' },
-  { label: '3. Hybrid DB', short: 'BM25+HNSW', color: '#38bdf8' },
-  { label: '4. Rerank', short: 'Top Context', color: '#34d399' },
-  { label: '5. LLM Core', short: 'Reasoning', color: '#f472b6' },
-  { label: '6. MCP + Guard', short: 'Act & Verify', color: '#fbbf24' },
+  { label: '1. Query', short: 'User Goal', color: '#f4f5f7' },
+  { label: '2. Embed', short: 'Vector Enc', color: '#cfd3dc' },
+  { label: '3. Hybrid DB', short: 'BM25+HNSW', color: '#a8aeb9' },
+  { label: '4. Rerank', short: 'Top Context', color: '#e4e7ec' },
+  { label: '5. LLM Core', short: 'Reasoning', color: '#ef233c' },
+  { label: '6. MCP + Guard', short: 'Act & Verify', color: '#d5d9e2' },
 ];
 
 function project3D(
@@ -386,14 +386,14 @@ export function NeuralPrism3DCanvas({
           const baseRadius = (7 + lit * 4.5) * n.p.scale;
           const color =
             n.layer === 0
-              ? '#38bdf8'
+              ? '#e4e7ec'
               : n.layer === 3
-                ? '#34d399'
+                ? '#f4f5f7'
                 : isBack && lit > 0.35
-                  ? '#fb923c'
+                  ? '#ef233c'
                   : lit > 0.35
-                    ? '#e879f9'
-                    : '#a855f7';
+                    ? '#ff5c72'
+                    : '#9ca3b0';
           drawGlowingNode(n.p.sx, n.p.sy, baseRadius, color);
         });
 
@@ -440,7 +440,7 @@ export function NeuralPrism3DCanvas({
         const ay = (1 - t) * (1 - t) * n.p.sy + 2 * (1 - t) * t * midY + t * t * focusNode.p.sy;
         ctx.beginPath();
         ctx.arc(ax, ay, 2.2 + pulse * 1.3, 0, Math.PI * 2);
-        ctx.fillStyle = '#f472b6';
+        ctx.fillStyle = '#ef233c';
         ctx.fill();
         ctx.restore();
       });
@@ -451,13 +451,13 @@ export function NeuralPrism3DCanvas({
         .forEach(({ tok, i, p }) => {
           const isFocus = i === tokenIdx;
           const isMasked = i > tokenIdx;
-          const color = isFocus ? '#f472b6' : isMasked ? '#475569' : '#a855f7';
+          const color = isFocus ? '#ef233c' : isMasked ? '#4a4f5a' : '#c5c9d2';
           drawGlowingNode(p.sx, p.sy, (isFocus ? 12 : 8.5) * p.scale, color);
           drawLabelPill(
             p.sx,
             p.sy - 20 * p.scale,
             isFocus ? `${tok.text} (Q)` : tok.text,
-            isFocus ? '#f472b6' : 'rgba(168,85,247,0.45)'
+            isFocus ? '#ef233c' : 'rgba(218,222,232,0.4)'
           );
         });
     };
@@ -619,8 +619,8 @@ export function NeuralPrism3DCanvas({
         ry,
         fov
       );
-      drawGlowingNode(ballP.sx, ballP.sy, 9.5 * ballP.scale, '#f472b6', '#fef08a');
-      drawLabelPill(ballP.sx, ballP.sy - 20, `Weights (θ)`, '#f472b6');
+      drawGlowingNode(ballP.sx, ballP.sy, 9.5 * ballP.scale, '#ef233c', '#ffffff');
+      drawLabelPill(ballP.sx, ballP.sy - 20, `Weights (θ)`, '#ef233c');
 
       const minP = project3D(
         { x: 0, y: -lossSurfaceY(0, 0) * scaleUnit * 0.88, z: 0 },
@@ -630,7 +630,7 @@ export function NeuralPrism3DCanvas({
         ry,
         fov
       );
-      drawLabelPill(minP.sx, minP.sy + 18, 'Global Minima', '#34d399');
+      drawLabelPill(minP.sx, minP.sy + 18, 'Global Minima', '#e4e7ec');
     };
 
     const renderAgentMode = (cx: number, cy: number, rx: number, ry: number, fov: number, scaleUnit: number) => {
@@ -658,7 +658,7 @@ export function NeuralPrism3DCanvas({
         ctx.beginPath();
         ctx.moveTo(hubP.sx, hubP.sy);
         ctx.lineTo(cur.p.sx, cur.p.sy);
-        ctx.strokeStyle = 'rgba(139, 92, 246, 0.2)';
+        ctx.strokeStyle = 'rgba(218, 222, 232, 0.16)';
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -666,26 +666,26 @@ export function NeuralPrism3DCanvas({
         ctx.beginPath();
         ctx.moveTo(cur.p.sx, cur.p.sy);
         ctx.lineTo(next.p.sx, next.p.sy);
-        ctx.strokeStyle = isCurrentEdge ? '#34d399' : 'rgba(168, 85, 247, 0.42)';
+        ctx.strokeStyle = isCurrentEdge ? '#ef233c' : 'rgba(218, 222, 232, 0.34)';
         ctx.lineWidth = isCurrentEdge ? 2.8 : 1.4;
         ctx.stroke();
 
         if (isCurrentEdge) {
           const px = cur.p.sx + (next.p.sx - cur.p.sx) * frac;
           const py = cur.p.sy + (next.p.sy - cur.p.sy) * frac;
-          drawGlowingNode(px, py, 5.5, '#fbbf24', '#ffffff');
+          drawGlowingNode(px, py, 5.5, '#ef233c', '#ffffff');
         }
       });
 
-      drawGlowingNode(hubP.sx, hubP.sy, 11 * hubP.scale, '#a855f7');
-      drawLabelPill(hubP.sx, hubP.sy + 20 * hubP.scale, 'Orchestrator', '#c084fc');
+      drawGlowingNode(hubP.sx, hubP.sy, 11 * hubP.scale, '#e4e7ec');
+      drawLabelPill(hubP.sx, hubP.sy + 20 * hubP.scale, 'Orchestrator', '#e4e7ec');
 
       [...nodes]
         .sort((a, b) => b.p.z - a.p.z)
         .forEach(({ node, i, p }) => {
           const isLit = i === activeStage;
-          drawGlowingNode(p.sx, p.sy, (isLit ? 11.5 : 8) * p.scale, node.color);
-          drawLabelPill(p.sx, p.sy - 19 * p.scale, node.label, isLit ? '#34d399' : node.color);
+          drawGlowingNode(p.sx, p.sy, (isLit ? 11.5 : 8) * p.scale, isLit ? '#ef233c' : node.color);
+          drawLabelPill(p.sx, p.sy - 19 * p.scale, node.label, isLit ? '#ef233c' : node.color);
         });
     };
 
@@ -790,13 +790,13 @@ export function NeuralPrism3DCanvas({
 
       {/* Interactive 3D Canvas Viewport */}
       <div className="glass-inset relative overflow-hidden rounded-2xl">
-        <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-[#0b0719]/80 px-2.5 py-1 text-[10px] font-semibold text-purple-200 backdrop-blur-md">
+        <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111218]/90 px-2.5 py-1 text-[10px] font-semibold text-zinc-200 backdrop-blur-md">
           <Move3d className="h-3 w-3 text-fuchsia-300" />
           <span>Drag / Swipe to Orbit 3D</span>
         </div>
 
         {mode === 'network' && (
-          <div className="pointer-events-none absolute top-2.5 right-3 z-10 rounded-full border border-purple-400/30 bg-[#0b0719]/80 px-2.5 py-1 font-mono-num text-[10px] font-bold backdrop-blur-md">
+          <div className="pointer-events-none absolute top-2.5 right-3 z-10 rounded-full border border-white/15 bg-[#111218]/90 px-2.5 py-1 font-mono-num text-[10px] font-bold backdrop-blur-md">
             {pulsePhase === 'forward' ? (
               <span className="text-sky-300">Forward Pass: z = Wx + b</span>
             ) : (
@@ -844,7 +844,7 @@ export function NeuralPrism3DCanvas({
 
         {mode === 'network' && (
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="flex items-center gap-1 rounded-xl border border-purple-400/25 bg-[#0d081d] p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-white/12 bg-[#111218] p-1">
               {(['ReLU', 'GELU', 'Sigmoid'] as const).map((act) => (
                 <button
                   key={act}
@@ -930,7 +930,7 @@ export function NeuralPrism3DCanvas({
                 className="w-24 accent-purple-500"
               />
             </label>
-            <span className="font-mono-num rounded-lg border border-purple-400/30 bg-[#0d081d] px-2 py-1 text-[10px] text-emerald-300">
+            <span className="font-mono-num rounded-lg border border-white/15 bg-[#111218] px-2 py-1 text-[10px] text-zinc-200">
               Step {gdInfo.step} · Loss {gdInfo.loss}
             </span>
             <button

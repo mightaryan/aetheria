@@ -75,11 +75,11 @@ export function MascotShowcaseStrip({
             tiltMax={3}
           >
             <div className="flex items-start gap-3">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black">
+              <div className="clay-art-frame relative h-16 w-16 shrink-0 overflow-hidden">
                 <img
                   src={c.image}
                   alt={c.name}
-                  className="h-full w-full object-cover grayscale-[0.45] contrast-[1.08] transition duration-300 group-hover:scale-105 group-hover:grayscale-0"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
               </div>
               <div className="min-w-0 flex-1">

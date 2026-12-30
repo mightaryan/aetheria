@@ -346,7 +346,7 @@ export function AcademySection({
     <section className="space-y-7">
       {/* Floating XP Notification */}
       {xpToast && (
-        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full border border-emerald-400/50 bg-[#0d1921]/95 px-4 py-2 text-xs font-bold text-emerald-200 shadow-2xl backdrop-blur-xl sm:bottom-6">
+        <div className="clay-pill fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-xs font-bold text-zinc-100 sm:bottom-6">
           <Sparkles className="mr-1.5 inline h-3.5 w-3.5 text-amber-300" />
           {xpToast}
         </div>
@@ -670,7 +670,7 @@ export function AcademySection({
                   key={st.id}
                   type="button"
                   onClick={() => setActiveStoryId(st.id)}
-                  className="flex w-[78vw] max-w-[285px] shrink-0 snap-start items-center justify-between gap-3 rounded-2xl border border-purple-400/25 bg-[#0c071b]/80 p-3 text-left transition hover:border-fuchsia-400/60 hover:bg-purple-500/15 sm:w-auto sm:max-w-none"
+                  className="clay-pill flex w-[78vw] max-w-[285px] shrink-0 snap-start items-center justify-between gap-3 rounded-[20px] p-3 text-left sm:w-auto sm:max-w-none"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
@@ -1012,7 +1012,7 @@ export function AcademySection({
                       {depthMode === 'eli5' ? concept.eli5 : concept.engineerDeepDive}
                     </div>
 
-                    <div className="rounded-xl border border-indigo-400/25 bg-[#090617] px-3 py-2 font-mono-num text-[11px] text-indigo-200">
+                    <div className="glass-inset rounded-xl px-3 py-2 font-mono-num text-[11px] text-zinc-200">
                       <Code2 className="mr-1.5 inline h-3.5 w-3.5 text-fuchsia-300" />
                       {concept.keyFormula}
                     </div>

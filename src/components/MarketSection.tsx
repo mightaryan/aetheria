@@ -89,10 +89,10 @@ export function MarketSection({
                       width: `${Math.min(100, Math.max(10, item.sharePct * 2.2))}%`,
                       background:
                         idx === 0
-                          ? 'linear-gradient(90deg, #7c3aed, #c084fc)'
+                          ? 'linear-gradient(90deg, #c0152a, #ef233c)'
                           : idx === 1
-                            ? 'linear-gradient(90deg, #6366f1, #a855f7)'
-                            : 'linear-gradient(90deg, #8b5cf6, #d8b4fe)',
+                            ? 'linear-gradient(90deg, #8a8f9a, #e4e7ec)'
+                            : 'linear-gradient(90deg, #525763, #b8bec9)',
                     }}
                   />
                 </div>

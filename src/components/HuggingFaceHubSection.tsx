@@ -44,7 +44,7 @@ export function HuggingFaceHubSection({
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <div className="hidden h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-purple-400/45 bg-[#090616] shadow-lg shadow-purple-900/40 sm:block">
+          <div className="clay-art-frame hidden h-14 w-14 shrink-0 overflow-hidden sm:block">
             <img
               src="/images/mascot-shiba.jpg"
               alt="Hugging Face Cute Mascot"

@@ -181,7 +181,7 @@ export function AiStoryPlayerModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-[#04020b]/92 p-0 backdrop-blur-xl md:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-[#060609]/92 p-0 backdrop-blur-xl md:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -309,7 +309,7 @@ export function AiStoryPlayerModal({
                 value={syllabusTrackFilter}
                 onChange={(e) => setSyllabusTrackFilter(e.target.value)}
                 aria-label="Filter syllabus by track"
-                className="glass-inset mt-2 w-full rounded-xl bg-[#0b0618] px-2.5 py-1.5 text-[11px] font-semibold text-purple-200 outline-none focus:border-purple-400"
+                className="glass-inset mt-2 w-full rounded-xl bg-[#101117] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-200 outline-none"
               >
                 <option value="all">All 8 Tracks ({ALL_ACADEMY_LESSONS.length} modules)</option>
                 {ALL_AI_TRACKS.map((t) => (
@@ -480,7 +480,7 @@ export function AiStoryPlayerModal({
                       <select
                         value={selectedVoiceURI}
                         onChange={(e) => setSelectedVoiceURI(e.target.value)}
-                        className="glass-inset w-full rounded-xl bg-[#0c071b] px-2.5 py-1.5 text-xs text-white outline-none"
+                        className="glass-inset w-full rounded-xl bg-[#101117] px-2.5 py-1.5 text-xs text-white outline-none"
                       >
                         {voices.map((v) => (
                           <option key={v.voiceURI} value={v.voiceURI}>
@@ -602,7 +602,7 @@ export function AiStoryPlayerModal({
                   </div>
 
                   {scene.codeSnippet && (
-                    <div className="rounded-2xl border border-indigo-400/35 bg-[#0a0618] p-3">
+                    <div className="glass-inset rounded-2xl p-3">
                       <div className="mb-1.5 flex items-center justify-between">
                         <span className="inline-flex items-center gap-1 font-mono-num text-[10px] font-bold uppercase text-indigo-300">
                           <Code2 className="h-3 w-3 text-fuchsia-300" />

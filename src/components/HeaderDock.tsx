@@ -91,7 +91,7 @@ export function HeaderDock({
             }}
             className="group flex min-w-0 items-center gap-2.5 text-left transition active:scale-[0.98]"
           >
-            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-black shadow-lg sm:h-9 sm:w-9">
+            <div className="clay-pill relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9">
               <span className="font-display text-sm font-bold text-white">A</span>
               <span
                 className="absolute right-1 bottom-1 h-1.5 w-1.5 rounded-full bg-[#ef233c] transition group-hover:scale-125"

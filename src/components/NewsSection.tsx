@@ -64,11 +64,11 @@ function FallbackNewsArtwork({ item }: { item: AiNewsItem }) {
         </div>
       </div>
 
-      <div className="relative z-10 h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black shadow-lg">
+      <div className="clay-art-frame relative z-10 h-16 w-16 shrink-0 overflow-hidden">
         <img
           src={mascotSrc}
           alt={item.source}
-          className="h-full w-full object-cover grayscale-[0.65] contrast-[1.1] transition duration-300 group-hover:grayscale-0"
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
       </div>
     </div>

@@ -51,8 +51,8 @@ export function CuteBuddyDock({
         <div className="glass-surface-strong w-72 max-w-[calc(100vw-24px)] rounded-2xl p-3.5 shadow-2xl sm:w-80 sm:rounded-3xl sm:p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="h-11 w-11 overflow-hidden rounded-xl border border-white/20 bg-black">
-                <img src="/images/mascot-fox.jpg" alt="Kitsune AI Buddy" className="h-full w-full object-cover grayscale-[0.3]" />
+              <div className="clay-art-frame h-11 w-11 overflow-hidden">
+                <img src="/images/mascot-fox.jpg" alt="Kitsune AI Buddy" className="h-full w-full object-cover" />
               </div>
               <div>
                 <div className="font-display text-sm font-bold text-white">Kitsune Buddy</div>
@@ -174,13 +174,13 @@ export function CuteBuddyDock({
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle AI buddy"
-          className="group relative flex items-center gap-2 rounded-full border border-white/20 bg-[#0b0b0f]/95 p-1 shadow-[0_14px_36px_rgba(0,0,0,0.85)] backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-[#ef233c]/65 active:scale-95 sm:gap-2.5 sm:p-1.5 sm:pr-3.5"
+          className="clay-pill group relative flex items-center gap-2 rounded-full p-1 transition hover:-translate-y-0.5 active:scale-95 sm:gap-2.5 sm:p-1.5 sm:pr-4"
         >
-          <span className="h-9 w-9 overflow-hidden rounded-full border border-white/20 bg-black">
+          <span className="h-9 w-9 overflow-hidden rounded-full border border-white/15 bg-[#0c0c10] shadow-inner">
             <img
               src={kawaiiBoost ? '/images/mascot-shiba.jpg' : '/images/mascot-fox.jpg'}
               alt="AI Companion"
-              className="h-full w-full object-cover grayscale-[0.35] transition duration-300 group-hover:scale-110 group-hover:grayscale-0"
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
             />
           </span>
           <span className="hidden text-left sm:block">

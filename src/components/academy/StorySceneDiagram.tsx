@@ -39,54 +39,54 @@ const STATUS_STYLE: Record<
   { border: string; bg: string; glow: string; dot: string; text: string }
 > = {
   normal: {
-    border: 'border-slate-500/40',
-    bg: 'bg-[#120d26]/95',
-    glow: 'shadow-lg shadow-black/50',
-    dot: 'bg-slate-400',
-    text: 'text-slate-300',
+    border: 'border-white/15',
+    bg: 'bg-[#17181f]/95',
+    glow: 'shadow-[6px_10px_20px_rgba(0,0,0,0.75),inset_2px_2px_5px_rgba(255,255,255,0.08)]',
+    dot: 'bg-zinc-400',
+    text: 'text-zinc-300',
   },
   pulse: {
-    border: 'border-purple-400/75',
-    bg: 'bg-[#191038]/95',
-    glow: 'shadow-[0_0_24px_rgba(168,85,247,0.45)]',
-    dot: 'bg-purple-400 animate-ping',
-    text: 'text-purple-200',
+    border: 'border-[#ef233c]/60',
+    bg: 'bg-[#1b1215]/95',
+    glow: 'shadow-[6px_10px_22px_rgba(0,0,0,0.8),0_0_18px_rgba(239,35,60,0.28),inset_2px_2px_5px_rgba(255,255,255,0.08)]',
+    dot: 'bg-[#ef233c] animate-ping',
+    text: 'text-zinc-100',
   },
   slow: {
-    border: 'border-amber-400/75',
-    bg: 'bg-[#261910]/95',
-    glow: 'shadow-[0_0_20px_rgba(245,158,11,0.35)]',
-    dot: 'bg-amber-400 animate-pulse',
-    text: 'text-amber-200',
+    border: 'border-zinc-400/50',
+    bg: 'bg-[#1c1d24]/95',
+    glow: 'shadow-[6px_10px_20px_rgba(0,0,0,0.8),inset_2px_2px_5px_rgba(255,255,255,0.1)]',
+    dot: 'bg-zinc-300 animate-pulse',
+    text: 'text-zinc-200',
   },
   warn: {
-    border: 'border-amber-400/75',
-    bg: 'bg-[#261910]/95',
-    glow: 'shadow-[0_0_20px_rgba(245,158,11,0.35)]',
-    dot: 'bg-amber-400 animate-pulse',
-    text: 'text-amber-200',
+    border: 'border-zinc-400/50',
+    bg: 'bg-[#1c1d24]/95',
+    glow: 'shadow-[6px_10px_20px_rgba(0,0,0,0.8),inset_2px_2px_5px_rgba(255,255,255,0.1)]',
+    dot: 'bg-zinc-300 animate-pulse',
+    text: 'text-zinc-200',
   },
   error: {
-    border: 'border-rose-400/80',
-    bg: 'bg-[#2b1020]/95',
-    glow: 'shadow-[0_0_24px_rgba(244,63,94,0.45)]',
-    dot: 'bg-rose-400 animate-ping',
-    text: 'text-rose-200',
+    border: 'border-[#ef233c]/80',
+    bg: 'bg-[#210a0f]/95',
+    glow: 'shadow-[6px_10px_22px_rgba(0,0,0,0.82),0_0_20px_rgba(239,35,60,0.38),inset_2px_2px_5px_rgba(255,255,255,0.08)]',
+    dot: 'bg-[#ef233c] animate-ping',
+    text: 'text-[#ffb4be]',
   },
   healthy: {
-    border: 'border-emerald-400/70',
-    bg: 'bg-[#0b2321]/95',
-    glow: 'shadow-[0_0_20px_rgba(52,211,153,0.35)]',
-    dot: 'bg-emerald-400',
-    text: 'text-emerald-200',
+    border: 'border-zinc-200/45',
+    bg: 'bg-[#1a1b22]/95',
+    glow: 'shadow-[6px_10px_20px_rgba(0,0,0,0.78),inset_2px_2px_6px_rgba(255,255,255,0.12)]',
+    dot: 'bg-zinc-100',
+    text: 'text-zinc-100',
   },
 };
 
 function renderEdgeColor(status: 'normal' | 'error' | 'alert' | 'active'): string {
-  if (status === 'error') return '#fb7185';
-  if (status === 'alert') return '#fbbf24';
-  if (status === 'active') return '#c084fc';
-  return '#64748b';
+  if (status === 'error') return '#ef233c';
+  if (status === 'alert') return '#d4d8e0';
+  if (status === 'active') return '#a7adb9';
+  return '#5c616c';
 }
 
 export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagramProps) {
@@ -112,10 +112,10 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
 
   return (
     <div
-      className="glass-inset relative flex min-h-[300px] flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-purple-400/25 p-3 select-none sm:min-h-[370px] sm:p-4"
+      className="glass-inset relative flex min-h-[300px] flex-1 flex-col justify-between overflow-hidden rounded-[22px] p-3 select-none sm:min-h-[370px] sm:p-4"
       style={{
         backgroundImage:
-          'radial-gradient(rgba(192,132,252,0.16) 1px, transparent 1px), radial-gradient(circle at 50% 45%, rgba(124,58,237,0.18), rgba(7,5,17,0.92))',
+          'radial-gradient(rgba(218,222,232,0.12) 1px, transparent 1px), radial-gradient(circle at 50% 45%, rgba(239,35,60,0.08), rgba(10,10,14,0.96))',
         backgroundSize: '20px 20px, 100% 100%',
       }}
     >
@@ -131,7 +131,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
                   ? 'border-emerald-400/40 bg-emerald-950/40 text-emerald-200'
                   : m.tone === 'purple'
                     ? 'border-purple-400/45 bg-purple-950/45 text-purple-100'
-                    : 'border-white/15 bg-[#0e0a1e]/85 text-white';
+                    : 'border-white/15 bg-[#121319]/90 text-white';
           return (
             <div
               key={m.label}
@@ -227,7 +227,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
                 ? 'border-rose-400/50 bg-rose-950/95 text-rose-200'
                 : edge.status === 'alert'
                   ? 'border-amber-400/50 bg-amber-950/95 text-amber-200'
-                  : 'border-purple-400/45 bg-[#0d081d]/95 text-purple-100';
+                  : 'border-white/15 bg-[#14151c]/95 text-zinc-100';
             return (
               <span
                 key={`${edge.from}-${edge.to}-${idx}`}
@@ -274,11 +274,11 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
                 >
                   <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${st.text}`} />
                   <span
-                    className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-[#070511] sm:h-2.5 sm:w-2.5 ${st.dot}`}
+                    className={`absolute -top-1 -right-1 h-2 w-2 rounded-full ring-2 ring-[#0c0c10] sm:h-2.5 sm:w-2.5 ${st.dot}`}
                   />
                 </div>
 
-                <div className="mt-1 rounded-lg border border-purple-400/20 bg-[#080514]/95 px-2 py-0.5 shadow-md backdrop-blur-md">
+                <div className="mt-1 rounded-xl border border-white/12 bg-[#121319]/95 px-2 py-0.5 shadow-md">
                   <div className="whitespace-nowrap font-display text-[10px] font-bold leading-tight text-white sm:text-[11px]">
                     {node.label}
                   </div>
@@ -297,7 +297,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
       {(selectedNode || scene.callout) && (
         <div className="relative z-20 mb-2">
           {selectedNode ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-fuchsia-400/45 bg-[#120b26]/95 px-3 py-2 text-left text-purple-100 shadow-lg backdrop-blur-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ef233c]/40 bg-[#15161d]/95 px-3 py-2 text-left text-zinc-100 shadow-lg">
               <div className="min-w-0">
                 <div className="font-mono-num text-[9px] font-extrabold uppercase tracking-wider text-fuchsia-300">
                   Selected Node · {selectedNode.kind}
@@ -321,7 +321,7 @@ export function StorySceneDiagram({ scene, isPlaying = false }: StorySceneDiagra
                 className={`rounded-xl border px-3 py-2 text-left shadow-lg backdrop-blur-xl ${
                   scene.callout.tone === 'danger'
                     ? 'border-rose-400/45 bg-rose-950/75 text-rose-100'
-                    : 'border-purple-400/45 bg-[#120b26]/85 text-purple-100'
+                    : 'border-white/15 bg-[#15161d]/95 text-zinc-100'
                 }`}
               >
                 <div className="font-mono-num text-[9px] font-extrabold uppercase tracking-wider opacity-85">

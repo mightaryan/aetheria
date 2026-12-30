@@ -386,7 +386,7 @@ export function OneStopAiToolkit({
     <section className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5">
-          <div className="hidden h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-purple-400/45 bg-[#090616] shadow-lg shadow-purple-900/40 sm:block">
+          <div className="clay-art-frame hidden h-14 w-14 shrink-0 overflow-hidden sm:block">
             <img
               src="/images/mascot-shiba.jpg"
               alt="One-Stop AI Studio Companion"
@@ -443,11 +443,11 @@ export function OneStopAiToolkit({
           {/* Best Overall Card */}
           <div className="glass-inset glow-block flex flex-col justify-between overflow-hidden rounded-2xl p-4">
             <div>
-              <div className="relative mb-3.5 aspect-[16/6] w-full overflow-hidden rounded-xl border border-white/15 bg-[#09090d]">
+              <div className="clay-art-frame relative mb-3.5 aspect-[16/6] w-full overflow-hidden">
                 <img
                   src={active.bestOverall.imageUrl}
                   alt={active.bestOverall.name}
-                  className="h-full w-full object-cover opacity-80 grayscale-[0.65] contrast-[1.08] transition duration-300 group-hover:grayscale-0"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#08080c] via-[#08080c]/35 to-transparent" />
                 <div className="absolute bottom-2.5 left-3 flex items-center gap-2">
@@ -525,11 +525,11 @@ export function OneStopAiToolkit({
           {/* Free / Open Source Alternative Card */}
           <div className="glass-inset glow-block flex flex-col justify-between overflow-hidden rounded-2xl p-4">
             <div>
-              <div className="relative mb-3.5 aspect-[16/6] w-full overflow-hidden rounded-xl border border-white/15 bg-[#09090d]">
+              <div className="clay-art-frame relative mb-3.5 aspect-[16/6] w-full overflow-hidden">
                 <img
                   src={active.freeOpenAlternative.imageUrl}
                   alt={active.freeOpenAlternative.name}
-                  className="h-full w-full object-cover opacity-80 grayscale-[0.65] contrast-[1.08] transition duration-300 group-hover:grayscale-0"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#08080c] via-[#08080c]/35 to-transparent" />
                 <div className="absolute bottom-2.5 left-3 flex items-center gap-2">
@@ -764,7 +764,7 @@ export function OneStopAiToolkit({
                             src={p.imageUrl}
                             alt={p.title}
                             loading="lazy"
-                            className="h-full w-full object-cover grayscale-[0.68] contrast-[1.1] transition duration-500 group-hover:scale-105 group-hover:grayscale-[0.15]"
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                           <span className="absolute bottom-2 left-2.5 rounded-lg border border-purple-300/40 bg-purple-950/80 px-2 py-0.5 text-[10px] font-bold text-purple-100 backdrop-blur-md">

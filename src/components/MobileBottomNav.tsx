@@ -89,7 +89,7 @@ export function MobileBottomNav({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-3xl border-t border-purple-400/35 bg-[#0c071b]/95 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-20px_50px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+            className="clay-surface-strong w-full rounded-t-[28px] border-b-0 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
           >
             {/* Sheet drag handle & title */}
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-purple-400/40" />

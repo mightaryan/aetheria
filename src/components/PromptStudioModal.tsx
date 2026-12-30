@@ -364,7 +364,7 @@ export function CreatePromptModal({
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="glass-inset w-full rounded-xl bg-[#0e0a1e] px-3 py-2 text-base text-white outline-none focus:border-purple-400 sm:text-xs"
+              className="glass-inset w-full rounded-xl bg-[#111218] px-3 py-2 text-base text-white outline-none sm:text-xs"
             >
               <option>Coding &amp; Dev</option>
               <option>Image &amp; 3D Visuals</option>

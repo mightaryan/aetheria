@@ -70,19 +70,19 @@ export function GlassCard3D({
         transition:
           'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease',
       }}
-      className={`group relative overflow-hidden rounded-2xl ${
+      className={`group relative overflow-hidden rounded-[26px] ${
         strong ? 'glass-surface-strong' : 'glass-surface'
-      } ${onClick ? 'cursor-pointer active:scale-[0.99]' : ''} ${className}`}
+      } ${onClick ? 'cursor-pointer active:scale-[0.985]' : ''} ${className}`}
     >
-      {/* Dynamic brushed-silver specular glare with subtle crimson whisper */}
+      {/* Dynamic brushed-silver specular clay sheen */}
       <div
         ref={glareRef}
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
         aria-hidden="true"
       />
-      {/* Top machined silver hairline highlight -> illuminates crimson on hover */}
+      {/* Top soft matte clay rim highlight -> illuminates subtle crimson on hover */}
       <div
-        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-zinc-300/35 to-transparent transition duration-300 group-hover:via-[#ef233c]/80"
+        className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-zinc-200/25 to-transparent transition duration-300 group-hover:via-[#ef233c]/70"
         aria-hidden="true"
       />
       <div className="relative z-10 h-full">{children}</div>

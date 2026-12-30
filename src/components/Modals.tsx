@@ -360,7 +360,7 @@ export function QuickInspectModal({
           )}
 
           {item.snippet && (
-            <div className="rounded-2xl border border-purple-400/35 bg-[#0c071b]/90 p-4">
+            <div className="glass-inset rounded-2xl p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-bold uppercase tracking-wider text-purple-200">
                   <Terminal className="h-3.5 w-3.5 text-fuchsia-300" />
