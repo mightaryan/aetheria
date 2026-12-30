@@ -24,7 +24,7 @@ const REGION_FILTERS = [
   { id: 'europe', label: 'Europe' },
   { id: 'india', label: 'India' },
   { id: 'us-global', label: 'US & Global' },
-  { id: 'other', label: 'MENA / SEA / CA / AU / LATAM' },
+  { id: 'other', label: 'MENA / SEA / CA / AU / LATAM / Africa' },
 ];
 
 const NEWS_FILTERS = [
@@ -108,7 +108,7 @@ export function NewsSection({
         const reg = (n.region || 'global').toLowerCase();
         if (regionFilter === 'us-global') return reg === 'us' || reg === 'global';
         if (regionFilter === 'other') {
-          return ['middle-east', 'sea', 'canada-uk', 'australia', 'latam'].includes(reg);
+          return ['middle-east', 'sea', 'canada-uk', 'australia', 'latam', 'other'].includes(reg);
         }
         return reg === regionFilter;
       });

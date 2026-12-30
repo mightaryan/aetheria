@@ -111,68 +111,75 @@ export const RSS_NEWS_SOURCES = [
   { id: 'kaggle-ai-blog', name: 'Kaggle Data & ML', url: 'https://medium.com/feed/kaggle-blog', category: 'Datasets & Practice', region: 'global', regionLabel: 'Global', lang: 'en' },
   { id: 'producthunt-ai-launches', name: 'Product Hunt AI', url: 'https://news.google.com/rss/search?q=site:producthunt.com+AI+tool+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'New Launches', region: 'global', regionLabel: 'Global', lang: 'en' },
 
-  // --- China Direct & Multilingual Wires (8) ---
-  { id: 'cn-pandaily', name: 'Pandaily China AI', url: 'https://pandaily.com/feed/', category: 'China Tech & AI', region: 'china', regionLabel: 'China', lang: 'en' },
-  { id: 'cn-scmp-tech', name: 'SCMP Tech & AI', url: 'https://www.scmp.com/rss/36/feed', category: 'China Industry', region: 'china', regionLabel: 'China', lang: 'en' },
-  { id: 'cn-synced', name: 'Synced AI Review', url: 'https://syncedreview.com/feed/', category: 'China Research', region: 'china', regionLabel: 'China', lang: 'en' },
-  { id: 'cn-qbitai', name: 'QbitAI (量子位)', url: 'https://www.qbitai.com/feed', category: 'China AI News', region: 'china', regionLabel: 'China', lang: 'zh' },
-  { id: 'cn-sspai', name: 'Sspai AI (少数派)', url: 'https://sspai.com/feed', category: 'China AI Tools', region: 'china', regionLabel: 'China', lang: 'zh' },
-  { id: 'cn-ifanr', name: 'ifanr Tech (爱范儿)', url: 'https://www.ifanr.com/feed', category: 'China Consumer AI', region: 'china', regionLabel: 'China', lang: 'zh' },
-  { id: 'gn-cn-ai', name: 'China AI Models Wire (EN)', url: 'https://news.google.com/rss/search?q=(DeepSeek+OR+Qwen+OR+GLM+OR+Kimi+Moonshot+OR+MiniMax+OR+Doubao+OR+Hunyuan)+AI+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'China Model Updates', region: 'china', regionLabel: 'China', lang: 'en' },
-  { id: 'gn-cn-zh', name: 'China LLM Wire (中文)', url: 'https://news.google.com/rss/search?q=(%E5%A4%A7%E6%A8%A1%E5%9E%8B+OR+DeepSeek+OR+%E9%80%9A%E4%B9%89%E5%8D%83%E9%97%AE+OR+Kimi+OR+%E6%99%BA%E8%B0%B1)+when:7d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans', category: 'China AI (中文)', region: 'china', regionLabel: 'China', lang: 'zh' },
+  // --- China AI Models & Labs (English Only, 8) ---
+  { id: 'cn-pandaily', name: 'Pandaily China AI', url: 'https://pandaily.com/feed/', category: 'China AI News', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'cn-scmp-tech', name: 'SCMP Tech & AI', url: 'https://www.scmp.com/rss/36/feed', category: 'China AI Industry', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'cn-synced', name: 'Synced AI Review', url: 'https://syncedreview.com/feed/', category: 'China AI Research', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'gn-cn-ai', name: 'China AI Models Wire', url: 'https://news.google.com/rss/search?q=(DeepSeek+OR+Qwen+OR+GLM+OR+Kimi+Moonshot+OR+MiniMax+OR+Doubao+OR+Hunyuan)+AI+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'China Model Updates', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'gn-cn-deepseek', name: 'DeepSeek Model Updates', url: 'https://news.google.com/rss/search?q=(DeepSeek+OR+%22DeepSeek-V%22+OR+%22DeepSeek-R%22)+AI+model+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'China AI Models', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'gn-cn-qwen', name: 'Alibaba Qwen Updates', url: 'https://news.google.com/rss/search?q=(Qwen+OR+%22Qwen3%22+OR+%22Qwen4%22+OR+%22Alibaba+AI%22)+model+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'China AI Models', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'gn-cn-glm-kimi', name: 'Zhipu GLM & Moonshot Kimi', url: 'https://news.google.com/rss/search?q=(%22Zhipu%22+OR+%22GLM-4%22+OR+%22GLM-5%22+OR+%22Kimi%22+OR+%22Moonshot+AI%22)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'China AI Models', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'gn-cn-minimax-byte', name: 'MiniMax, ByteDance & Hunyuan', url: 'https://news.google.com/rss/search?q=(MiniMax+AI+OR+Doubao+OR+%22ByteDance+Seed%22+OR+Hunyuan+OR+Kling+AI)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'China AI Models', region: 'china', regionLabel: 'China', lang: 'en' },
+  { id: 'gn-cn-ai-chips', name: 'China AI Chips & Baidu/01.AI', url: 'https://news.google.com/rss/search?q=(China+AI+chips+OR+Huawei+Ascend+OR+Baidu+Ernie+OR+StepFun+OR+01.AI)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'China AI Infra', region: 'china', regionLabel: 'China', lang: 'en' },
 
-  // --- Korea Direct & Multilingual Wires (6) ---
-  { id: 'kr-naver-d2', name: 'Naver D2 Engineering', url: 'https://d2.naver.com/d2.atom', category: 'Korea AI Labs', region: 'korea', regionLabel: 'Korea', lang: 'ko' },
-  { id: 'kr-kakao-tech', name: 'Kakao Tech Blog', url: 'https://tech.kakao.com/feed/', category: 'Korea AI Labs', region: 'korea', regionLabel: 'Korea', lang: 'ko' },
-  { id: 'kr-pytorch-kr', name: 'PyTorch Korea Community', url: 'https://discuss.pytorch.kr/latest.rss', category: 'Korea ML Community', region: 'korea', regionLabel: 'Korea', lang: 'ko' },
-  { id: 'kr-zdnet-kr', name: 'ZDNet Korea Tech', url: 'https://feeds.feedburner.com/zdkorea', category: 'Korea Tech News', region: 'korea', regionLabel: 'Korea', lang: 'ko' },
-  { id: 'gn-kr-ai', name: 'Korea AI Models Wire (EN)', url: 'https://news.google.com/rss/search?q=(HyperCLOVA+OR+Upstage+Solar+OR+EXAONE+OR+Kanana+OR+Rebellions+AI+OR+Korea+AI)+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'Korea Model Updates', region: 'korea', regionLabel: 'Korea', lang: 'en' },
-  { id: 'gn-kr-ko', name: 'Korea LLM Wire (한국어)', url: 'https://news.google.com/rss/search?q=(AI+%EB%AA%A8%EB%8D%B8+OR+LLM+OR+%EB%84%A4%EC%9D%B4%EB%B2%84+AI+OR+%EC%97%85%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%A7%80+OR+%EC%97%91%EC%82%AC%EC%9B%90)+when:7d&hl=ko&gl=KR&ceid=KR:ko', category: 'Korea AI (한국어)', region: 'korea', regionLabel: 'Korea', lang: 'ko' },
+  // --- Korea AI Models & Labs (English Only, 4) ---
+  { id: 'gn-kr-ai', name: 'Korea AI Models Wire', url: 'https://news.google.com/rss/search?q=(HyperCLOVA+OR+Upstage+Solar+OR+EXAONE+OR+Kanana+OR+Rebellions+AI+OR+Korea+AI)+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'Korea Model Updates', region: 'korea', regionLabel: 'Korea', lang: 'en' },
+  { id: 'gn-kr-naver-kakao', name: 'Naver HyperCLOVA & Kakao AI', url: 'https://news.google.com/rss/search?q=(HyperCLOVA+OR+%22Naver+AI%22+OR+%22Kakao+Kanana%22+OR+%22Kakao+AI%22)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Korea AI Models', region: 'korea', regionLabel: 'Korea', lang: 'en' },
+  { id: 'gn-kr-upstage-lg', name: 'Upstage Solar & LG EXAONE', url: 'https://news.google.com/rss/search?q=(%22Upstage+Solar%22+OR+%22Upstage+AI%22+OR+EXAONE+OR+%22LG+AI+Research%22)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Korea AI Models', region: 'korea', regionLabel: 'Korea', lang: 'en' },
+  { id: 'gn-kr-chips-policy', name: 'Korea AI Chips & Labs', url: 'https://news.google.com/rss/search?q=(%22South+Korea+AI%22+OR+%22Rebellions+AI%22+OR+%22FuriosaAI%22+OR+%22SK+Telecom+AI%22+OR+%22Samsung+AI+model%22)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Korea AI Infra', region: 'korea', regionLabel: 'Korea', lang: 'en' },
 
-  // --- Japan Direct & Wire (7) ---
+  // --- Japan AI Models & Labs (English Only, 5) ---
   { id: 'jp-sakana-blog', name: 'Sakana AI Blog', url: 'https://sakana.ai/feed.xml', category: 'Japan AI Labs', region: 'japan', regionLabel: 'Japan', lang: 'en' },
-  { id: 'jp-nikkei-asia', name: 'Nikkei Asia Tech', url: 'https://asia.nikkei.com/rss/feed/nar', category: 'APAC Tech & AI', region: 'japan', regionLabel: 'Japan', lang: 'en' },
-  { id: 'jp-zenn-ai', name: 'Zenn AI Engineering (JP)', url: 'https://zenn.dev/topics/ai/feed', category: 'Japan Dev AI', region: 'japan', regionLabel: 'Japan', lang: 'ja' },
-  { id: 'jp-zenn-llm', name: 'Zenn LLM Notes (JP)', url: 'https://zenn.dev/topics/llm/feed', category: 'Japan LLM Dev', region: 'japan', regionLabel: 'Japan', lang: 'ja' },
-  { id: 'jp-qiita-llm', name: 'Qiita LLM Feed (JP)', url: 'https://qiita.com/tags/llm/feed.atom', category: 'Japan ML Dev', region: 'japan', regionLabel: 'Japan', lang: 'ja' },
-  { id: 'jp-itmedia-ai', name: 'ITmedia AI+ (JP)', url: 'https://rss.itmedia.co.jp/rss/2.0/aiplus.xml', category: 'Japan AI News', region: 'japan', regionLabel: 'Japan', lang: 'ja' },
+  { id: 'jp-nikkei-asia', name: 'Nikkei Asia AI Tech', url: 'https://asia.nikkei.com/rss/feed/nar', category: 'Japan & APAC AI', region: 'japan', regionLabel: 'Japan', lang: 'en' },
   { id: 'gn-jp-ai', name: 'Japan AI Models Wire', url: 'https://news.google.com/rss/search?q=(Sakana+AI+OR+Rakuten+AI+OR+Preferred+Networks+OR+Japan+AI+model)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Japan Model Updates', region: 'japan', regionLabel: 'Japan', lang: 'en' },
+  { id: 'gn-jp-sakana-pfn', name: 'Sakana, Rakuten & SoftBank AI', url: 'https://news.google.com/rss/search?q=(%22Sakana+AI%22+OR+%22Preferred+Networks%22+OR+%22Rakuten+AI%22+OR+%22SoftBank+AI%22+OR+tsuzumi)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Japan AI Labs', region: 'japan', regionLabel: 'Japan', lang: 'en' },
+  { id: 'gn-jp-ai-models', name: 'Japan LLMs (NTT/Fujitsu/Sony)', url: 'https://news.google.com/rss/search?q=(Japan+AI+model+OR+Japan+LLM+OR+NTT+AI+OR+Fujitsu+AI+OR+Sony+AI)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Japan AI Models', region: 'japan', regionLabel: 'Japan', lang: 'en' },
 
-  // --- Europe & UK (3) ---
-  { id: 'eu-sifted', name: 'Sifted Europe Tech', url: 'https://sifted.eu/feed', category: 'Europe AI & VC', region: 'europe', regionLabel: 'Europe', lang: 'en' },
-  { id: 'eu-tnw', name: 'The Next Web Europe', url: 'https://thenextweb.com/feed', category: 'Europe Tech', region: 'europe', regionLabel: 'Europe', lang: 'en' },
+  // --- Europe & UK AI Models & Policy (English Only, 6) ---
+  { id: 'eu-sifted', name: 'Sifted Europe AI', url: 'https://sifted.eu/feed', category: 'Europe AI & VC', region: 'europe', regionLabel: 'Europe', lang: 'en' },
+  { id: 'eu-tnw', name: 'The Next Web AI', url: 'https://thenextweb.com/feed', category: 'Europe AI News', region: 'europe', regionLabel: 'Europe', lang: 'en' },
   { id: 'gn-eu-ai', name: 'Europe & Mistral AI Wire', url: 'https://news.google.com/rss/search?q=(Mistral+AI+OR+EU+AI+Act+OR+Black+Forest+Labs+OR+Kyutai+OR+Europe+AI)+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'Europe Model & Policy', region: 'europe', regionLabel: 'Europe', lang: 'en' },
+  { id: 'gn-eu-mistral', name: 'Mistral & Kyutai Releases', url: 'https://news.google.com/rss/search?q=(%22Mistral+AI%22+OR+Magistral+OR+Devstral+OR+Codestral+OR+Kyutai)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Europe AI Models', region: 'europe', regionLabel: 'Europe', lang: 'en' },
+  { id: 'gn-eu-bfl-policy', name: 'FLUX, Aleph Alpha & EU AI Act', url: 'https://news.google.com/rss/search?q=(%22Black+Forest+Labs%22+OR+FLUX+model+OR+%22EU+AI+Act%22+OR+%22Aleph+Alpha%22+OR+%22Silo+AI%22)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Europe AI Policy', region: 'europe', regionLabel: 'Europe', lang: 'en' },
+  { id: 'gn-de-fr-ai', name: 'Germany & France AI Labs', url: 'https://news.google.com/rss/search?q=(Germany+AI+model+OR+France+AI+lab+OR+Helsing+AI+OR+Black+Forest+Labs+OR+H+Company+AI)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Europe AI Labs', region: 'europe', regionLabel: 'Europe', lang: 'en' },
 
-  // --- India (5) ---
-  { id: 'in-aim', name: 'Analytics India Mag', url: 'https://analyticsindiamag.com/feed/', category: 'India AI & ML', region: 'india', regionLabel: 'India', lang: 'en' },
-  { id: 'in-inc42', name: 'Inc42 India Tech', url: 'https://inc42.com/feed/', category: 'India Startups & AI', region: 'india', regionLabel: 'India', lang: 'en' },
-  { id: 'in-entrackr', name: 'Entrackr Tech', url: 'https://entrackr.com/rss', category: 'India AI & VC', region: 'india', regionLabel: 'India', lang: 'en' },
-  { id: 'in-yourstory', name: 'YourStory Tech', url: 'https://yourstory.com/feed', category: 'India Innovation', region: 'india', regionLabel: 'India', lang: 'en' },
-  { id: 'gn-in-ai', name: 'India AI Models Wire', url: 'https://news.google.com/rss/search?q=(Sarvam+AI+OR+Krutrim+OR+BharatGen+OR+IndiaAI+OR+AI4Bharat)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'India Model Updates', region: 'india', regionLabel: 'India', lang: 'en' },
+  // --- India AI Models & Labs (English Only, 5) ---
+  { id: 'in-aim', name: 'Analytics India Mag AI', url: 'https://analyticsindiamag.com/feed/', category: 'India AI & ML', region: 'india', regionLabel: 'India', lang: 'en' },
+  { id: 'in-inc42', name: 'Inc42 India AI', url: 'https://inc42.com/feed/', category: 'India Startups & AI', region: 'india', regionLabel: 'India', lang: 'en' },
+  { id: 'in-entrackr', name: 'Entrackr AI & Tech', url: 'https://entrackr.com/rss', category: 'India AI & VC', region: 'india', regionLabel: 'India', lang: 'en' },
+  { id: 'in-yourstory', name: 'YourStory AI News', url: 'https://yourstory.com/feed', category: 'India AI Innovation', region: 'india', regionLabel: 'India', lang: 'en' },
+  { id: 'gn-in-ai', name: 'India AI Models (Sarvam/Krutrim)', url: 'https://news.google.com/rss/search?q=(%22Sarvam+AI%22+OR+Krutrim+OR+BharatGen+OR+AI4Bharat+OR+IndiaAI)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'India Model Updates', region: 'india', regionLabel: 'India', lang: 'en' },
 
-  // --- Middle East, SEA, Canada/UK, Australia, LATAM (5) ---
+  // --- Taiwan, Israel, Middle East, SEA, Canada/UK, Australia, LATAM, Africa (English Only, 8) ---
+  { id: 'gn-tw-ai', name: 'Taiwan AI & TSMC Chips', url: 'https://news.google.com/rss/search?q=(Taiwan+AI+model+OR+TSMC+AI+chips+OR+MediaTek+AI+OR+TAIDE+LLM)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Taiwan AI & Chips', region: 'japan', regionLabel: 'Taiwan', lang: 'en' },
+  { id: 'gn-il-ai', name: 'Israel AI & AI21 Jamba', url: 'https://news.google.com/rss/search?q=(Israel+AI+startup+OR+AI21+Labs+OR+Jamba+LLM+OR+Run:ai)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Israel AI Models', region: 'middle-east', regionLabel: 'Israel', lang: 'en' },
   { id: 'gn-me-ai', name: 'Middle East & Falcon AI Wire', url: 'https://news.google.com/rss/search?q=(G42+OR+Jais+LLM+OR+Falcon+AI+OR+HUMAIN+OR+Saudi+AI+OR+UAE+AI)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'MENA AI & Models', region: 'middle-east', regionLabel: 'Middle East', lang: 'en' },
   { id: 'gn-sea-ai', name: 'SEA-LION & Singapore AI', url: 'https://news.google.com/rss/search?q=(SEA-LION+AI+OR+Singapore+AI+model+OR+ASEAN+AI+startup)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'SEA AI & Models', region: 'sea', regionLabel: 'SE Asia', lang: 'en' },
   { id: 'gn-ca-uk', name: 'Canada & UK AI Safety Wire', url: 'https://news.google.com/rss/search?q=(Cohere+AI+OR+UK+AI+Safety+Institute+OR+Scale+AI+Canada+OR+Mila+AI)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Canada & UK AI', region: 'canada-uk', regionLabel: 'Canada / UK', lang: 'en' },
-  { id: 'gn-au-ai', name: 'Australia AI Wire', url: 'https://news.google.com/rss/search?q=(Australia+AI+policy+OR+CSIRO+AI+OR+Canva+AI+model)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'APAC / Australia', region: 'australia', regionLabel: 'Australia', lang: 'en' },
+  { id: 'gn-au-ai', name: 'Australia AI Wire', url: 'https://news.google.com/rss/search?q=(Australia+AI+policy+OR+CSIRO+AI+OR+Canva+AI+model)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Australia AI', region: 'australia', regionLabel: 'Australia', lang: 'en' },
   { id: 'gn-latam-ai', name: 'LATAM AI Wire', url: 'https://news.google.com/rss/search?q=(Brazil+AI+OR+Mexico+AI+OR+Argentina+AI+OR+Latin+America+LLM)+startup+OR+model+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'LATAM AI', region: 'latam', regionLabel: 'LATAM', lang: 'en' },
+  { id: 'gn-africa-ai', name: 'Africa AI & Models Wire', url: 'https://news.google.com/rss/search?q=(Africa+AI+model+OR+Lelapa+AI+OR+Masakhane+OR+Cassava+AI+OR+Nigeria+AI+LLM)+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Africa AI Models', region: 'other', regionLabel: 'Africa', lang: 'en' },
 
-  // --- Global Engineering, Research & Eval/Pricing Feeds (16) ---
-  { id: 'us-arstechnica-ai', name: 'Ars Technica Tech Lab', url: 'https://feeds.arstechnica.com/arstechnica/technology-lab', category: 'Engineering & Policy', region: 'us', regionLabel: 'US / Global', lang: 'en' },
+  // --- Global AI Engineering, Benchmarks, Open Weights, Safety & Pricing (English Only, 20) ---
+  { id: 'us-arstechnica-ai', name: 'Ars Technica AI Lab', url: 'https://feeds.arstechnica.com/arstechnica/technology-lab', category: 'AI Engineering & Policy', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-infoq-ai', name: 'InfoQ AI / ML / Data', url: 'https://feed.infoq.com/ai-ml-data-eng/', category: 'ML Engineering', region: 'global', regionLabel: 'Global', lang: 'en' },
-  { id: 'us-thegradient', name: 'The Gradient', url: 'https://thegradient.pub/rss/', category: 'Deep Research', region: 'us', regionLabel: 'US / Global', lang: 'en' },
+  { id: 'us-thegradient', name: 'The Gradient', url: 'https://thegradient.pub/rss/', category: 'AI Research', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-interconnects', name: 'Interconnects (Nathan Lambert)', url: 'https://www.interconnects.ai/feed', category: 'RLHF & Open Models', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-oneusefulthing', name: 'One Useful Thing', url: 'https://www.oneusefulthing.org/feed', category: 'Applied AI', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-ahead-of-ai', name: 'Ahead of AI (Raschka)', url: 'https://magazine.sebastianraschka.com/feed', category: 'LLM Architecture', region: 'us', regionLabel: 'US / Global', lang: 'en' },
-  { id: 'us-mlst-blog', name: 'Last Week in AI', url: 'https://lastweekin.ai/feed', category: 'Weekly Digest', region: 'global', regionLabel: 'Global', lang: 'en' },
-  { id: 'us-lilianweng', name: 'Lilian Weng Research', url: 'https://lilianweng.github.io/index.xml', category: 'Research Essays', region: 'us', regionLabel: 'US / Global', lang: 'en' },
+  { id: 'us-mlst-blog', name: 'Last Week in AI', url: 'https://lastweekin.ai/feed', category: 'Weekly AI Digest', region: 'global', regionLabel: 'Global', lang: 'en' },
+  { id: 'us-lilianweng', name: 'Lilian Weng Research', url: 'https://lilianweng.github.io/index.xml', category: 'AI Research Essays', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-google-ai-blog', name: 'Google AI Keyword', url: 'https://blog.google/technology/ai/rss/', category: 'Lab Updates', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-meta-ai', name: 'Meta Engineering ML', url: 'https://engineering.fb.com/category/ml-applications/feed/', category: 'AI Infra & ML', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-together-blog', name: 'Together AI Blog', url: 'https://www.together.ai/blog/rss.xml', category: 'Inference & Infra', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-cloudflare-ai', name: 'Cloudflare AI Blog', url: 'https://blog.cloudflare.com/tag/ai/rss/', category: 'Edge AI & Infra', region: 'us', regionLabel: 'US / Global', lang: 'en' },
-  { id: 'us-vercel-ai', name: 'Vercel Engineering', url: 'https://vercel.com/atom', category: 'AI SDK & Web', region: 'us', regionLabel: 'US / Global', lang: 'en' },
+  { id: 'us-vercel-ai', name: 'Vercel AI & SDK', url: 'https://vercel.com/atom', category: 'AI SDK & Web', region: 'us', regionLabel: 'US / Global', lang: 'en' },
   { id: 'us-ml-mastery', name: 'Machine Learning Mastery', url: 'https://machinelearningmastery.com/feed/', category: 'ML Tutorials', region: 'global', regionLabel: 'Global', lang: 'en' },
   { id: 'gn-benchmarks', name: 'AI Benchmarks & Evals Wire', url: 'https://news.google.com/rss/search?q=(SWE-bench+OR+MMLU+OR+GPQA+OR+Chatbot+Arena+OR+LLM+benchmark)+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'Benchmarks & Evals', region: 'global', regionLabel: 'Global', lang: 'en' },
+  { id: 'gn-swe-livecode', name: 'SWE-bench & Coding Evals', url: 'https://news.google.com/rss/search?q=(%22SWE-bench%22+OR+%22LiveCodeBench%22+OR+%22Aider%22+leaderboard+OR+%22Terminal-Bench%22)+AI+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Coding Benchmarks', region: 'global', regionLabel: 'Global', lang: 'en' },
+  { id: 'gn-mmlu-gpqa', name: 'MMLU-Pro, GPQA & LMArena', url: 'https://news.google.com/rss/search?q=(%22MMLU-Pro%22+OR+%22GPQA%22+OR+%22ARC-AGI%22+OR+%22Humanity%27s+Last+Exam%22+OR+%22LMArena%22+OR+%22Chatbot+Arena%22)+AI+when:30d&hl=en-US&gl=US&ceid=US:en', category: 'Accuracy Benchmarks', region: 'global', regionLabel: 'Global', lang: 'en' },
+  { id: 'gn-open-weights', name: 'Open-Weight LLM Releases', url: 'https://news.google.com/rss/search?q=(open-weight+model+OR+open+source+LLM+OR+GGUF+OR+quantization+LLM)+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'Open Models', region: 'global', regionLabel: 'Global', lang: 'en' },
+  { id: 'gn-aisafety', name: 'AI Safety & Red-Teaming', url: 'https://news.google.com/rss/search?q=(AI+safety+evals+OR+alignment+research+OR+red+teaming+LLM)+when:14d&hl=en-US&gl=US&ceid=US:en', category: 'Safety Evals', region: 'global', regionLabel: 'Global', lang: 'en' },
   { id: 'gn-pricing', name: 'AI Token Pricing Wire', url: 'https://news.google.com/rss/search?q=(API+pricing+OR+token+price+OR+cost+per+million+tokens)+(LLM+OR+OpenAI+OR+DeepSeek+OR+Claude)+when:21d&hl=en-US&gl=US&ceid=US:en', category: 'Pricing & APIs', region: 'global', regionLabel: 'Global', lang: 'en' },
 ];
 

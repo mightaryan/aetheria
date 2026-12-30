@@ -405,32 +405,32 @@ async function fetchArxivPapers() {
   return { items, health: makeHealth('arxiv-ai', 'arXiv AI / ML', 'news', 'live', latencyMs, items.length) };
 }
 
+const NON_ENGLISH_SCRIPT_RE = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Thai}]/u;
+
+const STRICT_AI_TOPIC_RE =
+  /\b(ai|artificial intelligence|llm|llms|large language model|language model|gpt-?\d*|chatgpt|claude|opus|sonnet|haiku|gemini|gemma|deepseek|qwen|glm-?\d*|zhipu|kimi|moonshot|minimax|doubao|bytedance seed|hunyuan|hyperclova|exaone|upstage|solar pro|solar mini|kakao kanana|kanana-?\d|sakana ai|tsuzumi|mistral|codestral|devstral|magistral|pixtral|kyutai|aleph alpha|silo ai|flux model|black forest labs|sarvam|krutrim|bharatgen|ai4bharat|indiaai|llama|nemotron|grok|xai|openai|anthropic|deepmind|hugging ?face|neural net\w*|transformer|diffusion model|machine learning|deep learning|reinforcement learning|rlhf|benchmark|swe-bench|mmlu|gpqa|arc-agi|livecodebench|terminal-bench|aider|leaderboard|lmarena|chatbot arena|humanity's last exam|evals?|inference|fine-tun\w*|open-weight|open weight|gguf|quantiz\w*|rag|retrieval-augmented|mcp|model context protocol|agentic|ai agent|agents|copilot|cursor|devin|gpu|gpus|tpu|npu|nvidia|cuda|ascend|tsmc|rebellions|furiosa\w*|tokens?|reasoning model|hallucinat\w*|alignment|ai safety|red[- ]team\w*|ai act|jamba|ai21|taide|sea-lion|falcon llm|jais|kling ai|sora|veo|runway|midjourney|whisper|tts|text-to-speech|speech-to-text|multimodal|vlm|vision-language|robotics|foundation model|frontier model|generative ai|genai|mlops|aiops|pytorch|vllm|ollama|langchain|llamaindex|embeddings?|vector db|vector database|ai chip|ai startup|ai lab|ai model|ai tool|ai coding|ai search|ai video|ai image|ai voice)\b/i;
+
+function isEnglishOnlyText(text = '') {
+  if (!text) return true;
+  return !NON_ENGLISH_SCRIPT_RE.test(text);
+}
+
+function isStrictAiNews(item) {
+  const hay = `${item?.title || ''} ${item?.summary || ''}`;
+  if (!isEnglishOnlyText(item?.title || '')) return false;
+  if (!isEnglishOnlyText((item?.summary || '').slice(0, 600))) return false;
+  // Research paper feeds are already strictly AI/CS categories
+  if (item?.sourceId === 'arxiv-ai' || item?.sourceId === 'hf-papers') return true;
+  return STRICT_AI_TOPIC_RE.test(hay);
+}
+
 async function fetchRssSource(sourceMeta) {
   const timeoutMs = IS_SERVERLESS ? 4200 : 7500;
   const { parsed, latencyMs } = await fetchXml(sourceMeta.url, timeoutMs);
-  let items = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 14);
-  if (
-    sourceMeta.id === 'simon-willison' ||
-    sourceMeta.id === 'nvidia-ai' ||
-    sourceMeta.id === 'microsoft-research' ||
-    sourceMeta.id === 'cn-scmp-tech' ||
-    sourceMeta.id === 'cn-sspai' ||
-    sourceMeta.id === 'cn-ifanr' ||
-    sourceMeta.id === 'kr-zdnet-kr' ||
-    sourceMeta.id === 'jp-nikkei-asia' ||
-    sourceMeta.id === 'in-inc42' ||
-    sourceMeta.id === 'in-entrackr' ||
-    sourceMeta.id === 'in-yourstory' ||
-    sourceMeta.id === 'eu-sifted' ||
-    sourceMeta.id === 'eu-tnw' ||
-    sourceMeta.id === 'us-vercel-ai'
-  ) {
-    const aiPattern =
-      /(ai|llm|gpt|claude|gemini|deepseek|qwen|glm|kimi|minimax|model|agent|neural|diffusion|transformer|mcp|cuda|gpu|inference|copilot|machine learning|reasoning|robot|chip|openai|anthropic|hyperclova|exaone|upstage|sakana|mistral|sarvam|인공지능|모델|大模型|人工智能|生成|ai모델)/i;
-    const filtered = items.filter((item) => aiPattern.test(`${item.title} ${item.summary}`));
-    if (filtered.length > 0) items = filtered;
-  }
-  const finalItems = items.slice(0, 8);
+  const rawItems = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 24);
+  // Strict English-only AND strict AI-only filtering (never fall back to off-topic/non-English items)
+  const items = rawItems.filter((item) => isStrictAiNews(item));
+  const finalItems = items.slice(0, 10);
   return {
     items: finalItems,
     health: makeHealth(
@@ -441,7 +441,7 @@ async function fetchRssSource(sourceMeta) {
       latencyMs,
       finalItems.length,
       null,
-      undefined,
+      finalItems.length === 0 ? '0 English AI matches today' : undefined,
       sourceMeta.region || 'global',
       sourceMeta.regionLabel || 'Global'
     ),
@@ -830,7 +830,7 @@ function applyDigestToItem(item, digest) {
     item.imageUrl = digest.imageUrl;
   }
   const currentWc = item.summaryWordCount ?? countWords(item.summary);
-  if (digest.summary && digest.summaryWordCount > 0) {
+  if (digest.summary && digest.summaryWordCount > 0 && isEnglishOnlyText(digest.summary.slice(0, 600))) {
     const shouldUpgradeSummary =
       currentWc < 100
         ? digest.summaryWordCount > currentWc
@@ -1193,20 +1193,23 @@ async function runLiveAggregation() {
 
   // Ensure balanced global news coverage (US, China, Korea, Japan, Europe, India, MENA/SEA/CA/AU/LATAM)
   const allNewsPool = deduplicateByKey(
-    [...newsItems, ...communityItems].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+    [...newsItems, ...communityItems]
+      .filter((item) => isStrictAiNews(item))
+      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (item) => item.url
   );
   const regionQuota = {
     china: 28,
     korea: 24,
-    japan: 18,
-    europe: 18,
+    japan: 20,
+    europe: 20,
     india: 18,
-    'middle-east': 8,
+    'middle-east': 10,
     sea: 8,
     'canada-uk': 8,
     australia: 8,
     latam: 6,
+    other: 6,
   };
   const balancedRegional = [];
   const usedUrls = new Set();
@@ -1226,12 +1229,16 @@ async function runLiveAggregation() {
   ).slice(0, 180);
 
   const sortedRegionalModels = deduplicateByKey(
-    regionalModels.sort((a, b) => Date.parse(b.lastModified) - Date.parse(a.lastModified)),
+    regionalModels
+      .filter((m) => isEnglishOnlyText(m.fullName || m.name))
+      .sort((a, b) => Date.parse(b.lastModified) - Date.parse(a.lastModified)),
     (m) => (m.fullName || m.name).toLowerCase()
   ).slice(0, 120);
 
   const sortedSocial = deduplicateByKey(
-    socialItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+    socialItems
+      .filter((item) => isEnglishOnlyText(`${item.title} ${(item.summary || '').slice(0, 400)}`) && STRICT_AI_TOPIC_RE.test(`${item.title} ${item.summary}`))
+      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (item) => item.url
   ).slice(0, 60);
 
