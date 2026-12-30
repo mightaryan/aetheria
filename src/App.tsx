@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Newspaper, ShieldAlert } from 'lucide-react';
+import { DollarSign, Newspaper, ShieldAlert, Trophy } from 'lucide-react';
 import { AcademyCompactBanner } from './components/AcademyCompactBanner';
 import { AmbientPrismCanvas } from './components/AmbientPrismCanvas';
 import { CuteBuddyDock } from './components/CuteBuddyDock';
@@ -36,6 +36,12 @@ const AcademySection = lazy(() =>
 );
 const SearchResultsView = lazy(() =>
   import('./components/SearchResultsView').then((m) => ({ default: m.SearchResultsView }))
+);
+const BenchmarksHubSection = lazy(() =>
+  import('./components/BenchmarksHubSection').then((m) => ({ default: m.BenchmarksHubSection }))
+);
+const PricingHubSection = lazy(() =>
+  import('./components/PricingHubSection').then((m) => ({ default: m.PricingHubSection }))
 );
 import type {
   AiVideoItem,
@@ -417,7 +423,95 @@ export default function App() {
                       </Reveal>
                     </ScrollBand>
 
-                    <ScrollBand index="03" eyebrow="AI Finder & Prompt Vault">
+                    <ScrollBand index="03" eyebrow="Benchmarks & Token Price Hub">
+                      <Reveal delayMs={40}>
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('benchmarks')}
+                            className="glass-surface group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:border-white/25"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+                                  <Trophy className="h-3 w-3 text-[#ef233c]" /> Auto-Updated Evals
+                                </span>
+                                <span className="font-mono-num text-[11px] text-zinc-400">
+                                  {pulse.benchmarksSummary?.totalSuites ?? pulse.stats.benchmarkSuitesCount ?? 7} live suites
+                                </span>
+                              </div>
+                              <h3 className="mt-3 font-display text-lg font-extrabold text-white group-hover:text-[#ef233c]">
+                                AI Model Benchmarks &amp; Accuracy Matrix
+                              </h3>
+                              <p className="mt-1 text-xs text-zinc-400">
+                                SWE-bench Verified/Multimodal/Multilingual, Aider Polyglot &amp; Code Edit, LiveCodeBench, and Open LLM Leaderboard.
+                              </p>
+                              <div className="mt-3 space-y-1.5">
+                                {(pulse.benchmarksSummary?.topPreview || []).slice(0, 3).map((m, idx) => (
+                                  <div key={m.key} className="glass-inset flex items-center justify-between rounded-xl px-3 py-1.5 text-xs">
+                                    <span className="truncate font-semibold text-white">
+                                      <span className="mr-1.5 font-mono-num text-zinc-500">#{idx + 1}</span>
+                                      <span className="mr-1.5 font-mono-num text-[10px] text-[#ef233c]">{m.flag}</span>
+                                      {m.model}
+                                    </span>
+                                    <span className="shrink-0 font-mono-num font-bold text-white">
+                                      {m.overallScore.toFixed(1)}%
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#ef233c]">
+                              Open Full {pulse.benchmarksSummary?.totalModelsTested ?? 0}-Model Matrix →
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('pricing')}
+                            className="glass-surface group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:border-white/25"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+                                  <DollarSign className="h-3 w-3 text-[#ef233c]" /> Live Token Rates
+                                </span>
+                                <span className="font-mono-num text-[11px] text-zinc-400">
+                                  {pulse.pricingSummary?.totalModels ?? pulse.stats.pricingModelsCount ?? 400}+ models · {pulse.pricingSummary?.freeCount ?? 0} free
+                                </span>
+                              </div>
+                              <h3 className="mt-3 font-display text-lg font-extrabold text-white group-hover:text-[#ef233c]">
+                                Token Price Comparison Hub &amp; Cost Calculator
+                              </h3>
+                              <p className="mt-1 text-xs text-zinc-400">
+                                Compare Input, Output, Cache Read &amp; Blended $/1M tokens across US, China, Korea, Europe &amp; global labs with live monthly cost estimation.
+                              </p>
+                              <div className="mt-3 space-y-1.5">
+                                {(pulse.pricingSummary?.topValuePreview || []).slice(0, 3).map((m) => (
+                                  <div key={m.id} className="glass-inset flex items-center justify-between rounded-xl px-3 py-1.5 text-xs">
+                                    <span className="truncate font-semibold text-white">
+                                      <span className="mr-1.5 font-mono-num text-[10px] text-[#ef233c]">{m.flag}</span>
+                                      {m.name}
+                                    </span>
+                                    <span className="shrink-0 font-mono-num text-zinc-200">
+                                      ${m.blendedPer1M < 1 ? m.blendedPer1M.toFixed(3) : m.blendedPer1M.toFixed(2)}/1M
+                                      {m.benchmarkScore !== null && (
+                                        <span className="ml-1.5 text-zinc-400">· {m.benchmarkScore}%</span>
+                                      )}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#ef233c]">
+                              Compare All {pulse.pricingSummary?.totalModels ?? 400}+ Token Prices →
+                            </span>
+                          </button>
+                        </div>
+                      </Reveal>
+                    </ScrollBand>
+
+                    <ScrollBand index="04" eyebrow="AI Finder & Prompt Vault">
                       <Reveal delayMs={40}>
                         <OneStopAiToolkit
                           compact
@@ -430,10 +524,11 @@ export default function App() {
                       </Reveal>
                     </ScrollBand>
 
-                    <ScrollBand index="04" eyebrow="Breaking AI News & Papers">
+                    <ScrollBand index="05" eyebrow="Global AI News (US · CN · KR · JP · EU · IN)">
                       <Reveal delayMs={40}>
                         <NewsSection
                           news={pulse.news}
+                          globalModels={pulse.globalModels}
                           compact
                           onSelectInspect={setInspectItem}
                           isSaved={isSaved}
@@ -536,6 +631,30 @@ export default function App() {
                   />
                 )}
 
+                {activeTab === 'benchmarks' && (
+                  <Suspense
+                    fallback={
+                      <div className="glass-surface rounded-2xl p-8 text-center text-sm text-zinc-300">
+                        Loading live AI Benchmarks &amp; Accuracy Hub…
+                      </div>
+                    }
+                  >
+                    <BenchmarksHubSection onOpenPricing={() => setActiveTab('pricing')} />
+                  </Suspense>
+                )}
+
+                {activeTab === 'pricing' && (
+                  <Suspense
+                    fallback={
+                      <div className="glass-surface rounded-2xl p-8 text-center text-sm text-zinc-300">
+                        Loading live Token Price Comparison Hub…
+                      </div>
+                    }
+                  >
+                    <PricingHubSection onOpenBenchmarks={() => setActiveTab('benchmarks')} />
+                  </Suspense>
+                )}
+
                 {activeTab === 'tricks' && (
                   <TricksSocialSection
                     curatedTricks={curatedTricks}
@@ -566,6 +685,7 @@ export default function App() {
                 {activeTab === 'news' && (
                   <NewsSection
                     news={pulse.news}
+                    globalModels={pulse.globalModels}
                     onSelectInspect={setInspectItem}
                     isSaved={isSaved}
                     onToggleSave={toggleSave}

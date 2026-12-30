@@ -9,6 +9,7 @@ import {
   recordHttpRequest,
   searchAllSources,
 } from './lib/aggregator.js';
+import { getBenchmarksAndPricing } from './lib/benchmarksAndPricing.js';
 import { getPromptsCatalog } from './lib/prompts.js';
 import { readArticleInApp } from './lib/reader.js';
 import { createRateLimiter } from './middleware/rateLimit.js';
@@ -257,10 +258,45 @@ export function createApp({ serveStatic = false } = {}) {
     }
   });
 
+  app.get('/api/benchmarks', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === '1';
+      const data = await getBenchmarksAndPricing({ forceRefresh });
+      setPublicCacheHeaders(res, forceRefresh ? 0 : 120, 600, 1800);
+      res.json(data.benchmarks);
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to load AI model benchmarks' });
+    }
+  });
+
+  app.get('/api/pricing', async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === '1';
+      const data = await getBenchmarksAndPricing({ forceRefresh });
+      setPublicCacheHeaders(res, forceRefresh ? 0 : 120, 600, 1800);
+      res.json(data.pricing);
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to load AI token pricing hub' });
+    }
+  });
+
+  app.get('/api/global-models', async (req, res) => {
+    try {
+      const pulse = await getAggregatedPulse();
+      const region = String(req.query.region || 'all').toLowerCase();
+      const list = pulse.globalModels || [];
+      const items = region === 'all' ? list : list.filter((m) => m.region === region);
+      setPublicCacheHeaders(res, 60, 300, 900);
+      res.json({ fetchedAt: pulse.fetchedAt, count: items.length, items });
+    } catch (err) {
+      res.status(500).json({ error: err?.message || 'Failed to load global model updates' });
+    }
+  });
+
   app.get('/api/article', searchLimiter, async (req, res) => {
     const url = String(req.query.url || '').trim();
     const fallbackTitle = String(req.query.title || '').slice(0, 220);
-    const fallbackSummary = String(req.query.summary || '').slice(0, 600);
+    const fallbackSummary = String(req.query.summary || '').slice(0, 1800);
     const discussionUrl = String(req.query.discussionUrl || '').slice(0, 300);
     if (!url) {
       return res.status(400).json({ error: 'Missing article url parameter' });

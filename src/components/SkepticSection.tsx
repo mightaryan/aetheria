@@ -21,6 +21,7 @@ export function SkepticSection({
   onSeeAll,
 }: SkepticSectionProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [expandedSummaries, setExpandedSummaries] = useState<Record<string, boolean>>({});
   if (!signals || signals.length === 0) return null;
   const visible = compact ? signals.slice(0, 4) : signals;
 
@@ -29,6 +30,11 @@ export function SkepticSection({
       id: item.id,
       title: item.title,
       summary: item.summary,
+      summaryWordCount: item.summaryWordCount,
+      contentText: item.contentText,
+      articleWordCount: item.articleWordCount,
+      keyPoints: item.keyPoints,
+      readMinutes: item.readMinutes,
       url: item.url,
       discussionUrl: item.discussionUrl,
       source: item.source,
@@ -123,9 +129,54 @@ export function SkepticSection({
                     {item.title}
                   </h3>
 
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300">
-                    {item.summary}
-                  </p>
+                  {(() => {
+                    const summaryWords =
+                      item.summaryWordCount ??
+                      (item.summary ? item.summary.trim().split(/\s+/).filter(Boolean).length : 0);
+                    const isExpanded = Boolean(expandedSummaries[item.id]);
+                    const shouldClamp = compact && !isExpanded && summaryWords > 75;
+                    return (
+                      <div className="mt-2.5">
+                        <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
+                          <span className="glass-inset rounded-md px-2 py-0.5 font-mono-num font-semibold text-zinc-200">
+                            {summaryWords}w summary
+                          </span>
+                          {item.readMinutes && item.readMinutes > 1 && (
+                            <span className="font-mono-num text-slate-400">
+                              · {item.readMinutes} min read
+                            </span>
+                          )}
+                          {item.contentFetched && (
+                            <span className="rounded-md border border-[#ef233c]/35 bg-[#ef233c]/12 px-1.5 py-0.5 font-semibold text-zinc-100">
+                              Full content
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className={`text-xs leading-[1.6] text-slate-200/95 ${
+                            shouldClamp ? 'line-clamp-6' : ''
+                          }`}
+                        >
+                          {item.summary}
+                        </p>
+                        {compact && summaryWords > 75 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedSummaries((prev) => ({
+                                ...prev,
+                                [item.id]: !prev[item.id],
+                              }));
+                            }}
+                            className="mt-1 text-[11px] font-semibold text-zinc-300 underline decoration-white/25 underline-offset-2 transition hover:text-white"
+                          >
+                            {isExpanded ? 'Show less' : `Expand full ${summaryWords}w brief`}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-purple-400/15 pt-3">

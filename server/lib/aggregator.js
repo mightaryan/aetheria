@@ -6,23 +6,26 @@ import {
   CURATED_AI_TRICKS,
   CURATED_ECOSYSTEM_TOOLS,
   OFFER_KEYWORDS,
+  REGIONAL_HF_ORGS,
   RSS_NEWS_SOURCES,
   SKEPTIC_KEYWORDS,
   X_LIVE_SEARCH_TOPICS,
   YOUTUBE_CHANNELS,
 } from '../config/sources.js';
+import { getBenchmarksAndPricing } from './benchmarksAndPricing.js';
 import {
   asArray,
   classifyAiDomains,
   cleanText,
   extractLink,
-  extractOpenGraphImage,
   fetchJson,
   fetchXml,
   hashCode,
   parseRssOrAtomItems,
   safeIsoDate,
 } from './fetcher.js';
+import { fetchArticleDigest } from './reader.js';
+import { buildSummary100to200, countWords, extractKeyPoints } from './summarizer.js';
 import {
   FALLBACK_MODELS,
   FALLBACK_NEWS,
@@ -43,8 +46,6 @@ let inFlightRefresh = null;
 
 const searchCache = new Map();
 const inFlightSearches = new Map();
-const ogImageCache = new Map();
-const MAX_OG_CACHE_ENTRIES = 500;
 const lastGoodSourceResults = new Map();
 const MAX_SOURCE_CACHE_ENTRIES = 100;
 const SOURCE_DISK_CACHE_PATH = path.join(os.tmpdir(), 'aetheria-pulse-source-cache.json');
@@ -103,11 +104,24 @@ export function getRuntimeMetrics() {
   };
 }
 
-function makeHealth(id, name, category, status, latencyMs, itemCount, error = null, note = undefined) {
+function makeHealth(
+  id,
+  name,
+  category,
+  status,
+  latencyMs,
+  itemCount,
+  error = null,
+  note = undefined,
+  region = 'global',
+  regionLabel = 'Global'
+) {
   return {
     id,
     name,
     category,
+    region,
+    regionLabel,
     status,
     latencyMs,
     itemCount,
@@ -132,6 +146,10 @@ async function fetchHackerNewsStories() {
         url: targetUrl,
         discussionUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
         summary: `${h.points ?? 0} points · ${h.num_comments ?? 0} comments on Hacker News`,
+        summaryWordCount: 9,
+        articleWordCount: 9,
+        readMinutes: 1,
+        contentFetched: false,
         source: 'Hacker News',
         sourceId: 'hn-news',
         category: 'Community Wire',
@@ -284,11 +302,22 @@ async function fetchHuggingFaceDailyPapers() {
   const items = list.map((entry) => {
     const p = entry.paper || entry;
     const paperId = p.id || '';
+    const fullAbstract = cleanText(p.summary, 4500);
+    const title = cleanText(p.title, 180);
+    const summary = buildSummary100to200([fullAbstract], { title, minWords: 100, maxWords: 200 });
+    const summaryWordCount = countWords(summary);
+    const articleWordCount = Math.max(countWords(fullAbstract), summaryWordCount);
     return {
       id: `hf-paper-${paperId || hashCode(p.title || '')}`,
-      title: cleanText(p.title, 180),
+      title,
       url: paperId ? `https://huggingface.co/papers/${paperId}` : 'https://huggingface.co/papers',
-      summary: cleanText(p.summary, 250),
+      summary,
+      summaryWordCount,
+      contentText: fullAbstract.slice(0, 2200),
+      articleWordCount,
+      keyPoints: articleWordCount >= 40 ? extractKeyPoints(fullAbstract || summary, 3, title) : [],
+      readMinutes: Math.max(1, Math.ceil(articleWordCount / 220)),
+      contentFetched: articleWordCount >= 100,
       source: 'HF Daily Papers',
       sourceId: 'hf-papers',
       category: 'Research Papers',
@@ -296,7 +325,7 @@ async function fetchHuggingFaceDailyPapers() {
       publishedAt: safeIsoDate(entry.publishedAt || p.publishedAt),
       upvotes: p.upvotes ?? 0,
       imageUrl: entry.thumbnail || null,
-      tags: classifyAiDomains(`${p.title || ''} ${p.summary || ''}`),
+      tags: classifyAiDomains(`${p.title || ''} ${fullAbstract}`),
     };
   });
   return { items, health: makeHealth('hf-papers', 'HF Daily Papers', 'news', 'live', latencyMs, items.length) };
@@ -306,22 +335,30 @@ async function fetchDevToTag(tag, perPage, healthId, healthName) {
   const url = `https://dev.to/api/articles?tag=${tag}&per_page=${perPage}`;
   const { data, latencyMs } = await fetchJson(url);
   const list = Array.isArray(data) ? data : [];
-  const items = list.map((a) => ({
-    id: `devto-${a.id}`,
-    title: cleanText(a.title, 170),
-    url: a.url,
-    summary: cleanText(a.description, 220),
-    source: 'Dev.to AI',
-    sourceId: 'devto-ai',
-    category: 'Builder Guide',
-    author: a.user?.name || a.user?.username || 'Dev.to',
-    publishedAt: safeIsoDate(a.published_at),
-    metricLabel: 'Reactions',
-    metricValue: a.positive_reactions_count ?? 0,
-    avatarUrl: a.user?.profile_image_90 || a.user?.profile_image || null,
-    imageUrl: a.cover_image || a.social_image || null,
-    tags: classifyAiDomains(`${a.title} ${a.description || ''} ${(a.tag_list || []).join(' ')}`),
-  }));
+  const items = list.map((a) => {
+    const desc = cleanText(a.description, 1500);
+    return {
+      id: `devto-${a.id}`,
+      title: cleanText(a.title, 170),
+      url: a.url,
+      summary: desc,
+      summaryWordCount: countWords(desc),
+      contentText: desc,
+      articleWordCount: countWords(desc),
+      readMinutes: Math.max(1, Number(a.reading_time_minutes) || 2),
+      contentFetched: false,
+      source: 'Dev.to AI',
+      sourceId: 'devto-ai',
+      category: 'Builder Guide',
+      author: a.user?.name || a.user?.username || 'Dev.to',
+      publishedAt: safeIsoDate(a.published_at),
+      metricLabel: 'Reactions',
+      metricValue: a.positive_reactions_count ?? 0,
+      avatarUrl: a.user?.profile_image_90 || a.user?.profile_image || null,
+      imageUrl: a.cover_image || a.social_image || null,
+      tags: classifyAiDomains(`${a.title} ${a.description || ''} ${(a.tag_list || []).join(' ')}`),
+    };
+  });
   return { items, health: makeHealth(healthId, healthName, 'tools', 'live', latencyMs, items.length) };
 }
 
@@ -339,19 +376,28 @@ async function fetchArxivPapers() {
         .map((a) => a?.name)
         .filter(Boolean)
         .join(', ');
-      const summary = cleanText(e.summary, 250);
+      const fullAbstract = cleanText(e.summary, 4500);
+      const summary = buildSummary100to200([fullAbstract], { title, minWords: 100, maxWords: 200 });
+      const summaryWordCount = countWords(summary);
+      const articleWordCount = Math.max(countWords(fullAbstract), summaryWordCount);
       return {
         id: `arxiv-${hashCode(link)}`,
         title,
         url: link,
         summary,
+        summaryWordCount,
+        contentText: fullAbstract.slice(0, 2200),
+        articleWordCount,
+        keyPoints: articleWordCount >= 40 ? extractKeyPoints(fullAbstract || summary, 3, title) : [],
+        readMinutes: Math.max(1, Math.ceil(articleWordCount / 220)),
+        contentFetched: articleWordCount >= 100,
         source: 'arXiv AI',
         sourceId: 'arxiv-ai',
         category: 'Research Papers',
         author: authors || 'arXiv Authors',
         publishedAt: safeIsoDate(e.published || e.updated),
         imageUrl: null,
-        tags: classifyAiDomains(`${title} ${summary}`),
+        tags: classifyAiDomains(`${title} ${fullAbstract}`),
       };
     })
     .filter((item) => item.title && item.url);
@@ -360,21 +406,85 @@ async function fetchArxivPapers() {
 }
 
 async function fetchRssSource(sourceMeta) {
-  const { parsed, latencyMs } = await fetchXml(sourceMeta.url);
-  let items = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 18);
+  const timeoutMs = IS_SERVERLESS ? 4200 : 7500;
+  const { parsed, latencyMs } = await fetchXml(sourceMeta.url, timeoutMs);
+  let items = parseRssOrAtomItems(parsed, sourceMeta).slice(0, 14);
   if (
     sourceMeta.id === 'simon-willison' ||
     sourceMeta.id === 'nvidia-ai' ||
-    sourceMeta.id === 'microsoft-research'
+    sourceMeta.id === 'microsoft-research' ||
+    sourceMeta.id === 'cn-scmp-tech' ||
+    sourceMeta.id === 'cn-sspai' ||
+    sourceMeta.id === 'cn-ifanr' ||
+    sourceMeta.id === 'kr-zdnet-kr' ||
+    sourceMeta.id === 'jp-nikkei-asia' ||
+    sourceMeta.id === 'in-inc42' ||
+    sourceMeta.id === 'in-entrackr' ||
+    sourceMeta.id === 'in-yourstory' ||
+    sourceMeta.id === 'eu-sifted' ||
+    sourceMeta.id === 'eu-tnw' ||
+    sourceMeta.id === 'us-vercel-ai'
   ) {
     const aiPattern =
-      /(ai|llm|gpt|claude|gemini|model|agent|neural|diffusion|transformer|mcp|cuda|gpu|inference|copilot|machine learning|reasoning)/i;
+      /(ai|llm|gpt|claude|gemini|deepseek|qwen|glm|kimi|minimax|model|agent|neural|diffusion|transformer|mcp|cuda|gpu|inference|copilot|machine learning|reasoning|robot|chip|openai|anthropic|hyperclova|exaone|upstage|sakana|mistral|sarvam|인공지능|모델|大模型|人工智能|生成|ai모델)/i;
     const filtered = items.filter((item) => aiPattern.test(`${item.title} ${item.summary}`));
     if (filtered.length > 0) items = filtered;
   }
+  const finalItems = items.slice(0, 8);
   return {
-    items: items.slice(0, 12),
-    health: makeHealth(sourceMeta.id, sourceMeta.name, 'news', 'live', latencyMs, Math.min(12, items.length)),
+    items: finalItems,
+    health: makeHealth(
+      sourceMeta.id,
+      sourceMeta.name,
+      'news',
+      'live',
+      latencyMs,
+      finalItems.length,
+      null,
+      undefined,
+      sourceMeta.region || 'global',
+      sourceMeta.regionLabel || 'Global'
+    ),
+  };
+}
+
+async function fetchRegionalHfOrg(orgMeta) {
+  const url = `https://huggingface.co/api/models?author=${encodeURIComponent(orgMeta.org)}&sort=lastModified&limit=5`;
+  const { data, latencyMs } = await fetchJson(url, {}, IS_SERVERLESS ? 4000 : 7000);
+  const list = Array.isArray(data) ? data : [];
+  const items = list.map((m) => {
+    const [org, ...rest] = String(m.id || '').split('/');
+    const shortName = rest.join('/') || m.id;
+    return {
+      id: `hf-org-${hashCode(m.id)}`,
+      name: shortName,
+      fullName: m.id,
+      org: org || orgMeta.org,
+      labLabel: orgMeta.label,
+      region: orgMeta.region,
+      regionLabel: orgMeta.regionLabel,
+      pipelineTag: m.pipeline_tag || 'multimodal',
+      likes: m.likes ?? 0,
+      downloads: m.downloads ?? 0,
+      url: `https://huggingface.co/${m.id}`,
+      lastModified: safeIsoDate(m.lastModified || m.createdAt),
+      tags: classifyAiDomains(`${m.id} ${m.pipeline_tag || ''} ${(m.tags || []).join(' ')}`),
+    };
+  });
+  return {
+    items,
+    health: makeHealth(
+      `hf-org-${orgMeta.org}`,
+      `HF Lab: ${orgMeta.label}`,
+      'models',
+      'live',
+      latencyMs,
+      items.length,
+      null,
+      undefined,
+      orgMeta.region,
+      orgMeta.regionLabel
+    ),
   };
 }
 
@@ -550,6 +660,12 @@ function extractSkepticSignals(candidates) {
       url: item.url,
       discussionUrl: item.discussionUrl || null,
       summary: item.summary,
+      summaryWordCount: item.summaryWordCount ?? countWords(item.summary),
+      contentText: item.contentText,
+      articleWordCount: item.articleWordCount,
+      keyPoints: item.keyPoints,
+      readMinutes: item.readMinutes,
+      contentFetched: item.contentFetched,
       source: item.source,
       publishedAt: item.publishedAt,
       lens: classifySkepticLens(text),
@@ -691,9 +807,9 @@ function getGithubOgImage(rawUrl) {
   return `https://opengraph.githubassets.com/1/${owner}/${repo}`;
 }
 
-function isScrapableOgUrl(rawUrl) {
+function isEnrichableArticleUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string' || !/^https?:\/\//i.test(rawUrl)) return false;
-  if (/(^|\/\/)(?:www\.)?(twitter\.com|x\.com|t\.co|news\.ycombinator\.com|arxiv\.org\/abs\/|github\.com\/)/i.test(rawUrl)) {
+  if (/(^|\/\/)(?:www\.)?(twitter\.com|x\.com|t\.co|news\.ycombinator\.com|news\.google\.com|medium\.com|[^/]+\.medium\.com)/i.test(rawUrl)) {
     return false;
   }
   return true;
@@ -708,32 +824,102 @@ function applyGithubCovers(items) {
   }
 }
 
-async function enrichMissingOgImages(items, { maxItems = 24, ogTimeout = 2600, deadlineMs = 3500 } = {}) {
-  const targets = items
-    .filter((n) => !n.imageUrl && isScrapableOgUrl(n.url))
-    .slice(0, maxItems);
+function applyDigestToItem(item, digest) {
+  if (!digest) return;
+  if (!item.imageUrl && digest.imageUrl) {
+    item.imageUrl = digest.imageUrl;
+  }
+  const currentWc = item.summaryWordCount ?? countWords(item.summary);
+  if (digest.summary && digest.summaryWordCount > 0) {
+    const shouldUpgradeSummary =
+      currentWc < 100
+        ? digest.summaryWordCount > currentWc
+        : digest.articleWordCount >= (item.articleWordCount || 0) + 60 && digest.summaryWordCount >= 100;
+    if (shouldUpgradeSummary) {
+      item.summary = digest.summary;
+      item.summaryWordCount = digest.summaryWordCount;
+    }
+  }
+  if (digest.contentText && (!item.contentText || digest.contentText.length > item.contentText.length)) {
+    item.contentText = digest.contentText;
+  }
+  if (digest.articleWordCount && digest.articleWordCount > (item.articleWordCount || 0)) {
+    item.articleWordCount = digest.articleWordCount;
+    item.readMinutes = Math.max(1, digest.readMinutes || Math.ceil(digest.articleWordCount / 220));
+  }
+  if (Array.isArray(digest.keyPoints) && digest.keyPoints.length > 0 && (!item.keyPoints || item.keyPoints.length < 2)) {
+    item.keyPoints = digest.keyPoints;
+  }
+  if (digest.contentFetched) {
+    item.contentFetched = true;
+  }
+}
+
+async function enrichArticlesWithDigests(
+  itemGroups,
+  { maxUrls = 110, concurrency = 18, timeoutMs = 4200, deadlineMs = 14500 } = {}
+) {
+  // Index all items by URL so each upstream article is fetched at most once per cycle
+  const byUrl = new Map();
+  for (const group of itemGroups) {
+    for (const item of group) {
+      if (!isEnrichableArticleUrl(item?.url)) continue;
+      if (!byUrl.has(item.url)) byUrl.set(item.url, []);
+      byUrl.get(item.url).push(item);
+    }
+  }
+
+  // Prioritize items needing summaries (< 100 words), then cover images
+  const pendingUrls = [];
+  for (const [url, groupItems] of byUrl.entries()) {
+    const needsSummary = groupItems.some((it) => (it.summaryWordCount ?? countWords(it.summary)) < 100);
+    const needsImage = groupItems.some((it) => !it.imageUrl);
+    if (needsSummary || needsImage) {
+      const hasSkepticOrNews = groupItems.some((it) => it.sourceId !== 'mastodon-ai' && it.sourceId !== 'mastodon-llm');
+      pendingUrls.push({
+        url,
+        items: groupItems,
+        priority: needsSummary ? (hasSkepticOrNews ? 0 : 1) : 2,
+      });
+    }
+  }
+  pendingUrls.sort((a, b) => a.priority - b.priority);
+  const targets = pendingUrls.slice(0, maxUrls);
   if (targets.length === 0) return;
 
-  const work = Promise.allSettled(
-    targets.map(async (item) => {
-      if (ogImageCache.has(item.url)) {
-        const cachedImg = ogImageCache.get(item.url);
-        if (cachedImg) item.imageUrl = cachedImg;
-        return;
-      }
-      const ogImg = await extractOpenGraphImage(item.url, ogTimeout);
-      if (ogImageCache.size >= MAX_OG_CACHE_ENTRIES) {
-        const firstKey = ogImageCache.keys().next().value;
-        if (firstKey) ogImageCache.delete(firstKey);
-      }
-      ogImageCache.set(item.url, ogImg || null);
-      if (ogImg) item.imageUrl = ogImg;
-    })
-  );
+  // True sliding concurrency pool: slow hosts never stall fast workers
+  const deadlineAt = Date.now() + deadlineMs;
+  let nextIdx = 0;
 
+  async function worker() {
+    while (nextIdx < targets.length && Date.now() < deadlineAt) {
+      const current = targets[nextIdx];
+      nextIdx += 1;
+      const remainingMs = Math.max(900, deadlineAt - Date.now());
+      const effectiveTimeout = Math.min(timeoutMs, remainingMs);
+      const rep = current.items[0];
+      try {
+        const digest = await fetchArticleDigest(current.url, {
+          timeoutMs: effectiveTimeout,
+          fallbackTitle: rep.title,
+          fallbackSummary: rep.summary,
+          discussionUrl: rep.discussionUrl || '',
+        });
+        if (digest) {
+          for (const item of current.items) {
+            applyDigestToItem(item, digest);
+          }
+        }
+      } catch {
+        // non-fatal per-URL failure
+      }
+    }
+  }
+
+  const workerCount = Math.min(concurrency, targets.length);
   await Promise.race([
-    work,
-    new Promise((resolve) => setTimeout(resolve, deadlineMs)),
+    Promise.allSettled(Array.from({ length: workerCount }, () => worker())),
+    new Promise((resolve) => setTimeout(resolve, deadlineMs + 200)),
   ]);
 }
 
@@ -745,31 +931,47 @@ async function fetchMastodonTag(tag, id, name) {
     .filter((s) => s?.content && !s?.reblog)
     .slice(0, 14)
     .map((s) => {
-      const text = cleanText(s.content, 200);
+      const fullPostText = cleanText(s.content, 2400);
       const acct = s.account?.display_name || s.account?.username || 'Fediverse Builder';
       const firstMedia = Array.isArray(s.media_attachments)
         ? s.media_attachments.find((m) => m.type === 'image' && (m.preview_url || m.url))
         : null;
+      const summarySources =
+        countWords(fullPostText) >= 40
+          ? [fullPostText]
+          : [fullPostText, `${acct} on Mastodon · ${s.favourites_count ?? 0} favs · ${s.reblogs_count ?? 0} boosts.`];
+      const summaryText = buildSummary100to200(summarySources, {
+        title: cleanText(fullPostText, 120),
+        minWords: 100,
+        maxWords: 200,
+      });
+      const swc = countWords(summaryText);
+      const awc = Math.max(countWords(fullPostText), swc);
       return {
         id: `${id}-${s.id}`,
-        title: cleanText(text, 140),
+        title: cleanText(fullPostText, 140),
         url: s.url || `https://mastodon.social/@${s.account?.acct}/${s.id}`,
         discussionUrl: s.url || null,
-        summary: `${acct} on Mastodon · ${s.favourites_count ?? 0} favs · ${s.reblogs_count ?? 0} boosts`,
+        summary: summaryText,
+        summaryWordCount: swc,
+        contentText: fullPostText.slice(0, 2200),
+        articleWordCount: awc,
+        readMinutes: 1,
+        contentFetched: awc >= 60,
         source: name,
         sourceId: id,
         category: 'Open Social AI',
         author: acct,
         publishedAt: safeIsoDate(s.created_at),
         imageUrl: firstMedia?.preview_url || firstMedia?.url || null,
-        toolTag: /(antigravity)/i.test(text)
+        toolTag: /(antigravity)/i.test(fullPostText)
           ? 'Google Antigravity'
-          : /(claude)/i.test(text)
+          : /(claude)/i.test(fullPostText)
             ? 'Claude Code'
-            : /(rag|agent|mcp)/i.test(text)
+            : /(rag|agent|mcp)/i.test(fullPostText)
               ? 'MCP & Agents'
               : 'X / AI Tools',
-        tags: classifyAiDomains(text),
+        tags: classifyAiDomains(fullPostText),
       };
     });
   return {
@@ -792,8 +994,6 @@ async function runBatchedSettled(items, worker, batchSize = 4, pauseMs = 150) {
 }
 
 async function runLiveAggregation() {
-  const rssPromises = RSS_NEWS_SOURCES.map((src) => fetchRssSource(src));
-
   const tasks = [
     fetchHackerNewsStories(),
     fetchShowHnTools(),
@@ -816,62 +1016,90 @@ async function runLiveAggregation() {
     fetchHackerNewsTricks(),
     fetchMastodonTag('ai', 'mastodon-ai', 'Mastodon #AI'),
     fetchMastodonTag('llm', 'mastodon-llm', 'Mastodon #LLM'),
-    ...rssPromises,
   ];
 
   const labels = [
-    { id: 'hn-news', name: 'Hacker News AI', category: 'news' },
-    { id: 'show-hn', name: 'Show HN AI Launches', category: 'tools' },
-    { id: 'github-ai', name: 'GitHub AI Repos', category: 'tools' },
-    { id: 'github-llm', name: 'GitHub LLM Repos', category: 'tools' },
-    { id: 'github-ml', name: 'GitHub ML Tools', category: 'tools' },
-    { id: 'hf-spaces-trending', name: 'HF Trending Spaces', category: 'tools' },
-    { id: 'hf-spaces-top', name: 'HF Top Spaces', category: 'tools' },
-    { id: 'hf-models-trending', name: 'HF Trending Models', category: 'market' },
-    { id: 'hf-models-popular', name: 'HF Most Downloaded', category: 'market' },
-    { id: 'hf-datasets', name: 'HF Trending Datasets', category: 'datasets' },
-    { id: 'hf-papers', name: 'HF Daily Papers', category: 'news' },
-    { id: 'devto-ai', name: 'Dev.to AI Builders', category: 'tools' },
-    { id: 'devto-ml', name: 'Dev.to ML Tools', category: 'tools' },
-    { id: 'devto-claude', name: 'Dev.to Claude & Tricks', category: 'social' },
-    { id: 'arxiv-ai', name: 'arXiv AI / ML', category: 'news' },
-    { id: 'lobsters-ai', name: 'Lobste.rs AI', category: 'community' },
-    { id: 'x-social-index', name: 'X / Twitter AI Index', category: 'social' },
-    { id: 'ai-tricks-wire', name: 'Antigravity & Claude Tricks', category: 'social' },
-    { id: 'hn-tricks', name: 'HN Claude / Antigravity / MCP', category: 'social' },
-    { id: 'mastodon-ai', name: 'Mastodon #AI', category: 'social' },
-    { id: 'mastodon-llm', name: 'Mastodon #LLM', category: 'social' },
-    ...RSS_NEWS_SOURCES.map((s) => ({ id: s.id, name: s.name, category: 'news' })),
+    { id: 'hn-news', name: 'Hacker News AI', category: 'news', region: 'us', regionLabel: 'US / Global' },
+    { id: 'show-hn', name: 'Show HN AI Launches', category: 'tools', region: 'us', regionLabel: 'US / Global' },
+    { id: 'github-ai', name: 'GitHub AI Repos', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'github-llm', name: 'GitHub LLM Repos', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'github-ml', name: 'GitHub ML Tools', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'hf-spaces-trending', name: 'HF Trending Spaces', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'hf-spaces-top', name: 'HF Top Spaces', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'hf-models-trending', name: 'HF Trending Models', category: 'market', region: 'global', regionLabel: 'Global' },
+    { id: 'hf-models-popular', name: 'HF Most Downloaded', category: 'market', region: 'global', regionLabel: 'Global' },
+    { id: 'hf-datasets', name: 'HF Trending Datasets', category: 'datasets', region: 'global', regionLabel: 'Global' },
+    { id: 'hf-papers', name: 'HF Daily Papers', category: 'news', region: 'global', regionLabel: 'Global' },
+    { id: 'devto-ai', name: 'Dev.to AI Builders', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'devto-ml', name: 'Dev.to ML Tools', category: 'tools', region: 'global', regionLabel: 'Global' },
+    { id: 'devto-claude', name: 'Dev.to Claude & Tricks', category: 'social', region: 'global', regionLabel: 'Global' },
+    { id: 'arxiv-ai', name: 'arXiv AI / ML', category: 'news', region: 'global', regionLabel: 'Global' },
+    { id: 'lobsters-ai', name: 'Lobste.rs AI', category: 'community', region: 'global', regionLabel: 'Global' },
+    { id: 'x-social-index', name: 'X / Twitter AI Index', category: 'social', region: 'global', regionLabel: 'Global' },
+    { id: 'ai-tricks-wire', name: 'Antigravity & Claude Tricks', category: 'social', region: 'global', regionLabel: 'Global' },
+    { id: 'hn-tricks', name: 'HN Claude / Antigravity / MCP', category: 'social', region: 'us', regionLabel: 'US / Global' },
+    { id: 'mastodon-ai', name: 'Mastodon #AI', category: 'social', region: 'global', regionLabel: 'Global' },
+    { id: 'mastodon-llm', name: 'Mastodon #LLM', category: 'social', region: 'global', regionLabel: 'Global' },
   ];
 
   if (process.env.X_BEARER_TOKEN) {
     tasks.push(fetchOptionalOfficialXApi());
-    labels.push({ id: 'x-live-api', name: 'X API v2 Live', category: 'social' });
+    labels.push({ id: 'x-live-api', name: 'X API v2 Live', category: 'social', region: 'global', regionLabel: 'Global' });
   }
 
+  const rssLabels = RSS_NEWS_SOURCES.map((s) => ({
+    id: s.id,
+    name: s.name,
+    category: 'news',
+    region: s.region || 'global',
+    regionLabel: s.regionLabel || 'Global',
+  }));
+  const hfOrgLabels = REGIONAL_HF_ORGS.map((o) => ({
+    id: `hf-org-${o.org}`,
+    name: `HF Lab: ${o.label}`,
+    category: 'models',
+    region: o.region,
+    regionLabel: o.regionLabel,
+  }));
   const ytLabels = YOUTUBE_CHANNELS.map((c) => ({
     id: `yt-${c.id}`,
     name: `YouTube: ${c.name}`,
     category: 'videos',
+    region: 'global',
+    regionLabel: 'Global',
   }));
 
-  const [settledMain, settledYt] = await Promise.all([
+  const [settledMain, settledRss, settledHfOrgs, settledYt, benchPriceData] = await Promise.all([
     Promise.allSettled(tasks),
+    runBatchedSettled(
+      RSS_NEWS_SOURCES,
+      fetchRssSource,
+      IS_SERVERLESS ? 12 : 18,
+      IS_SERVERLESS ? 40 : 60
+    ),
+    runBatchedSettled(
+      REGIONAL_HF_ORGS,
+      fetchRegionalHfOrg,
+      IS_SERVERLESS ? 8 : 14,
+      IS_SERVERLESS ? 40 : 50
+    ),
     runBatchedSettled(
       YOUTUBE_CHANNELS,
       fetchYouTubeChannel,
       IS_SERVERLESS ? 3 : 2,
       IS_SERVERLESS ? 110 : 380
     ),
+    getBenchmarksAndPricing().catch(() => null),
   ]);
 
-  const allLabels = [...labels, ...ytLabels];
-  const allSettled = [...settledMain, ...settledYt];
+  const allLabels = [...labels, ...rssLabels, ...hfOrgLabels, ...ytLabels];
+  const allSettled = [...settledMain, ...settledRss, ...settledHfOrgs, ...settledYt];
 
   const sourceHealth = [];
   const newsItems = [];
   const toolItems = [];
   const marketModels = [];
+  const regionalModels = [];
   const hfDatasets = [];
   const communityItems = [];
   const socialItems = [];
@@ -881,11 +1109,16 @@ async function runLiveAggregation() {
     if (category === 'news') newsItems.push(...items);
     else if (category === 'tools') toolItems.push(...items);
     else if (category === 'market') marketModels.push(...items);
+    else if (category === 'models') regionalModels.push(...items);
     else if (category === 'datasets') hfDatasets.push(...items);
     else if (category === 'community') communityItems.push(...items);
     else if (category === 'social') socialItems.push(...items);
     else if (category === 'videos') videoItems.push(...items);
   };
+
+  if (benchPriceData?.sourceHealth?.length) {
+    sourceHealth.push(...benchPriceData.sourceHealth);
+  }
 
   allSettled.forEach((result, idx) => {
     const meta = allLabels[idx];
@@ -896,13 +1129,19 @@ async function runLiveAggregation() {
         if (oldestKey) lastGoodSourceResults.delete(oldestKey);
       }
       lastGoodSourceResults.set(meta.id, { items, health });
-      sourceHealth.push(health);
+      sourceHealth.push({
+        ...health,
+        region: health.region || meta.region || 'global',
+        regionLabel: health.regionLabel || meta.regionLabel || 'Global',
+      });
       routeCategoryItems(meta.category, items);
     } else if (result.status === 'rejected') {
       const cachedSource = lastGoodSourceResults.get(meta.id);
       if (cachedSource?.items?.length) {
         sourceHealth.push({
           ...cachedSource.health,
+          region: cachedSource.health.region || meta.region || 'global',
+          regionLabel: cachedSource.health.regionLabel || meta.regionLabel || 'Global',
           status: 'fallback',
           error: null,
           note: `Cached (${result.reason?.message || 'transient error'})`,
@@ -924,7 +1163,9 @@ async function runLiveAggregation() {
             0,
             backupCount,
             null,
-            `Snapshot backup (${result.reason?.message || 'YouTube rate limit'})`
+            `Snapshot backup (${result.reason?.message || 'YouTube rate limit'})`,
+            meta.region || 'global',
+            meta.regionLabel || 'Global'
           )
         );
       } else {
@@ -936,7 +1177,10 @@ async function runLiveAggregation() {
             'error',
             0,
             0,
-            result.reason?.message || 'Fetch failed'
+            result.reason?.message || 'Fetch failed',
+            undefined,
+            meta.region || 'global',
+            meta.regionLabel || 'Global'
           )
         );
       }
@@ -947,10 +1191,44 @@ async function runLiveAggregation() {
     persistSourceDiskCache();
   }
 
-  const sortedNews = deduplicateByKey(
+  // Ensure balanced global news coverage (US, China, Korea, Japan, Europe, India, MENA/SEA/CA/AU/LATAM)
+  const allNewsPool = deduplicateByKey(
     [...newsItems, ...communityItems].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
     (item) => item.url
-  ).slice(0, 95);
+  );
+  const regionQuota = {
+    china: 28,
+    korea: 24,
+    japan: 18,
+    europe: 18,
+    india: 18,
+    'middle-east': 8,
+    sea: 8,
+    'canada-uk': 8,
+    australia: 8,
+    latam: 6,
+  };
+  const balancedRegional = [];
+  const usedUrls = new Set();
+  for (const [reg, cap] of Object.entries(regionQuota)) {
+    const bucket = allNewsPool.filter((n) => n.region === reg).slice(0, cap);
+    for (const item of bucket) {
+      if (!usedUrls.has(item.url)) {
+        usedUrls.add(item.url);
+        balancedRegional.push(item);
+      }
+    }
+  }
+  const restGlobal = allNewsPool.filter((n) => !usedUrls.has(n.url)).slice(0, 72);
+  const sortedNews = deduplicateByKey(
+    [...balancedRegional, ...restGlobal].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
+    (item) => item.url
+  ).slice(0, 180);
+
+  const sortedRegionalModels = deduplicateByKey(
+    regionalModels.sort((a, b) => Date.parse(b.lastModified) - Date.parse(a.lastModified)),
+    (m) => (m.fullName || m.name).toLowerCase()
+  ).slice(0, 120);
 
   const sortedSocial = deduplicateByKey(
     socialItems.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)),
@@ -966,24 +1244,14 @@ async function runLiveAggregation() {
 
   const preSkeptic = extractSkepticSignals([...sortedNews, ...newsItems, ...communityItems, ...toolItems]);
 
-  // Fetch real og:image cover artwork concurrently for Reality Checks, News, and Social posts
-  await Promise.all([
-    enrichMissingOgImages(preSkeptic, {
-      maxItems: IS_SERVERLESS ? 12 : 20,
-      ogTimeout: IS_SERVERLESS ? 1600 : 2800,
-      deadlineMs: IS_SERVERLESS ? 2100 : 4200,
-    }),
-    enrichMissingOgImages(sortedNews, {
-      maxItems: IS_SERVERLESS ? 16 : 44,
-      ogTimeout: IS_SERVERLESS ? 1500 : 2600,
-      deadlineMs: IS_SERVERLESS ? 2000 : 4600,
-    }),
-    enrichMissingOgImages(sortedSocial, {
-      maxItems: IS_SERVERLESS ? 8 : 20,
-      ogTimeout: IS_SERVERLESS ? 1500 : 2400,
-      deadlineMs: IS_SERVERLESS ? 1800 : 3500,
-    }),
-  ]);
+  // Single-pass concurrent fetch for og:image + full article text + 100-200 word summary
+  // across Reality Checks, News stories, and Social wire links (deduplicated by URL)
+  await enrichArticlesWithDigests([preSkeptic, sortedNews, sortedSocial], {
+    maxUrls: IS_SERVERLESS ? 28 : 110,
+    concurrency: IS_SERVERLESS ? 8 : 18,
+    timeoutMs: IS_SERVERLESS ? 1900 : 4200,
+    deadlineMs: IS_SERVERLESS ? 3400 : 14500,
+  });
 
   const curatedToolsFormatted = CURATED_ECOSYSTEM_TOOLS.map((t) => ({
     id: `curated-${hashCode(t.url)}`,
@@ -1038,9 +1306,26 @@ async function runLiveAggregation() {
     publishedAt: new Date().toISOString(),
   }));
 
-  const skepticByUrl = new Map(preSkeptic.filter((s) => s.imageUrl).map((s) => [s.url, s.imageUrl]));
+  const preSkepticByUrl = new Map(preSkeptic.map((s) => [s.url, s]));
   const skepticSignals = extractSkepticSignals([...sortedNews, ...newsItems, ...communityItems, ...dedupedLiveTools]).map(
-    (s) => (s.imageUrl ? s : { ...s, imageUrl: skepticByUrl.get(s.url) || getGithubOgImage(s.url) || null })
+    (s) => {
+      const enriched = preSkepticByUrl.get(s.url);
+      if (!enriched) {
+        return s.imageUrl ? s : { ...s, imageUrl: getGithubOgImage(s.url) || null };
+      }
+      const useEnrichedSummary = (enriched.summaryWordCount || 0) >= (s.summaryWordCount || 0);
+      return {
+        ...s,
+        imageUrl: s.imageUrl || enriched.imageUrl || getGithubOgImage(s.url) || null,
+        summary: useEnrichedSummary ? enriched.summary : s.summary,
+        summaryWordCount: useEnrichedSummary ? enriched.summaryWordCount : s.summaryWordCount,
+        contentText: enriched.contentText || s.contentText,
+        articleWordCount: Math.max(enriched.articleWordCount || 0, s.articleWordCount || 0) || undefined,
+        keyPoints: enriched.keyPoints?.length ? enriched.keyPoints : s.keyPoints,
+        readMinutes: enriched.readMinutes || s.readMinutes,
+        contentFetched: Boolean(enriched.contentFetched || s.contentFetched),
+      };
+    }
   );
 
   const marketBuzz = finalNews
@@ -1099,10 +1384,36 @@ async function runLiveAggregation() {
       videosCount: finalVideos.length,
       skepticCount: skepticSignals.length,
       tricksCount: CURATED_AI_TRICKS.length + sortedSocial.length,
+      globalModelsCount: sortedRegionalModels.length,
+      benchmarkSuitesCount: benchPriceData?.benchmarks?.totalSuites || 0,
+      pricingModelsCount: benchPriceData?.pricing?.totalModels || 0,
     },
     sourceHealth,
     ticker,
     news: finalNews,
+    globalModels: sortedRegionalModels,
+    benchmarksSummary: benchPriceData?.benchmarks
+      ? {
+          fetchedAt: benchPriceData.benchmarks.fetchedAt,
+          totalSuites: benchPriceData.benchmarks.totalSuites,
+          totalModelsTested: benchPriceData.benchmarks.totalModelsTested,
+          topModel: benchPriceData.benchmarks.topModel,
+          topPreview: benchPriceData.benchmarks.unifiedModels.slice(0, 10),
+        }
+      : null,
+    pricingSummary: benchPriceData?.pricing
+      ? {
+          fetchedAt: benchPriceData.pricing.fetchedAt,
+          totalModels: benchPriceData.pricing.totalModels,
+          freeCount: benchPriceData.pricing.freeCount,
+          medianBlendedPer1M: benchPriceData.pricing.medianBlendedPer1M,
+          cheapestPaidPer1M: benchPriceData.pricing.cheapestPaidPer1M,
+          topValuePreview: benchPriceData.pricing.items
+            .filter((p) => !p.isFree && p.blendedPer1M !== null)
+            .sort((a, b) => (b.valueIndex || 0) - (a.valueIndex || 0))
+            .slice(0, 8),
+        }
+      : null,
     tools: finalTools,
     huggingface: {
       spaces: finalSpaces,

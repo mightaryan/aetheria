@@ -1,4 +1,10 @@
 import { XMLParser } from 'fast-xml-parser';
+import {
+  buildSummary100to200,
+  countWords,
+  decodeImageUrl,
+  extractKeyPoints,
+} from './summarizer.js';
 
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
@@ -72,10 +78,26 @@ export async function fetchJson(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_M
   return { data, latencyMs: Date.now() - start };
 }
 
-export async function fetchXml(url, timeoutMs = DEFAULT_TIMEOUT_MS) {
+export async function fetchXml(url, timeoutMs = DEFAULT_TIMEOUT_MS, maxBytes = 3_800_000) {
   const start = Date.now();
   const response = await fetchWithRetry(url, {}, timeoutMs);
-  const text = await response.text();
+  const contentLength = Number(response.headers.get('content-length') || 0);
+  if (contentLength > maxBytes) {
+    throw new Error(`Feed too large (${Math.round(contentLength / 1024)}KB)`);
+  }
+  const reader = response.body?.getReader();
+  let text = '';
+  if (reader) {
+    const decoder = new TextDecoder();
+    while (text.length < maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      text += decoder.decode(value, { stream: true });
+    }
+    await reader.cancel().catch(() => {});
+  } else {
+    text = (await response.text()).slice(0, maxBytes);
+  }
   const parsed = xmlParser.parse(text);
   return { parsed, latencyMs: Date.now() - start };
 }
@@ -160,14 +182,6 @@ export function classifyAiDomains(text = '') {
   return tags.slice(0, 3);
 }
 
-function decodeImageUrl(raw) {
-  if (!raw || typeof raw !== 'string') return null;
-  return raw
-    .replace(/&#0*38;|&#x0*26;|&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .trim() || null;
-}
-
 function extractHtmlImageUrl(rawHtml) {
   if (!rawHtml) return null;
   const text = typeof rawHtml === 'string' ? rawHtml : String(rawHtml?.['#text'] ?? rawHtml ?? '');
@@ -229,7 +243,17 @@ export function parseRssOrAtomItems(parsed, sourceMeta) {
       const title = cleanText(raw.title, 180);
       const url = extractLink(raw.link) || cleanText(raw.guid, 400);
       if (!title || !url) continue;
-      const summary = cleanText(raw.description || raw['content:encoded'], 260);
+      const fullEncoded = cleanText(raw['content:encoded'] || '', 6500);
+      const descText = cleanText(raw.description || raw.summary || '', 4500);
+      const bodyCombined = fullEncoded.length >= descText.length ? fullEncoded : descText;
+      const summary = buildSummary100to200([fullEncoded, descText], {
+        title,
+        minWords: 100,
+        maxWords: 200,
+      });
+      const summaryWordCount = countWords(summary);
+      const articleWordCount = Math.max(countWords(bodyCombined), summaryWordCount);
+      const keyPoints = articleWordCount >= 40 ? extractKeyPoints(bodyCombined || summary, 3, title) : [];
       const publishedAt = safeIsoDate(raw.pubDate || raw['dc:date']);
       const author = cleanText(raw['dc:creator'] || raw.author || sourceMeta.name, 80);
       const imageUrl = extractRssImageUrl(raw);
@@ -239,9 +263,18 @@ export function parseRssOrAtomItems(parsed, sourceMeta) {
         title,
         url,
         summary,
+        summaryWordCount,
+        contentText: bodyCombined.slice(0, 2200),
+        articleWordCount,
+        keyPoints,
+        readMinutes: Math.max(1, Math.ceil(articleWordCount / 220)),
+        contentFetched: articleWordCount >= 110,
         source: sourceMeta.name,
         sourceId: sourceMeta.id,
         category: sourceMeta.category,
+        region: sourceMeta.region || 'global',
+        regionLabel: sourceMeta.regionLabel || 'Global',
+        lang: sourceMeta.lang || 'en',
         author,
         publishedAt,
         imageUrl,
@@ -256,7 +289,17 @@ export function parseRssOrAtomItems(parsed, sourceMeta) {
       const title = cleanText(raw.title, 180);
       const url = extractLink(raw.link);
       if (!title || !url) continue;
-      const summary = cleanText(raw.summary || raw.content, 260);
+      const fullContent = cleanText(raw.content || '', 6500);
+      const summaryRaw = cleanText(raw.summary || '', 4500);
+      const bodyCombined = fullContent.length >= summaryRaw.length ? fullContent : summaryRaw;
+      const summary = buildSummary100to200([fullContent, summaryRaw], {
+        title,
+        minWords: 100,
+        maxWords: 200,
+      });
+      const summaryWordCount = countWords(summary);
+      const articleWordCount = Math.max(countWords(bodyCombined), summaryWordCount);
+      const keyPoints = articleWordCount >= 40 ? extractKeyPoints(bodyCombined || summary, 3, title) : [];
       const publishedAt = safeIsoDate(raw.published || raw.updated);
       const author = cleanText(raw.author?.name || sourceMeta.name, 80);
       const imageUrl = extractRssImageUrl(raw);
@@ -266,9 +309,18 @@ export function parseRssOrAtomItems(parsed, sourceMeta) {
         title,
         url,
         summary,
+        summaryWordCount,
+        contentText: bodyCombined.slice(0, 2200),
+        articleWordCount,
+        keyPoints,
+        readMinutes: Math.max(1, Math.ceil(articleWordCount / 220)),
+        contentFetched: articleWordCount >= 110,
         source: sourceMeta.name,
         sourceId: sourceMeta.id,
         category: sourceMeta.category,
+        region: sourceMeta.region || 'global',
+        regionLabel: sourceMeta.regionLabel || 'Global',
+        lang: sourceMeta.lang || 'en',
         author,
         publishedAt,
         imageUrl,

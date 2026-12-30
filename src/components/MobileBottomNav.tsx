@@ -5,6 +5,7 @@ import {
   Box,
   Compass,
   Cpu,
+  DollarSign,
   Gift,
   GraduationCap,
   Home,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   ShieldAlert,
   TrendingUp,
+  Trophy,
   Video,
   Wand2,
   X,
@@ -41,10 +43,12 @@ const PRIMARY_DOCK_TABS: { id: NavTab; label: string; icon: typeof Home }[] = [
 ];
 
 const DRAWER_DESTINATIONS: { id: NavTab; label: string; accent: string; icon: typeof Newspaper }[] = [
+  { id: 'benchmarks', label: 'Benchmarks', accent: 'text-[#ef233c]', icon: Trophy },
+  { id: 'pricing', label: 'Token Prices', accent: 'text-emerald-300', icon: DollarSign },
   { id: 'news', label: 'AI News', accent: 'text-sky-300', icon: Newspaper },
   { id: 'videos', label: 'Shorts & Video', accent: 'text-fuchsia-300', icon: Video },
   { id: 'huggingface', label: 'Hugging Face', accent: 'text-amber-300', icon: Box },
-  { id: 'market', label: 'AI Market', accent: 'text-emerald-300', icon: TrendingUp },
+  { id: 'market', label: 'AI Market', accent: 'text-zinc-200', icon: TrendingUp },
   { id: 'tricks', label: 'X & Tricks', accent: 'text-purple-300', icon: Wand2 },
   { id: 'offers', label: 'AI Offers', accent: 'text-pink-300', icon: Gift },
   { id: 'skeptic', label: 'Reality Check', accent: 'text-orange-300', icon: ShieldAlert },

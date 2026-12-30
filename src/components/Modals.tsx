@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Loader2,
   MessageSquare,
+  Search,
   Sparkles,
   Terminal,
   Type,
@@ -90,6 +91,11 @@ export interface InspectPayload {
   id?: string;
   title: string;
   summary: string;
+  summaryWordCount?: number;
+  contentText?: string;
+  articleWordCount?: number;
+  keyPoints?: string[];
+  readMinutes?: number;
   snippet?: string;
   badge?: string;
   url: string;
@@ -123,6 +129,10 @@ interface LoadedArticle {
   publishedAt: string | null;
   leadImage: string | null;
   readMinutes: number;
+  wordCount?: number;
+  summary?: string;
+  summaryWordCount?: number;
+  keyPoints?: string[];
   blocks: ReadableBlock[];
   hnComments: HnComment[];
   partialFallback: boolean;
@@ -164,7 +174,7 @@ export function QuickInspectModal({
     const params = new URLSearchParams({
       url: item.url,
       title: item.title.slice(0, 220),
-      summary: (item.summary || '').slice(0, 500),
+      summary: (item.summary || '').slice(0, 1600),
     });
     if (item.discussionUrl) params.set('discussionUrl', item.discussionUrl);
 
@@ -213,6 +223,31 @@ export function QuickInspectModal({
   const hnComments = article?.hnComments || [];
   const itemId = item.id || `reader-${item.url}`;
   const saved = isSaved ? isSaved(itemId) : false;
+
+  const itemSummaryWords =
+    item.summaryWordCount ?? (item.summary ? item.summary.trim().split(/\s+/).filter(Boolean).length : 0);
+  const articleSummaryWords =
+    article?.summaryWordCount ??
+    (article?.summary ? article.summary.trim().split(/\s+/).filter(Boolean).length : 0);
+  const executiveSummary =
+    article?.summary && articleSummaryWords >= itemSummaryWords
+      ? article.summary
+      : item.summary || article?.summary || '';
+  const executiveWordCount = Math.max(
+    executiveSummary ? executiveSummary.trim().split(/\s+/).filter(Boolean).length : 0,
+    article?.summary && articleSummaryWords >= itemSummaryWords ? articleSummaryWords : itemSummaryWords
+  );
+  const keyTakeaways =
+    article?.keyPoints && article.keyPoints.length > 0
+      ? article.keyPoints
+      : item.keyPoints || [];
+  const fullWordCount = article?.wordCount || item.articleWordCount || 0;
+  const articleBlocks = article?.blocks || [];
+  const hideDuplicateFallbackBlock =
+    Boolean(article?.partialFallback) &&
+    articleBlocks.length === 1 &&
+    executiveSummary.length > 40 &&
+    (articleBlocks[0].text || '').slice(0, 120) === executiveSummary.slice(0, 120);
 
   const textSizeCls =
     fontScale === 'sm' ? 'text-xs leading-relaxed' : fontScale === 'lg' ? 'text-base leading-relaxed' : 'text-sm leading-relaxed';
@@ -348,6 +383,7 @@ export function QuickInspectModal({
               <img
                 src={displayImg}
                 alt={displayTitle}
+                referrerPolicy="no-referrer"
                 onLoad={(e) => {
                   if (e.currentTarget.naturalWidth < 80 || e.currentTarget.naturalHeight < 60) {
                     setImgHidden(true);
@@ -386,6 +422,38 @@ export function QuickInspectModal({
               <pre className="overflow-x-auto whitespace-pre-wrap font-mono-num text-xs leading-relaxed text-purple-100">
                 {item.snippet}
               </pre>
+            </div>
+          )}
+
+          {executiveSummary && !item.snippet && (
+            <div className="glass-inset rounded-2xl border border-white/10 p-4 sm:p-5">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-bold uppercase tracking-wider text-zinc-100">
+                  <Sparkles className="h-3.5 w-3.5 text-[#ef233c]" />
+                  Story Brief · {executiveWordCount} words
+                </span>
+                {fullWordCount > executiveWordCount && (
+                  <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono-num text-[10px] text-zinc-300">
+                    Full article: {fullWordCount.toLocaleString()} words · {article?.readMinutes || item.readMinutes || 1} min read
+                  </span>
+                )}
+              </div>
+              <p className={`${textSizeCls} leading-[1.68] text-zinc-100`}>{executiveSummary}</p>
+              {keyTakeaways.length > 0 && (
+                <div className="mt-3.5 border-t border-white/10 pt-3">
+                  <div className="mb-1.5 font-mono-num text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                    Key Takeaways
+                  </div>
+                  <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-200">
+                    {keyTakeaways.map((point, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ef233c]" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
@@ -450,7 +518,13 @@ export function QuickInspectModal({
                 </div>
               )}
 
-              {(article?.blocks || [{ type: 'paragraph', text: item.summary }]).map((block, idx) => {
+              {!hideDuplicateFallbackBlock &&
+                (articleBlocks.length > 0
+                  ? articleBlocks
+                  : executiveSummary
+                    ? []
+                    : [{ type: 'paragraph' as const, text: item.summary }]
+                ).map((block, idx) => {
                 if (block.type === 'heading') {
                   return (
                     <h3
@@ -553,52 +627,141 @@ export function SourceHealthModal({
   fetchedAt?: string;
   onClose: () => void;
 }) {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'live' | 'fallback' | 'error'>('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [regionFilter, setRegionFilter] = useState('all');
+
   if (!open) return null;
 
   const liveCount = sources.filter((s) => s.status === 'live').length;
+  const fallbackCount = sources.filter((s) => s.status === 'fallback').length;
+  const errorCount = sources.filter((s) => s.status === 'error').length;
+  const totalItemsIndexed = sources.reduce((sum, s) => sum + (s.itemCount || 0), 0);
+  const liveLatencies = sources
+    .filter((s) => s.status === 'live' && s.latencyMs > 0)
+    .map((s) => s.latencyMs)
+    .sort((a, b) => a - b);
+  const medianLatency = liveLatencies[Math.floor(liveLatencies.length / 2)] || 0;
+
+  const categories = [...new Set(sources.map((s) => s.category))].sort();
+  const regions = [...new Set(sources.map((s) => s.regionLabel || 'Global'))].sort();
+
+  const filtered = sources.filter((src) => {
+    if (statusFilter !== 'all' && src.status !== statusFilter) return false;
+    if (categoryFilter !== 'all' && src.category !== categoryFilter) return false;
+    if (regionFilter !== 'all' && (src.regionLabel || 'Global') !== regionFilter) return false;
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      if (!`${src.name} ${src.category} ${src.regionLabel || ''} ${src.id}`.toLowerCase().includes(q)) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-2.5 backdrop-blur-md sm:p-4"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 p-2.5 backdrop-blur-md sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="glass-surface-strong flex max-h-[90dvh] w-full max-w-2xl flex-col rounded-2xl p-4 sm:max-h-[82vh] sm:rounded-3xl sm:p-6"
+        className="glass-surface-strong flex max-h-[92dvh] w-full max-w-5xl flex-col rounded-2xl p-4 sm:max-h-[86vh] sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-purple-300" />
+              <Activity className="h-5 w-5 text-[#ef233c]" />
               <h3 className="font-display text-lg font-extrabold text-white">
-                Upstream Live Feed Diagnostics
+                Upstream Live Feed Diagnostics ({sources.length} Sources)
               </h3>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              {liveCount}/{sources.length} feeds reachable live · Last synced{' '}
-              {formatRelativeTime(fetchedAt)}
+            <p className="mt-1 text-xs text-zinc-400">
+              <span className="font-semibold text-emerald-400">{liveCount} live</span> ·{' '}
+              <span className="font-semibold text-amber-300">{fallbackCount} backup</span> ·{' '}
+              <span className="font-semibold text-rose-400">{errorCount} error</span> ·{' '}
+              Median latency <span className="font-mono-num text-zinc-200">{medianLatency}ms</span> ·{' '}
+              <span className="font-mono-num text-zinc-200">{totalItemsIndexed.toLocaleString()}</span> records ·{' '}
+              Synced {formatRelativeTime(fetchedAt)}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close health drawer"
-            className="glass-pill rounded-xl p-1.5 text-slate-300 hover:text-white"
+            className="glass-pill rounded-xl p-1.5 text-zinc-300 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-4 grid flex-1 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
-          {sources.map((src) => {
+        {/* Filter Bar */}
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+          <div className="relative min-w-[180px] flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search feed, country, lab..."
+              className="glass-inset w-full rounded-xl py-1.5 pr-3 pl-8 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/30"
+            />
+          </div>
+
+          <div className="flex items-center gap-1">
+            {(['all', 'live', 'fallback', 'error'] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                className={`rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase transition ${
+                  statusFilter === st
+                    ? 'crimson-accent-btn'
+                    : 'glass-inset text-zinc-400 hover:text-white'
+                }`}
+              >
+                {st === 'fallback' ? 'backup' : st}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="glass-inset rounded-xl px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none"
+          >
+            <option value="all">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={regionFilter}
+            onChange={(e) => setRegionFilter(e.target.value)}
+            className="glass-inset rounded-xl px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none"
+          >
+            <option value="all">All Regions</option>
+            {regions.map((reg) => (
+              <option key={reg} value={reg}>
+                {reg}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-3 grid flex-1 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((src) => {
             const isLive = src.status === 'live';
             const isBackup = src.status === 'fallback';
             return (
               <div
                 key={src.id}
-                className="glass-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs"
+                className="glass-inset flex items-center justify-between rounded-xl px-3 py-2 text-xs"
               >
                 <div className="min-w-0 pr-2">
                   <div className="flex items-center gap-1.5">
@@ -611,16 +774,17 @@ export function SourceHealthModal({
                     )}
                     <span className="truncate font-semibold text-white">{src.name}</span>
                   </div>
-                  <div className="mt-0.5 text-[10px] text-slate-400">
+                  <div className="mt-0.5 truncate text-[10px] text-zinc-400">
+                    {src.regionLabel || 'Global'} · {src.category} ·{' '}
                     {isLive
-                      ? `${src.itemCount} items · ${src.latencyMs}ms${src.note ? ` · ${src.note}` : ''}`
+                      ? `${src.itemCount} items · ${src.latencyMs}ms`
                       : isBackup
-                        ? src.note || `${src.itemCount} items · Backup snapshot`
+                        ? src.note || `${src.itemCount} items · Backup`
                         : src.error || 'Unavailable'}
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-lg px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase ${
+                  className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono-num text-[9px] font-bold uppercase ${
                     isLive
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : isBackup

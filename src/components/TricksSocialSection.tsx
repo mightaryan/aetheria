@@ -291,6 +291,11 @@ export function TricksSocialSection({
                     id: post.id,
                     title: post.title,
                     summary: post.summary,
+                    summaryWordCount: post.summaryWordCount,
+                    contentText: post.contentText,
+                    articleWordCount: post.articleWordCount,
+                    keyPoints: post.keyPoints,
+                    readMinutes: post.readMinutes,
                     url: post.url,
                     discussionUrl: post.discussionUrl,
                     source: post.source,
@@ -345,7 +350,16 @@ export function TricksSocialSection({
                     <h4 className="mt-2.5 block line-clamp-2 font-display text-sm font-bold leading-snug text-white transition group-hover:text-purple-300">
                       {post.title}
                     </h4>
-                    <p className="mt-1.5 line-clamp-2 text-xs text-slate-300">{post.summary}</p>
+                    {(post.summaryWordCount || 0) >= 35 && (
+                      <div className="mt-1.5 flex items-center gap-1.5 text-[10px]">
+                        <span className="glass-inset rounded-md px-1.5 py-0.5 font-mono-num text-zinc-200">
+                          {post.summaryWordCount}w brief
+                        </span>
+                      </div>
+                    )}
+                    <p className="mt-1.5 line-clamp-6 text-xs leading-relaxed text-slate-200/95">
+                      {post.summary}
+                    </p>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-purple-400/15 pt-2.5 text-[11px]">
