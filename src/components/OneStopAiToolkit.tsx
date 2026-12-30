@@ -21,7 +21,7 @@ import type {
   PromptVaultItem,
   SavedBookmark,
 } from '../types/pulse';
-import { formatCompactNumber, formatRelativeTime } from '../utils/format';
+import { formatCompactNumber, formatRelativeTime, sanitizeImageUrl } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
 import type { InspectPayload } from './Modals';
@@ -327,6 +327,7 @@ export function OneStopAiToolkit({
           q: promptQuery.trim(),
           page: '1',
           limit: String(limit * promptPage),
+          v: 'clay2',
         });
         if (fetchMore) params.set('fetchMore', '1');
         const res = await fetch(`/api/prompts?${params.toString()}`);
@@ -758,12 +759,13 @@ export function OneStopAiToolkit({
                 >
                   <div className="flex h-full flex-col justify-between">
                     <div>
-                      {p.imageUrl && (
-                        <div className="glass-inset relative mb-3.5 aspect-[16/7] w-full overflow-hidden rounded-2xl">
+                      {sanitizeImageUrl(p.imageUrl) && (
+                        <div className="clay-art-frame relative mb-3.5 aspect-[16/7] w-full overflow-hidden">
                           <img
-                            src={p.imageUrl}
+                            src={sanitizeImageUrl(p.imageUrl)!}
                             alt={p.title}
                             loading="lazy"
+                            referrerPolicy="no-referrer"
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

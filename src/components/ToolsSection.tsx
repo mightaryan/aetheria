@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, Bookmark, Cpu, Search, Sparkles } from 'lucide-react';
 import type { AiToolItem, SavedBookmark } from '../types/pulse';
-import { formatCompactNumber, formatRelativeTime } from '../utils/format';
+import { formatCompactNumber, formatRelativeTime, sanitizeImageUrl } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { ClayCoverFallback } from './ClayCoverFallback';
 import { GlassCard3D } from './GlassCard3D';
@@ -150,7 +150,8 @@ export function ToolsSection({
           >
             {visible.map((tool) => {
               const saved = isSaved(tool.id);
-              const showCover = tool.imageUrl && !failedImages[tool.id];
+              const imgUrl = sanitizeImageUrl(tool.imageUrl);
+              const showCover = Boolean(imgUrl) && !failedImages[tool.id];
               return (
                 <GlassCard3D
                   key={tool.id}
@@ -168,9 +169,10 @@ export function ToolsSection({
                           className="clay-art-frame mb-3.5 block aspect-[16/7] w-full overflow-hidden"
                         >
                           <img
-                            src={tool.imageUrl!}
+                            src={imgUrl!}
                             alt={tool.title}
                             loading="lazy"
+                            referrerPolicy="no-referrer"
                             onLoad={(e) => {
                               const img = e.currentTarget;
                               if (img.naturalWidth < 60 || img.naturalHeight < 60) {

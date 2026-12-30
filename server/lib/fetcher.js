@@ -160,12 +160,20 @@ export function classifyAiDomains(text = '') {
   return tags.slice(0, 3);
 }
 
+function decodeImageUrl(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  return raw
+    .replace(/&#0*38;|&#x0*26;|&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .trim() || null;
+}
+
 function extractHtmlImageUrl(rawHtml) {
   if (!rawHtml) return null;
   const text = typeof rawHtml === 'string' ? rawHtml : String(rawHtml?.['#text'] ?? rawHtml ?? '');
   const matches = text.matchAll(/<img[^>]+src=["'](https?:\/\/[^"']+)["'][^>]*>/gi);
   for (const match of matches) {
-    const candidate = match[1];
+    const candidate = decodeImageUrl(match[1]);
     if (!candidate) continue;
     if (/(pixel|1x1|feedburner|doubleclick|scorecardresearch|gravatar\.com\/avatar\/\?d=blank)/i.test(candidate)) {
       continue;
@@ -180,7 +188,7 @@ function extractRssImageUrl(raw) {
     asArray(raw['media:group']?.['media:content'])
   );
   for (const mc of mediaContents) {
-    const u = mc?.['@_url'];
+    const u = decodeImageUrl(mc?.['@_url']);
     const medium = String(mc?.['@_medium'] || '').toLowerCase();
     const type = String(mc?.['@_type'] || '').toLowerCase();
     if (u && (!medium || medium === 'image' || type.startsWith('image/') || /\.(jpg|jpeg|png|webp|avif)/i.test(u))) {
@@ -192,11 +200,12 @@ function extractRssImageUrl(raw) {
     asArray(raw['media:group']?.['media:thumbnail'])
   );
   for (const th of thumbnails) {
-    if (th?.['@_url']) return th['@_url'];
+    const u = decodeImageUrl(th?.['@_url']);
+    if (u) return u;
   }
 
   for (const enc of asArray(raw.enclosure)) {
-    const u = enc?.['@_url'];
+    const u = decodeImageUrl(enc?.['@_url']);
     const type = String(enc?.['@_type'] || '').toLowerCase();
     if (u && (type.startsWith('image/') || /\.(jpg|jpeg|png|webp|avif)/i.test(u))) {
       return u;
@@ -330,7 +339,7 @@ export async function extractOpenGraphImage(pageUrl, timeoutMs = 2600) {
       html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["']/i);
 
     if (!ogMatch?.[1]) return null;
-    const rawImg = ogMatch[1].replace(/&amp;/g, '&').trim();
+    const rawImg = decodeImageUrl(ogMatch[1]);
     if (!rawImg || /(1x1|pixel|blank|favicon)/i.test(rawImg)) return null;
 
     if (rawImg.startsWith('http://') || rawImg.startsWith('https://')) return rawImg;

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Bookmark, MessageSquare, Newspaper, Sparkles } from 'lucide-react';
 import type { AiNewsItem, SavedBookmark } from '../types/pulse';
-import { formatRelativeTime } from '../utils/format';
+import { formatRelativeTime, sanitizeImageUrl } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { GlassCard3D } from './GlassCard3D';
 import type { InspectPayload } from './Modals';
@@ -174,7 +174,8 @@ export function NewsSection({
       >
         {visible.map((item) => {
           const saved = isSaved(item.id);
-          const showCover = item.imageUrl && !failedImages[item.id];
+          const imgUrl = sanitizeImageUrl(item.imageUrl);
+          const showCover = Boolean(imgUrl) && !failedImages[item.id];
           return (
             <GlassCard3D
               key={item.id}
@@ -186,11 +187,12 @@ export function NewsSection({
               <div className="flex h-full flex-col justify-between">
                 <div>
                   {showCover ? (
-                    <div className="glass-inset relative mb-4 block aspect-[16/7] w-full overflow-hidden rounded-2xl">
+                    <div className="clay-art-frame relative mb-4 block aspect-[16/7] w-full overflow-hidden">
                       <img
-                        src={item.imageUrl!}
+                        src={imgUrl!}
                         alt={item.title}
                         loading="lazy"
+                        referrerPolicy="no-referrer"
                         onLoad={(e) => {
                           const img = e.currentTarget;
                           if (img.naturalWidth < 60 || img.naturalHeight < 60) {

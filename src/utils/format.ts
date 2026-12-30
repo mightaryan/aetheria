@@ -19,3 +19,16 @@ export function formatCompactNumber(num?: number): string {
   if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
   return String(num);
 }
+
+/**
+ * Decodes HTML-encoded query entities (e.g. WordPress/Verge `&#038;`) and upgrades any stale
+ * cached mascot URLs to the cache-busted Obsidian/Silver/Red clay artwork filenames.
+ */
+export function sanitizeImageUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const cleaned = rawUrl
+    .replace(/&#0*38;|&#x0*26;|&amp;/gi, '&')
+    .replace(/^\/images\/mascot-(fox|shiba|gift|owl)\.jpg(?:\?.*)?$/i, '/images/mascot-$1-clay.jpg')
+    .trim();
+  return cleaned || null;
+}

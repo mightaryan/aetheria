@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, ShieldAlert, Sparkles } from 'lucide-react';
 import type { SkepticSignalItem } from '../types/pulse';
-import { formatRelativeTime } from '../utils/format';
+import { formatRelativeTime, sanitizeImageUrl } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { ClayCoverFallback } from './ClayCoverFallback';
 import { GlassCard3D } from './GlassCard3D';
@@ -74,7 +74,8 @@ export function SkepticSection({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((item) => {
-          const showCover = item.imageUrl && !failedImages[item.id];
+          const imgUrl = sanitizeImageUrl(item.imageUrl);
+          const showCover = Boolean(imgUrl) && !failedImages[item.id];
           return (
             <GlassCard3D key={item.id} className="overflow-hidden p-5" onClick={() => openSignal(item)}>
               <div className="flex h-full flex-col justify-between">
@@ -82,9 +83,10 @@ export function SkepticSection({
                   {showCover ? (
                     <div className="clay-art-frame mb-3.5 block aspect-[16/7] w-full overflow-hidden">
                       <img
-                        src={item.imageUrl!}
+                        src={imgUrl!}
                         alt={item.title}
                         loading="lazy"
+                        referrerPolicy="no-referrer"
                         onLoad={(e) => {
                           if (e.currentTarget.naturalWidth < 60 || e.currentTarget.naturalHeight < 60) {
                             setFailedImages((prev) => ({ ...prev, [item.id]: true }));

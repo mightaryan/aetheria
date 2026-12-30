@@ -16,7 +16,7 @@ import type {
   SavedBookmark,
   XSearchTopic,
 } from '../types/pulse';
-import { formatRelativeTime } from '../utils/format';
+import { formatRelativeTime, sanitizeImageUrl } from '../utils/format';
 import { BrandBadge } from './BrandLogos';
 import { ClayCoverFallback } from './ClayCoverFallback';
 import { GlassCard3D } from './GlassCard3D';
@@ -304,12 +304,13 @@ export function TricksSocialSection({
               >
                 <div className="flex h-full flex-col justify-between">
                   <div>
-                    {post.imageUrl && !failedImages[post.id] ? (
+                    {sanitizeImageUrl(post.imageUrl) && !failedImages[post.id] ? (
                       <div className="clay-art-frame mb-3 block aspect-[16/6.5] w-full overflow-hidden">
                         <img
-                          src={post.imageUrl}
+                          src={sanitizeImageUrl(post.imageUrl)!}
                           alt={post.title}
                           loading="lazy"
+                          referrerPolicy="no-referrer"
                           onLoad={(e) => {
                             if (e.currentTarget.naturalWidth < 60 || e.currentTarget.naturalHeight < 60) {
                               setFailedImages((prev) => ({ ...prev, [post.id]: true }));
